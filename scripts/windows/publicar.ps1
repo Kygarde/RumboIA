@@ -13,6 +13,8 @@ if (-not (git remote)) { Write-Host "No hay remoto 'origin'. Crea el repo en Git
 
 $actual = git rev-parse --abbrev-ref HEAD
 if ($actual -ne $Rama) { git checkout -B $Rama }
+# Saca del índice carpetas ajenas al proyecto que se hayan subido antes
+if (git ls-files "Claude outputs") { git rm -r -q --cached "Claude outputs" }
 git add -A
 # Seguridad: nunca subir secretos
 $prohibidos = git diff --cached --name-only | Select-String -Pattern '(^|/)\.env$|\.pem$|-gcp\.json$|(^|/)logs/'

@@ -1,4 +1,4 @@
-# Rumbo · entorno local y de demo (Iteración 2)
+# Rumbo · entorno local y de demo (Iteración 3A)
 # Uso (desde la raíz del repo):  docker compose -f infra/docker-compose.yml --env-file .env up --build
 name: rumbo
 
@@ -47,6 +47,14 @@ services:
     depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
     ports: ["8001:8001"]
 
+  negocio:
+    build: { context: .., dockerfile: services/negocio/Dockerfile }
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://negocio_app:${NEGOCIO_DB_PASSWORD:-negocio_app}@postgres:5432/rumbo
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8002:8002"]
+
   telemetria:
     build: { context: .., dockerfile: services/telemetria/Dockerfile }
     environment:
@@ -75,7 +83,7 @@ services:
       INTELIGENCIA_URL: http://inteligencia:8003
       MARKETPLACE_URL: http://marketplace:8004
       CORS_ORIGENES: http://localhost:3000
-    depends_on: [identidad, telemetria]
+    depends_on: [identidad, negocio, telemetria]
     ports: ["8000:8000"]
 
   web:

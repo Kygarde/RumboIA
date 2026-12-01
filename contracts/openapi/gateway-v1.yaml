@@ -342,6 +342,8 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
   /negocio/productos/{id}:
@@ -449,6 +451,8 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
   /negocio/zona:
@@ -485,6 +489,8 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
   /negocio/onboarding/completar:
@@ -1876,10 +1882,26 @@ components:
           type: integer
           minimum: 0
           maximum: 4
+        onboarding_completado:
+          type: boolean
+        productos:
+          type: integer
+          description: Productos activos
+        finanzas:
+          oneOf:
+          - $ref: '#/components/schemas/FinanzasIn'
+          - type: 'null'
+        zona:
+          oneOf:
+          - $ref: '#/components/schemas/ZonaIn'
+          - type: 'null'
       additionalProperties: false
       required:
       - id
       - onboarding_paso
+      - onboarding_completado
+      - productos
+      description: Incluye finanzas y zona para retomar el onboarding donde quedó (HU-005 esc. 3).
     ProductoIn:
       type: object
       properties:

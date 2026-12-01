@@ -34,3 +34,6 @@ secretos/
 
 # Logs locales de los scripts de Windows
 logs/
+
+# Carpeta de salidas de la app de Claude (no es parte del proyecto)
+Claude outputs/

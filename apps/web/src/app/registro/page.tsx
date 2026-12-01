@@ -27,7 +27,7 @@ export default function Registro() {
     try {
       await api("/auth/registro", { method: "POST", json: { nombre: f.nombre, email: f.email, password: f.password, rol, acepta_terminos: f.acepta } });
       await api("/auth/login", { method: "POST", json: { email: f.email, password: f.password } });
-      router.replace(rol === "aliado" ? "/aliado" : "/inicio");  // QA-001-1: entra directo (el onboarding llega en 3A)
+      router.replace(rol === "aliado" ? "/aliado" : "/onboarding");  // 02 → 04: el emprendedor empieza su onboarding
     } catch (x) {
       setErr(x as ErrorApi);
     } finally {

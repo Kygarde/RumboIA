@@ -49,7 +49,8 @@ def _respuesta(exc: ErrorDominio, request: Request) -> JSONResponse:
 
 def _mensaje(e: dict) -> str:
     traducciones = {"missing": "Este dato es obligatorio", "string_too_short": "Es demasiado corto",
-                    "value_error": "Valor inválido", "greater_than": "Debe ser mayor", "less_than_equal": "Es demasiado alto"}
+                    "value_error": "Valor inválido", "greater_than": "Debe ser mayor", "less_than_equal": "Es demasiado alto",
+                    "float_parsing": "Ingresa un número válido", "decimal_parsing": "Ingresa un monto válido en soles"}
     return traducciones.get(e.get("type", ""), e.get("msg", "Valor inválido"))
 
 

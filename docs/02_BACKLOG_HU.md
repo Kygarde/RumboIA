@@ -55,10 +55,10 @@ flowchart LR
 | HU-002 | EP-01 | Como usuario registrado, quiero iniciar sesión con correo y contraseña | Must | 3 | 2 | Giancarlo Aguirre | Aprobada |
 | HU-003 | EP-01 | Como usuario, quiero que el sistema restrinja cada pantalla y endpoint según mi rol | Must | 5 | 2 | Giancarlo Aguirre | Aprobada |
 | HU-004 | EP-01 | Como usuario, quiero cerrar sesión | Should | 1 | 2 | Giancarlo Aguirre | Aprobada |
-| HU-005 | EP-02 | Como emprendedor, quiero registrar el perfil de mi negocio (nombre, rubro, distrito, antigüedad y canales de venta) | Must | 3 | 3A | César Dionicio | Pendiente |
-| HU-006 | EP-02 | Como emprendedor, quiero cargar mi catálogo con costo, precio y foto de cada producto | Must | 5 | 3A | César Dionicio | Pendiente |
-| HU-007 | EP-02 | Como emprendedor, quiero declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo | Must | 2 | 3A | César Dionicio | Pendiente |
-| HU-008 | EP-02 | Como emprendedor, quiero definir en un mapa mi zona y el radio de búsqueda de competencia | Must | 3 | 3A | César Dionicio | Pendiente |
+| HU-005 | EP-02 | Como emprendedor, quiero registrar el perfil de mi negocio (nombre, rubro, distrito, antigüedad y canales de venta) | Must | 3 | 3A | César Dionicio | Aprobada |
+| HU-006 | EP-02 | Como emprendedor, quiero cargar mi catálogo con costo, precio y foto de cada producto | Must | 5 | 3A | César Dionicio | Aprobada |
+| HU-007 | EP-02 | Como emprendedor, quiero declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo | Must | 2 | 3A | César Dionicio | Aprobada |
+| HU-008 | EP-02 | Como emprendedor, quiero definir en un mapa mi zona y el radio de búsqueda de competencia | Must | 3 | 3A | César Dionicio | Aprobada |
 | HU-009 | EP-03 | Como emprendedor, quiero que el sistema escanee la competencia cercana y me muestre el progreso por etapas | Must | 8 | 3B | Giancarlo Aguirre | Pendiente |
 | HU-010 | EP-03 | Como emprendedor, quiero ver un radar de competidores clasificados por nivel de amenaza | Must | 5 | 3B | César Dionicio | Pendiente |
 | HU-011 | EP-03 | Como emprendedor, quiero ver mi posición en una matriz de precio contra calidad percibida | Must | 5 | 3B | Ernesto Salazar | Pendiente |
@@ -215,7 +215,7 @@ Característica: Cerrar sesión
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 3A | César Dionicio | `04_onboarding_perfil_negocio`, `24_estado_vacio_sin_plan` | A-01, A-02 | Pendiente |
+| Must | 3 | 3A | César Dionicio | `04_onboarding_perfil_negocio`, `24_estado_vacio_sin_plan` | A-01, A-02 | Aprobada |
 
 ```gherkin
 Característica: Registrar el perfil de mi negocio (nombre, rubro, distrito, antigüedad y canales de venta)
@@ -237,7 +237,7 @@ Característica: Registrar el perfil de mi negocio (nombre, rubro, distrito, ant
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3A | César Dionicio | `05_onboarding_catalogo` | A-01 | Pendiente |
+| Must | 5 | 3A | César Dionicio | `05_onboarding_catalogo` | A-01 | Aprobada |
 
 ```gherkin
 Característica: Cargar mi catálogo con costo, precio y foto de cada producto
@@ -259,7 +259,7 @@ Característica: Cargar mi catálogo con costo, precio y foto de cada producto
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 2 | 3A | César Dionicio | `06_onboarding_capital_metas` | A-01 | Pendiente |
+| Must | 2 | 3A | César Dionicio | `06_onboarding_capital_metas` | A-01 | Aprobada |
 
 ```gherkin
 Característica: Declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo
@@ -281,7 +281,7 @@ Característica: Declarar mi capital disponible, mi presupuesto mensual de marke
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 3A | César Dionicio | `07_onboarding_competencia_zona` | A-01, A-02 | Pendiente |
+| Must | 3 | 3A | César Dionicio | `07_onboarding_competencia_zona` | A-01, A-02 | Aprobada |
 
 ```gherkin
 Característica: Definir en un mapa mi zona y el radio de búsqueda de competencia

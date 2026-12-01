@@ -16,14 +16,14 @@ export function Boton({ variante = "primario", ancho = false, className = "", ..
   );
 }
 
-export function Campo({ etiqueta, error, id, ayuda, ...p }:
+export function Campo({ etiqueta, error, id, ayuda, className = "", ...p }:
   InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; id: string; error?: string; ayuda?: ReactNode }) {
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-[13px] font-medium text-tinta">{etiqueta}</label>
       <input id={id} {...p} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined}
         className={`h-12 w-full rounded-control border bg-white px-4 text-[15px] outline-none transition
-          focus:border-indigo ${error ? "border-rojo" : "border-arena"}`} />
+          focus:border-indigo ${error ? "border-rojo" : "border-arena"} ${className}`} />
       {ayuda}
       {error && <p id={`${id}-error`} role="alert" className="text-[13px] text-rojo">{error}</p>}
     </div>

@@ -18,6 +18,12 @@ const P: Record<string, string> = {
   salir: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
   descarga: "M12 3v12M7 10l5 5 5-5M4 21h16",
   tienda: "M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-5M12 8h.01",
+  mas: "M12 5v14M5 12h14",
+  lapiz: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
+  basura: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+  pin: "M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  tendencia: "M3 17l6-6 4 4 8-8M15 7h6v6",
 };
 
 export type NombreIcono = keyof typeof P;

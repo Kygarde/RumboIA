@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servicio: [identidad, telemetria, gateway]
+        servicio: [identidad, negocio, telemetria, gateway]
     services:
       postgres:
         image: postgres:16-alpine
@@ -51,6 +51,7 @@ jobs:
           pub = k.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
           print("JWT_PRIVATE_KEY=" + base64.b64encode(priv).decode())
           print("JWT_PUBLIC_KEY=" + base64.b64encode(pub).decode())
+          print("JWT_PRIVATE_KEY_PRUEBA=" + base64.b64encode(priv).decode())
           PY
       - name: Migraciones
         if: matrix.servicio != 'gateway'

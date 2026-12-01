@@ -4,10 +4,10 @@ Actualizado: 01/12/2026
 
 | Campo | Valor |
 |---|---|
-| Iteración actual | **3A · Onboarding** (por iniciar) |
-| Último VISTO BUENO | Iteración 2 · Base, autenticación y telemetría (01/12/2026) |
-| Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI |
-| Pruebas | 39 unitarias, todas pasan (cobertura de la lógica entre 92% y 97%). QA de punta a punta en la PC del PO con Docker: 15 de 15 casos pasan (A-09 = 234 ms, A-11 = 0%) |
+| Iteración actual | **3B · Análisis** (por iniciar) |
+| Último VISTO BUENO | Iteración 3A · Onboarding (01/12/2026). Antes: Iteración 2 · Base, autenticación y telemetría |
+| Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI. **Código (Iteración 3A):** svc-negocio (perfil, catálogo, finanzas, zona y cierre del onboarding con eventos), web (pantallas 04 a 07 e inicio con estado del onboarding) |
+| Pruebas | Iteración 2: 39 unitarias y QA de punta a punta 15/15 (A-09 = 234 ms, A-11 = 0%). Iteración 3A: 35 unitarias de svc-negocio y pruebas de reglas de la web; QA de punta a punta en la PC del PO: 17/17 casos de la 3A y 15/15 de regresión |
 | Backlog | 27 HU · 112 SP (ver `02_BACKLOG_HU.md`) |
 | Bugs abiertos | Ninguno. Corregidos en QA: BUG-001 migración sin permiso CREATE sobre la BD (503 en registro); BUG-002 script de QA sin UTF-8 en consola Windows; actualización de seguridad de Next.js 15.5.4 → 15.5.29 |
 
@@ -26,6 +26,15 @@ Actualizado: 01/12/2026
 | Casos parciales | QA-001-1 (el onboarding llega en 3A) y QA-003-2 (IDOR con el primer recurso con dueño, en 3A) |
 | Métricas medibles hoy | A-09, A-11 y embudo «Registro» (A-01 cuando exista el onboarding). A-13: cobertura de 92% a 97% en la lógica. A-14: velocidad de 17 SP |
 
+## Reporte de avance · Iteración 3A
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-005, HU-006, HU-007, HU-008 (13 SP). Acumulado: 9 HU, 30 SP |
+| Casos que se completan | QA-001-1 (registro → onboarding) y QA-003-2 (IDOR sobre productos: 404 igual que un id inexistente) |
+| Eventos nuevos en el bus | `OnboardingPasoCompletado` (por paso) y `OnboardingCompletado` (con el resumen de los datos para svc-inteligencia) |
+| Métricas medibles hoy | A-01 (onboarding completo) y embudo «Onboarding completo» |
+| Fuera de alcance | Subir fotos (por ahora se pega un enlace; Iteración 5). El escaneo y el plan llegan en la 3B |
+
 ## Próximo paso exacto
-1. El PO publica la Iteración 2 con `PUBLICAR_ITERACION_2.bat` (rama `iteracion-2`).
-2. **Iteración 3A · Onboarding:** svc-negocio, pantallas 04 a 07 y HU-005 a HU-008.
+1. El PO publica con `PUBLICAR_ITERACION_3A.bat` (rama `iteracion-3a`).
+2. **Iteración 3B · Análisis:** svc-inteligencia con `FakeAIProvider`, pantallas 08, 10, 11 y 12 y HU-009 a HU-012.
