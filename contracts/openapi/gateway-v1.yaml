@@ -696,6 +696,58 @@ paths:
           $ref: '#/components/responses/E404'
         '409':
           $ref: '#/components/responses/E409'
+  /analisis/{id}/ampliar:
+    post:
+      tags:
+      - inteligencia
+      summary: 'Ampliar el radio: crea un análisis nuevo con el mismo snapshot'
+      operationId: post_analisis_id_ampliar
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-009 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-009
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                radio_km:
+                  type: number
+                  minimum: 0.5
+                  maximum: 10
+              additionalProperties: false
+              required:
+              - radio_km
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoAnalisis'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
   /analisis/{id}/competidores:
     get:
       tags:
@@ -2075,6 +2127,20 @@ components:
           type:
           - string
           - 'null'
+        radio_km:
+          type: number
+        centro_lat:
+          type: number
+        centro_lng:
+          type: number
+        fuente:
+          type:
+          - string
+          - 'null'
+          enum:
+          - maps_grounding
+          - dataset_semilla
+          - null
       additionalProperties: false
       required:
       - id
@@ -2095,6 +2161,8 @@ components:
         precio_promedio: *id002
         calificacion:
           type: number
+        num_resenas:
+          type: integer
         amenaza:
           type: string
           enum:

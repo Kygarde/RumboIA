@@ -1,14 +1,17 @@
 "use client";
 
-// 24_estado_vacio_sin_plan + 09_dashboard_emprendedor (estructura) · HU-005 (punto de entrada del onboarding)
-// El análisis y el plan llegan en las Iteraciones 3B–3C.
+// 24_estado_vacio_sin_plan + 09_dashboard_emprendedor · HU-005 (entrada al onboarding) y HU-009 a HU-012 (resumen del análisis)
+// Las acciones del plan llegan en la Iteración 3C.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell, useUsuario } from "@/components/app/AppShell";
-import { api } from "@/lib/api";
+import { api, ErrorApi } from "@/lib/api";
+import { CUADRANTE, EN_CURSO, type EstadoAnalisis, type Posicionamiento } from "@/lib/analisis";
 import { OBJETIVOS, soles, type Negocio } from "@/lib/onboarding";
 import { Aviso } from "@/components/ui/Controles";
-import { Icono } from "@/components/ui/Icono";
+import { Icono, type NombreIcono } from "@/components/ui/Icono";
+import { ErrorAnalisis, SinCompetidores } from "@/components/analisis/Estados";
+import { Matriz } from "@/components/analisis/Matriz";
 
 function Brujula() {
   return (
@@ -36,37 +39,78 @@ function SinPlan({ n }: { n: Negocio }) {
   );
 }
 
-function EnPreparacion({ n }: { n: Negocio }) {
-  const objetivo = OBJETIVOS.find(([v]) => v === n.finanzas?.objetivo)?.[1] ?? "—";
-  const zona = n.zona?.lat != null ? `${n.zona.radio_km} km alrededor de tu pin` : `${n.zona?.radio_km ?? "—"} km desde el centro de ${n.zona?.distrito_respaldo ?? n.distrito}`;
-  const datos: [string, string][] = [
-    ["Negocio", `${n.nombre} · ${n.distrito}`],
-    ["Productos", `${n.productos}`],
-    ["Capital", n.finanzas ? soles(n.finanzas.capital) : "—"],
-    ["Presupuesto mensual", n.finanzas ? soles(n.finanzas.presupuesto_mensual) : "—"],
-    ["Meta", objetivo],
-    ["Zona de competencia", zona],
-  ];
+function Kpi({ titulo, valor, icono, color = "text-indigo", nota }: { titulo: string; valor: string; icono: NombreIcono; color?: string; nota?: string }) {
   return (
-    <section className="space-y-5 rounded-tarjeta border border-arena bg-white p-8 shadow-tarjeta">
-      <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-menta-fondo text-menta-texto"><Icono nombre="check" tam={24} /></span>
-        <div>
-          <h3 className="text-2xl font-bold">Onboarding completo</h3>
-          <p className="text-tinta-suave">Recibimos tus datos. Con ellos se escanea tu competencia y se arma tu plan.</p>
-        </div>
+    <div className="rounded-tarjeta border border-arena bg-white p-7 shadow-tarjeta">
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-[17px] text-tinta-suave">{titulo}</span>
+        <span className="grid h-12 w-12 place-items-center rounded-control bg-indigo-suave text-indigo"><Icono nombre={icono} tam={22} /></span>
       </div>
-      <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-        {datos.map(([k, v]) => (
-          <div key={k} className="rounded-control bg-crema px-4 py-3">
-            <dt className="text-[13px] text-tinta-suave">{k}</dt>
-            <dd className="mt-0.5 font-semibold">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <Aviso tipo="info">El escaneo de competencia y tu plan se habilitan en la Iteración 3B.</Aviso>
-    </section>
+      <p className={`mt-3 font-titulo text-[34px] font-bold leading-tight ${color}`}>{valor}</p>
+      {nota && <p className="mt-1 text-[13px] text-tinta-suave">{nota}</p>}
+    </div>
   );
+}
+
+function Panel({ n, a }: { n: Negocio; a: EstadoAnalisis }) {
+  const [p, setP] = useState<Posicionamiento | null>(null);
+  useEffect(() => { api<Posicionamiento>(`/analisis/${a.id}/posicionamiento`).then(setP).catch(() => undefined); }, [a.id]);
+  const objetivo = OBJETIVOS.find(([v]) => v === n.finanzas?.objetivo)?.[1] ?? "—";
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi titulo="Posición en tu zona" valor={p ? CUADRANTE[p.cuadrante].gama : "…"} icono="radar" />
+        <Kpi titulo="Competidores cercanos" valor={`${a.competidores_encontrados}`} icono="usuarios" nota={`En ${String(a.radio_km).replace(".", ",")} km`} />
+        <Kpi titulo="Acciones del plan" valor="—" icono="documento" color="text-tinta-suave" nota="Llegan en la Iteración 3C" />
+        <Kpi titulo="Tu presupuesto mensual" valor={n.finanzas ? `${soles(n.finanzas.presupuesto_mensual)}/mes` : "—"} icono="billetera" nota={`Meta: ${objetivo}`} />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <section className="rounded-tarjeta border border-arena bg-white p-7 shadow-tarjeta">
+          <h3 className="text-[24px] font-bold">Tu posicionamiento</h3>
+          <div className="mx-auto mt-4 max-w-[560px]">{p ? <Matriz p={p} compacta /> : <p className="text-tinta-suave">Cargando…</p>}</div>
+        </section>
+        <section className="rounded-tarjeta border border-arena bg-white p-7 shadow-tarjeta">
+          <h3 className="text-[24px] font-bold">Revisa tu análisis</h3>
+          <ul className="mt-4 divide-y divide-arena">
+            {([["radar", "Radar de competencia", "/radar", "Quién compite contigo y qué tan cerca está"],
+              ["grafico", "Posicionamiento", "/posicionamiento", "Tu precio y calidad frente a la zona"],
+              ["rejilla", "Análisis 4P", "/analisis-4p", "Qué mejorar primero, con evidencia"]] as [NombreIcono, string, string, string][]).map(([i, t, h, d]) => (
+              <li key={h}>
+                <Link href={h} className="flex items-center gap-4 py-4 hover:text-indigo">
+                  <span className="text-indigo"><Icono nombre={i} tam={22} /></span>
+                  <span className="mr-auto"><strong className="block text-[17px]">{t}</strong><span className="text-[14px] text-tinta-suave">{d}</span></span>
+                  <span aria-hidden="true">›</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function ConNegocio({ n }: { n: Negocio }) {
+  const [a, setA] = useState<EstadoAnalisis | null | "sin">(null);
+  useEffect(() => {
+    api<EstadoAnalisis>("/analisis/actual").then(setA).catch((e: ErrorApi) => setA(e?.status === 404 ? "sin" : null));
+  }, []);
+  if (a === null) return <p className="text-tinta-suave" aria-busy="true">Cargando…</p>;
+  if (a === "sin" || EN_CURSO.has(a.estado)) {
+    return (
+      <section className="flex flex-wrap items-center gap-4 rounded-tarjeta border border-arena bg-white p-7 shadow-tarjeta">
+        <span className="grid h-11 w-11 place-items-center rounded-full bg-indigo-suave text-indigo"><Icono nombre="radar" tam={24} /></span>
+        <div className="mr-auto">
+          <h3 className="text-2xl font-bold">Tu análisis está en curso</h3>
+          <p className="text-tinta-suave">Estamos buscando a tu competencia y armando tu diagnóstico.</p>
+        </div>
+        <Link href="/analisis" className="inline-flex h-12 items-center rounded-control bg-terracota px-6 font-semibold text-white">Ver avance</Link>
+      </section>
+    );
+  }
+  if (a.estado === "fallido") return <ErrorAnalisis a={a} />;
+  if (a.competidores_encontrados === 0) return <SinCompetidores a={a} />;
+  return <Panel n={n} a={a} />;
 }
 
 function Contenido() {
@@ -82,11 +126,11 @@ function Contenido() {
     <div className="space-y-6">
       <div>
         <h2 className="text-3xl font-bold">Hola, {u.nombre}</h2>
-        <p className="mt-1 text-tinta-suave">Aquí verás tu plan de marketing.</p>
+        <p className="mt-1 text-tinta-suave">{n?.onboarding_completado ? `${n.nombre} · ${n.distrito}` : "Aquí verás tu plan de marketing."}</p>
       </div>
       {error && <Aviso>{error}</Aviso>}
       {!n && !error && <p className="text-tinta-suave" aria-busy="true">Cargando…</p>}
-      {n && (n.onboarding_completado ? <EnPreparacion n={n} /> : <SinPlan n={n} />)}
+      {n && (n.onboarding_completado ? <ConNegocio n={n} /> : <SinPlan n={n} />)}
     </div>
   );
 }

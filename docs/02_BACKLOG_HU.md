@@ -59,10 +59,10 @@ flowchart LR
 | HU-006 | EP-02 | Como emprendedor, quiero cargar mi catálogo con costo, precio y foto de cada producto | Must | 5 | 3A | César Dionicio | Aprobada |
 | HU-007 | EP-02 | Como emprendedor, quiero declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo | Must | 2 | 3A | César Dionicio | Aprobada |
 | HU-008 | EP-02 | Como emprendedor, quiero definir en un mapa mi zona y el radio de búsqueda de competencia | Must | 3 | 3A | César Dionicio | Aprobada |
-| HU-009 | EP-03 | Como emprendedor, quiero que el sistema escanee la competencia cercana y me muestre el progreso por etapas | Must | 8 | 3B | Giancarlo Aguirre | Pendiente |
-| HU-010 | EP-03 | Como emprendedor, quiero ver un radar de competidores clasificados por nivel de amenaza | Must | 5 | 3B | César Dionicio | Pendiente |
-| HU-011 | EP-03 | Como emprendedor, quiero ver mi posición en una matriz de precio contra calidad percibida | Must | 5 | 3B | Ernesto Salazar | Pendiente |
-| HU-012 | EP-03 | Como emprendedor, quiero recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos | Must | 5 | 3B | Ernesto Salazar | Pendiente |
+| HU-009 | EP-03 | Como emprendedor, quiero que el sistema escanee la competencia cercana y me muestre el progreso por etapas | Must | 8 | 3B | Giancarlo Aguirre | Aprobada |
+| HU-010 | EP-03 | Como emprendedor, quiero ver un radar de competidores clasificados por nivel de amenaza | Must | 5 | 3B | César Dionicio | Aprobada |
+| HU-011 | EP-03 | Como emprendedor, quiero ver mi posición en una matriz de precio contra calidad percibida | Must | 5 | 3B | Ernesto Salazar | Aprobada |
+| HU-012 | EP-03 | Como emprendedor, quiero recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos | Must | 5 | 3B | Ernesto Salazar | Aprobada |
 | HU-013 | EP-04 | Como emprendedor, quiero obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas | Must | 8 | 3C | Ernesto Salazar | Pendiente |
 | HU-014 | EP-04 | Como emprendedor, quiero aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?» | Must | 5 | 3C | Ernesto Salazar | Pendiente |
 | HU-015 | EP-04 | Como emprendedor, quiero ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado | Must | 3 | 3C | Ernesto Salazar | Pendiente |
@@ -305,7 +305,7 @@ Característica: Definir en un mapa mi zona y el radio de búsqueda de competenc
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 8 | 3B | Giancarlo Aguirre | `08_analisis_en_progreso`, `25_estado_error` | A-02, A-10, A-12 | Pendiente |
+| Must | 8 | 3B | Giancarlo Aguirre | `08_analisis_en_progreso`, `25_estado_error` | A-02, A-10, A-12 | Aprobada |
 
 ```gherkin
 Característica: Que el sistema escanee la competencia cercana y me muestre el progreso por etapas
@@ -327,7 +327,7 @@ Característica: Que el sistema escanee la competencia cercana y me muestre el p
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3B | César Dionicio | `10_radar_competencia`, `24_estado_vacio_sin_plan` | — | Pendiente |
+| Must | 5 | 3B | César Dionicio | `10_radar_competencia`, `24_estado_vacio_sin_plan` | — | Aprobada |
 
 ```gherkin
 Característica: Ver un radar de competidores clasificados por nivel de amenaza
@@ -349,7 +349,7 @@ Característica: Ver un radar de competidores clasificados por nivel de amenaza
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3B | Ernesto Salazar | `11_mapa_posicionamiento` | — | Pendiente |
+| Must | 5 | 3B | Ernesto Salazar | `11_mapa_posicionamiento` | — | Aprobada |
 
 ```gherkin
 Característica: Ver mi posición en una matriz de precio contra calidad percibida
@@ -371,7 +371,7 @@ Característica: Ver mi posición en una matriz de precio contra calidad percibi
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3B | Ernesto Salazar | `12_analisis_4p`, `25_estado_error` | A-10, A-12 | Pendiente |
+| Must | 5 | 3B | Ernesto Salazar | `12_analisis_4p`, `25_estado_error` | A-10, A-12 | Aprobada |
 
 ```gherkin
 Característica: Recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos

@@ -23,7 +23,7 @@ RUTAS: list[tuple[str, str]] = [
 ]
 
 PUBLICAS = {("POST", "/auth/registro"), ("POST", "/auth/login")}
-RUTAS_IA = re.compile(r"^/(analisis/[^/]+/reintentar|planes/[^/]+/(ajustar|regenerar|megaprompt)|negocio/onboarding/completar)$")
+RUTAS_IA = re.compile(r"^/(analisis/[^/]+/(reintentar|ampliar)|planes/[^/]+/(ajustar|regenerar|megaprompt)|negocio/onboarding/completar)$")
 _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 

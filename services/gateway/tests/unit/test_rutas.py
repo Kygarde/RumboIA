@@ -25,6 +25,7 @@ def test_solo_registro_y_login_son_publicos():
 def test_rutas_de_ia_se_excluyen_de_A09():
     assert rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/regenerar")
     assert rutas.es_ruta_ia("/negocio/onboarding/completar")
+    assert rutas.es_ruta_ia("/analisis/2b1e6c1a-1111-4222-8333-444455556666/ampliar")
     assert not rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/aprobar")
 
 

@@ -202,6 +202,7 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 | Dónde | Qué | Por qué |
 |---|---|---|
 | `inteligencia.analisis.snapshot_negocio` (jsonb) | Copia de los datos del negocio al momento del análisis | Llega en el evento `OnboardingCompletado`. Hace el análisis reproducible aunque el negocio cambie y evita consultar a otro servicio |
+| `inteligencia.posicionamientos.puntos` (jsonb) | Coordenadas de los competidores en la matriz | Se derivan de `competidores` al terminar el análisis. Guardarlas evita recalcular percentiles en cada vista y congela la matriz que vio el emprendedor (Iteración 3B) |
 | `negocio.productos.margen_pct` | Columna generada almacenada | Depende solo de la misma fila (no rompe 3FN) y evita recalcular en cada lista |
 | `marketplace.comisiones.porcentaje` | Copia del % vigente al cerrar el trabajo | Si RN-01 cambia, el histórico de comisiones no se altera |
 | `telemetria.eventos.payload` (jsonb) | Contenido variable por tipo de evento | Las métricas filtran por `tipo` y `ocurrido_at` (indexados). El payload solo se lee al detallar |

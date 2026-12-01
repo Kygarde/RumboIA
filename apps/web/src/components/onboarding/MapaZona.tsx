@@ -4,34 +4,7 @@
 // Si el mapa no carga en 8 s (sin internet, CDN caído) se avisa con onNoDisponible() → el paso usa el distrito (esc. 3).
 import { useEffect, useRef } from "react";
 import { CENTRO_LIMA } from "@/lib/onboarding";
-
-const LEAFLET = "https://unpkg.com/leaflet@1.9.4/dist";
-const SRI_JS = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
-const SRI_CSS = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type L = any;
-declare global {
-  interface Window { L?: L; __leaflet?: Promise<L> }
-}
-
-function cargarLeaflet(): Promise<L> {
-  if (window.L) return Promise.resolve(window.L);
-  if (window.__leaflet) return window.__leaflet;
-  window.__leaflet = new Promise<L>((ok, falla) => {
-    const css = document.createElement("link");
-    Object.assign(css, { rel: "stylesheet", href: `${LEAFLET}/leaflet.css`, integrity: SRI_CSS, crossOrigin: "" });
-    document.head.appendChild(css);
-    const js = document.createElement("script");
-    Object.assign(js, { src: `${LEAFLET}/leaflet.js`, integrity: SRI_JS, crossOrigin: "", async: true });
-    js.onload = () => (window.L ? ok(window.L) : falla(new Error("Leaflet no disponible")));
-    js.onerror = () => falla(new Error("No cargó el mapa"));
-    document.head.appendChild(js);
-    setTimeout(() => falla(new Error("Tiempo agotado")), 8000);
-  });
-  window.__leaflet.catch(() => { window.__leaflet = undefined; });
-  return window.__leaflet;
-}
+import { cargarLeaflet, type L } from "@/lib/leaflet";
 
 type Props = {
   punto: [number, number] | null;

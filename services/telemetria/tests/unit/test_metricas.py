@@ -45,7 +45,7 @@ def test_percentil_rango_mas_cercano():
 
 def test_QA_025_2_exportar_csv():
     csv = a_csv(calcular([], []))
-    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 8
+    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 10  # cabecera + 9 KPI (A-10 y A-12 desde la 3B)
 
 
 def test_ingesta_separa_requests_y_eventos():
@@ -59,3 +59,15 @@ def test_ingesta_separa_requests_y_eventos():
                  data={"usuario_id": str(uid), "rol": "emprendedor", "nombre": "Ana"})
     tabla, fila = a_fila(reg)
     assert tabla == "eventos" and fila["rol"] == "emprendedor" and fila["usuario_id"] == uid
+
+
+def test_a10_y_a12_desde_llamadas_ia():
+    from datetime import datetime, timezone
+
+    from app.services.metricas import FilaEvento, calcular
+    t = datetime.now(timezone.utc)
+    ev = [FilaEvento("LlamadaIARealizada", None, t, {"tipo": "diagnostico", "modelo": "fake", "duracion_ms": ms, "exito": ok})
+          for ms, ok in [(1200, True), (2500, True), (900, False), (40000, True)]]
+    r = {k["id"]: k for k in calcular(ev, [])["kpis"]}
+    assert r["A-10"]["valor"] == 40.0 and r["A-10"]["cumple"] is True
+    assert r["A-12"]["valor"] == 25.0 and r["A-12"]["cumple"] is False

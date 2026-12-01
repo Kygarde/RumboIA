@@ -192,7 +192,10 @@ CREATE TYPE inteligencia.tipo_llamada_ia AS ENUM ('escaneo', 'posicionamiento', 
 CREATE TABLE inteligencia.analisis (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   negocio_id       uuid NOT NULL,                    -- ref. lógica
+  usuario_id       uuid NOT NULL,                    -- ref. lógica: dueño (anti-IDOR sin consultar a svc-negocio)
   estado           inteligencia.estado_analisis NOT NULL DEFAULT 'pendiente',
+  etapa            smallint NOT NULL DEFAULT 0 CHECK (etapa BETWEEN 0 AND 4),   -- etapas terminadas (pantalla 08)
+  intentos         smallint NOT NULL DEFAULT 0 CHECK (intentos >= 0),
   fuente           inteligencia.fuente_datos,
   radio_km         numeric(4,1) NOT NULL,
   -- Desnormalización justificada: copia inmutable de los datos de entrada que llegaron
@@ -205,6 +208,7 @@ CREATE TABLE inteligencia.analisis (
   created_at       timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX ix_analisis_negocio_fecha ON inteligencia.analisis (negocio_id, created_at DESC);
+CREATE INDEX ix_analisis_usuario_fecha ON inteligencia.analisis (usuario_id, created_at DESC);   -- «análisis actual»
 
 CREATE TABLE inteligencia.competidores (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -227,7 +231,8 @@ CREATE TABLE inteligencia.posicionamientos (
   y_calidad      numeric(5,2) NOT NULL CHECK (y_calidad BETWEEN 0 AND 100),
   cuadrante      inteligencia.cuadrante NOT NULL,
   lectura        text NOT NULL,
-  es_referencial boolean NOT NULL DEFAULT false      -- HU-011 esc. 3
+  es_referencial boolean NOT NULL DEFAULT false,     -- HU-011 esc. 3
+  puntos         jsonb NOT NULL DEFAULT '[]'          -- [[x, y], ...] de los competidores: derivado, se guarda para no recalcular
 );
 
 CREATE TABLE inteligencia.diagnosticos_4p (

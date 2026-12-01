@@ -24,6 +24,7 @@ const P: Record<string, string> = {
   basura: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
   pin: "M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   tendencia: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  chispa: "M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z",
 };
 
 export type NombreIcono = keyof typeof P;

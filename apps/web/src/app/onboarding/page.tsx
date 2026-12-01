@@ -462,9 +462,9 @@ function PasoZona({ negocio, onGuardado, onAtras }: PropsPaso) {
     try {
       const zona = sinMapa ? { radio_km: radio, distrito_respaldo: distrito } : { radio_km: radio, lat: punto![0], lng: punto![1] };
       await api("/negocio/zona", { method: "PUT", json: zona });
-      const r = await api<{ analisis_id: string }>("/negocio/onboarding/completar", { method: "POST" });
+      await api<{ analisis_id: string }>("/negocio/onboarding/completar", { method: "POST" });
       onGuardado(await api<Negocio>("/negocio"), 5);
-      router.replace(`/inicio?analisis=${r.analisis_id}`);
+      router.replace("/analisis");  // 07 → 08: avance del análisis
     } catch (x) {
       setErr(erroresDe(x));
       setGeneral(mensajeGeneral(x));

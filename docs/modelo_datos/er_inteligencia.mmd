@@ -12,7 +12,10 @@ erDiagram
   analisis {
     uuid id PK
     uuid negocio_id
+    uuid usuario_id
     enum estado
+    smallint etapa
+    smallint intentos
     enum fuente
     numeric radio_km
     jsonb snapshot_negocio
@@ -106,6 +109,7 @@ erDiagram
     enum cuadrante
     text lectura
     boolean es_referencial
+    jsonb puntos
   }
   promociones {
     uuid id PK

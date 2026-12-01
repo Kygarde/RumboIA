@@ -31,7 +31,9 @@ METAS = {
     "A-05": ("Tasa de exportación de megaprompt", "≥ 40%", lambda v: v >= 40),
     "A-06": ("Conversión al marketplace", "≥ 15%", lambda v: v >= 15),
     "A-09": ("Latencia p95 de la API sin IA (ms)", "< 800 ms", lambda v: v < 800),
+    "A-10": ("Latencia p95 de la generación con IA (s)", "< 60 s", lambda v: v < 60),
     "A-11": ("Tasa de errores 5xx", "< 1%", lambda v: v < 1),
+    "A-12": ("Tasa de fallo de la IA", "< 5%", lambda v: v < 5),
 }
 
 
@@ -68,6 +70,9 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
     tiempos = [(primer_plan[u] - registro[u]).total_seconds() / 60 for u in primer_plan if u in registro]
 
     no_ia = [r.duracion_ms for r in requests if not r.es_ruta_ia]
+    # A-10 y A-12: llamadas a la IA (evento LlamadaIARealizada de svc-inteligencia)
+    llamadas = [e.data for e in eventos if e.tipo == "LlamadaIARealizada"]
+    p95_ia = percentil([int(d.get("duracion_ms", 0)) for d in llamadas], 0.95)
     errores_5xx = sum(1 for r in requests if r.status >= 500)
 
     valores = {
@@ -77,13 +82,16 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
         "A-05": _pct(len(exportados & aprobados), len(aprobados)),
         "A-06": _pct(len(cotizaron & aprobados), len(aprobados)),
         "A-09": percentil(no_ia, 0.95),
+        "A-10": round(p95_ia / 1000, 1) if p95_ia is not None else None,
         "A-11": _pct(errores_5xx, len(requests)),
+        "A-12": _pct(sum(1 for d in llamadas if not d.get("exito")), len(llamadas)),
     }
     kpis = [{"id": k, "nombre": METAS[k][0], "valor": v, "meta": METAS[k][1],
              "cumple": None if v is None else METAS[k][2](v)} for k, v in valores.items()]
     embudo = [
         {"paso": "Registro", "usuarios": len(emprendedores)},
         {"paso": "Onboarding completo", "usuarios": len(onboarding & emprendedores)},
+        {"paso": "Análisis completado", "usuarios": len(_usuarios(eventos, "AnalisisCompletado"))},
         {"paso": "Plan generado", "usuarios": len(con_plan)},
         {"paso": "Plan aprobado", "usuarios": len(aprobados)},
         {"paso": "Cotización a un aliado", "usuarios": len(cotizaron)},
