@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/OnboardingCompletado.v1.json",
+  "title": "OnboardingCompletado",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "OnboardingCompletado"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "negocio"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "negocio_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "analisis_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "snapshot": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string"
+            },
+            "rubro": {
+              "type": "string"
+            },
+            "distrito": {
+              "type": "string"
+            },
+            "antiguedad": {
+              "type": "string"
+            },
+            "canales": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "productos": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string"
+                  },
+                  "costo": {
+                    "type": "number",
+                    "minimum": 0,
+                    "multipleOf": 0.01,
+                    "description": "Monto en soles (S/)"
+                  },
+                  "precio": {
+                    "type": "number",
+                    "minimum": 0,
+                    "multipleOf": 0.01,
+                    "description": "Monto en soles (S/)"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "capital": {
+              "type": "number",
+              "minimum": 0,
+              "multipleOf": 0.01,
+              "description": "Monto en soles (S/)"
+            },
+            "presupuesto_mensual": {
+              "type": "number",
+              "minimum": 0,
+              "multipleOf": 0.01,
+              "description": "Monto en soles (S/)"
+            },
+            "objetivo": {
+              "type": "string"
+            },
+            "zona": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "lng": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "radio_km": {
+                  "type": "number"
+                },
+                "distrito_respaldo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "radio_km"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rubro",
+            "productos",
+            "capital",
+            "presupuesto_mensual",
+            "objetivo",
+            "zona"
+          ],
+          "description": "Event-carried state transfer: inteligencia no consulta a negocio."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "negocio_id",
+        "analisis_id",
+        "snapshot"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

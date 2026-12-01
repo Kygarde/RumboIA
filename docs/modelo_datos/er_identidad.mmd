@@ -1,0 +1,36 @@
+erDiagram
+  eventos_procesados {
+    uuid event_id PK
+    timestamptz procesado_at
+  }
+  intentos_login {
+    bigint id PK
+    enum email
+    boolean exito
+    inet ip
+    timestamptz created_at
+  }
+  sesiones {
+    uuid id PK
+    uuid usuario_id FK
+    uuid jti
+    timestamptz expira_at
+    timestamptz revocada_at
+    inet ip
+    varchar user_agent
+    timestamptz created_at
+  }
+  usuarios {
+    uuid id PK
+    enum email
+    text password_hash
+    varchar nombre
+    enum rol
+    enum estado
+    timestamptz acepto_terminos_at
+    timestamptz bloqueado_hasta
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  usuarios ||--o{ sesiones : "CASCADE"

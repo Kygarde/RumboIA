@@ -1,0 +1,22 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Dependencias y builds
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# IDE y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Imágenes generadas localmente (se versionan solo las aprobadas)
+design/**/pantallas_*/borradores/

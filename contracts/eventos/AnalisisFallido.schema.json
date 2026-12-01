@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/AnalisisFallido.v1.json",
+  "title": "AnalisisFallido",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "AnalisisFallido"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "inteligencia"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "analisis_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "error_codigo": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "analisis_id",
+        "error_codigo"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

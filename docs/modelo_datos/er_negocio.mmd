@@ -1,0 +1,81 @@
+erDiagram
+  canales_venta {
+    smallint id PK
+    varchar codigo
+    varchar nombre
+  }
+  eventos_procesados {
+    uuid event_id PK
+    timestamptz procesado_at
+  }
+  finanzas {
+    uuid negocio_id PK,FK
+    numeric capital
+    numeric presupuesto_mensual
+    enum objetivo
+    timestamptz updated_at
+  }
+  metas_plan {
+    uuid plan_id PK
+    uuid negocio_id FK
+    integer pedidos_meta
+    date inicio
+    date fin
+    numeric inversion_total
+  }
+  negocio_canales {
+    uuid negocio_id PK,FK
+    smallint canal_id PK,FK
+  }
+  negocios {
+    uuid id PK
+    uuid usuario_id
+    varchar nombre
+    varchar rubro
+    varchar distrito
+    enum antiguedad
+    smallint onboarding_paso
+    timestamptz onboarding_completado_at
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  productos {
+    uuid id PK
+    uuid negocio_id FK
+    varchar nombre
+    numeric costo
+    numeric precio
+    numeric margen_pct
+    varchar foto_url
+    boolean activo
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  ventas {
+    uuid id PK
+    uuid negocio_id FK
+    uuid producto_id FK
+    uuid plan_id
+    numeric monto
+    date fecha
+    timestamptz created_at
+    timestamptz deleted_at
+  }
+  zonas {
+    uuid negocio_id PK,FK
+    numeric lat
+    numeric lng
+    numeric radio_km
+    varchar distrito_respaldo
+    timestamptz updated_at
+  }
+  negocios ||--o| finanzas : "CASCADE"
+  negocios ||--o{ metas_plan : "CASCADE"
+  canales_venta ||--o{ negocio_canales : "RESTRICT"
+  negocios ||--o{ negocio_canales : "CASCADE"
+  negocios ||--o{ productos : "CASCADE"
+  negocios ||--o{ ventas : "CASCADE"
+  productos ||--o{ ventas : "SET NULL"
+  negocios ||--o| zonas : "CASCADE"

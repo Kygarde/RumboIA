@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/AnalisisCompletado.v1.json",
+  "title": "AnalisisCompletado",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "AnalisisCompletado"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "inteligencia"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "analisis_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "negocio_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "competidores": {
+          "type": "integer"
+        },
+        "fuente": {
+          "type": "string",
+          "enum": [
+            "maps_grounding",
+            "dataset_semilla"
+          ]
+        },
+        "duracion_ms": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "analisis_id",
+        "negocio_id",
+        "competidores",
+        "fuente",
+        "duracion_ms"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

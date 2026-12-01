@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/PlanAprobado.v1.json",
+  "title": "PlanAprobado",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "PlanAprobado"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "inteligencia"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "negocio_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "pedidos_meta": {
+          "type": "integer"
+        },
+        "inicio": {
+          "type": "string",
+          "format": "date"
+        },
+        "fin": {
+          "type": "string",
+          "format": "date"
+        },
+        "inversion_total": {
+          "type": "number",
+          "minimum": 0,
+          "multipleOf": 0.01,
+          "description": "Monto en soles (S/)"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "negocio_id",
+        "pedidos_meta",
+        "inicio",
+        "fin",
+        "inversion_total"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

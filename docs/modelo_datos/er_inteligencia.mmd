@@ -1,0 +1,152 @@
+erDiagram
+  acciones {
+    uuid id PK
+    uuid version_id FK
+    uuid estrategia_id FK
+    uuid promocion_id FK
+    text descripcion
+    smallint semana
+    numeric costo_estimado
+    boolean completada
+  }
+  analisis {
+    uuid id PK
+    uuid negocio_id
+    enum estado
+    enum fuente
+    numeric radio_km
+    jsonb snapshot_negocio
+    varchar error_codigo
+    timestamptz iniciado_at
+    timestamptz completado_at
+    timestamptz created_at
+  }
+  competidores {
+    uuid id PK
+    uuid analisis_id FK
+    varchar nombre
+    numeric lat
+    numeric lng
+    numeric distancia_km
+    numeric precio_promedio
+    numeric calificacion
+    integer num_resenas
+    enum amenaza
+    varchar fuente_ref
+  }
+  diagnosticos_4p {
+    uuid id PK
+    uuid analisis_id FK
+    enum p
+    smallint puntaje
+  }
+  distribucion_inversion {
+    uuid id PK
+    uuid version_id FK
+    varchar canal
+    numeric monto
+  }
+  estrategias {
+    uuid id PK
+    uuid version_id FK
+    enum p
+    text descripcion
+  }
+  eventos_procesados {
+    uuid event_id PK
+    timestamptz procesado_at
+  }
+  exportacion_secciones {
+    uuid exportacion_id PK,FK
+    enum seccion PK
+  }
+  exportaciones_megaprompt {
+    uuid id PK
+    uuid plan_id FK
+    uuid version_id FK
+    uuid usuario_id
+    enum ia_destino
+    varchar tarea
+    text contenido_md
+    integer palabras
+    timestamptz created_at
+  }
+  hallazgos {
+    uuid id PK
+    uuid diagnostico_id FK
+    text texto
+    text evidencia
+  }
+  llamadas_ia {
+    bigint id PK
+    uuid analisis_id FK
+    enum tipo
+    varchar modelo
+    integer tokens_in
+    integer tokens_out
+    integer duracion_ms
+    boolean exito
+    varchar error
+    timestamptz created_at
+  }
+  planes {
+    uuid id PK
+    uuid negocio_id
+    uuid analisis_id FK
+    enum estado
+    smallint version_actual
+    timestamptz aprobado_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  posicionamientos {
+    uuid analisis_id PK,FK
+    numeric x_precio
+    numeric y_calidad
+    enum cuadrante
+    text lectura
+    boolean es_referencial
+  }
+  promociones {
+    uuid id PK
+    uuid analisis_id FK
+    varchar titulo
+    text justificacion
+    enum tipo
+    numeric costo_estimado
+    boolean basada_en_resenas
+  }
+  recomendaciones_inversion {
+    uuid version_id PK,FK
+    numeric monto_total
+    numeric pct_capital
+    numeric retorno_min
+    numeric retorno_max
+  }
+  versiones_plan {
+    uuid id PK
+    uuid plan_id FK
+    smallint numero
+    enum origen
+    text objetivo
+    integer pedidos_meta
+    text motivo_ajuste
+    timestamptz created_at
+  }
+  estrategias ||--o{ acciones : "SET NULL"
+  promociones ||--o{ acciones : "SET NULL"
+  versiones_plan ||--o{ acciones : "CASCADE"
+  analisis ||--o{ competidores : "CASCADE"
+  analisis ||--o{ diagnosticos_4p : "CASCADE"
+  recomendaciones_inversion ||--o{ distribucion_inversion : "CASCADE"
+  versiones_plan ||--o{ estrategias : "CASCADE"
+  exportaciones_megaprompt ||--o{ exportacion_secciones : "CASCADE"
+  planes ||--o{ exportaciones_megaprompt : "RESTRICT"
+  versiones_plan ||--o{ exportaciones_megaprompt : "RESTRICT"
+  diagnosticos_4p ||--o{ hallazgos : "CASCADE"
+  analisis ||--o{ llamadas_ia : "SET NULL"
+  analisis ||--o{ planes : "RESTRICT"
+  analisis ||--o| posicionamientos : "CASCADE"
+  analisis ||--o{ promociones : "CASCADE"
+  versiones_plan ||--o| recomendaciones_inversion : "CASCADE"
+  planes ||--o{ versiones_plan : "CASCADE"

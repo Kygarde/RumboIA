@@ -1,0 +1,25 @@
+erDiagram
+  eventos {
+    bigint id PK
+    uuid event_id
+    varchar tipo
+    varchar productor
+    uuid usuario_id
+    varchar rol
+    uuid correlation_id
+    jsonb payload
+    integer duracion_ms
+    timestamptz ocurrido_at
+    timestamptz created_at
+  }
+  requests_log {
+    bigint id PK
+    varchar servicio
+    varchar metodo
+    varchar ruta_plantilla
+    smallint status
+    integer duracion_ms
+    boolean es_ruta_ia
+    uuid correlation_id
+    timestamptz created_at
+  }

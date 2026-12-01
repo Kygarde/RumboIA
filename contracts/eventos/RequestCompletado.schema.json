@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/RequestCompletado.v1.json",
+  "title": "RequestCompletado",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "RequestCompletado"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "gateway"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "servicio": {
+          "type": "string"
+        },
+        "metodo": {
+          "type": "string"
+        },
+        "ruta_plantilla": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "duracion_ms": {
+          "type": "integer"
+        },
+        "es_ruta_ia": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "servicio",
+        "metodo",
+        "ruta_plantilla",
+        "status",
+        "duracion_ms",
+        "es_ruta_ia"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

@@ -1,0 +1,2677 @@
+openapi: 3.1.0
+info:
+  title: Rumbo · API Gateway
+  version: 1.0.0
+  description: API pública de Rumbo. El gateway valida el JWT (cookie `rumbo_session`), aplica rate limit, genera `X-Correlation-Id` y enruta
+    a cada servicio. Los errores siguen RFC 9457.
+servers:
+- url: http://localhost:8000/api/v1
+  description: Local (docker compose)
+- url: https://rumbo-gateway.onrender.com/api/v1
+  description: Nube (Render) — referencial
+security:
+- cookieAuth: []
+tags:
+- name: identidad
+  description: Enrutado a svc-identidad
+- name: negocio
+  description: Enrutado a svc-negocio
+- name: inteligencia
+  description: Enrutado a svc-inteligencia
+- name: marketplace
+  description: Enrutado a svc-marketplace
+- name: telemetria
+  description: Enrutado a svc-telemetria
+paths:
+  /auth/registro:
+    post:
+      tags:
+      - identidad
+      summary: Registrar cuenta con rol
+      operationId: post_auth_registro
+      description: '**Servicio:** svc-identidad · **HU:** HU-001 · **Roles:** público'
+      x-servicio: svc-identidad
+      x-hu: HU-001
+      x-roles:
+      - publico
+      security: []
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: &id001
+          type: string
+          format: uuid
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /auth/login:
+    post:
+      tags:
+      - identidad
+      summary: Iniciar sesión (cookie httpOnly)
+      operationId: post_auth_login
+      description: '**Servicio:** svc-identidad · **HU:** HU-002 · **Roles:** público'
+      x-servicio: svc-identidad
+      x-hu: HU-002
+      x-roles:
+      - publico
+      security: []
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/E401'
+        '423':
+          $ref: '#/components/responses/E423'
+        '429':
+          $ref: '#/components/responses/E429'
+  /auth/logout:
+    post:
+      tags:
+      - identidad
+      summary: Cerrar sesión y revocar token
+      operationId: post_auth_logout
+      description: '**Servicio:** svc-identidad · **HU:** HU-004 · **Roles:** *'
+      x-servicio: svc-identidad
+      x-hu: HU-004
+      x-roles:
+      - '*'
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '204':
+          description: Sin contenido
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /auth/me:
+    get:
+      tags:
+      - identidad
+      summary: Usuario autenticado
+      operationId: get_auth_me
+      description: '**Servicio:** svc-identidad · **HU:** HU-002, HU-003 · **Roles:** *'
+      x-servicio: svc-identidad
+      x-hu: HU-002, HU-003
+      x-roles:
+      - '*'
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /cuenta:
+    patch:
+      tags:
+      - identidad
+      summary: Editar datos de la cuenta
+      operationId: patch_cuenta
+      description: '**Servicio:** svc-identidad · **HU:** HU-027 · **Roles:** *'
+      x-servicio: svc-identidad
+      x-hu: HU-027
+      x-roles:
+      - '*'
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CuentaIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+    delete:
+      tags:
+      - identidad
+      summary: Eliminar cuenta (borrado lógico)
+      operationId: delete_cuenta
+      description: '**Servicio:** svc-identidad · **HU:** HU-027 · **Roles:** *'
+      x-servicio: svc-identidad
+      x-hu: HU-027
+      x-roles:
+      - '*'
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EliminarCuentaIn'
+      responses:
+        '204':
+          description: Sin contenido
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio:
+    get:
+      tags:
+      - negocio
+      summary: Perfil del negocio y paso del onboarding
+      operationId: get_negocio
+      description: '**Servicio:** svc-negocio · **HU:** HU-005 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-005
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Negocio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    put:
+      tags:
+      - negocio
+      summary: Guardar perfil (paso 1)
+      operationId: put_negocio
+      description: '**Servicio:** svc-negocio · **HU:** HU-005, HU-027 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-005, HU-027
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilNegocioIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Negocio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio/productos:
+    get:
+      tags:
+      - negocio
+      summary: Listar catálogo
+      operationId: get_negocio_productos
+      description: '**Servicio:** svc-negocio · **HU:** HU-006 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-006
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Producto'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      tags:
+      - negocio
+      summary: Agregar producto (paso 2)
+      operationId: post_negocio_productos
+      description: '**Servicio:** svc-negocio · **HU:** HU-006 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-006
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio/productos/{id}:
+    put:
+      tags:
+      - negocio
+      summary: Editar producto
+      operationId: put_negocio_productos_id
+      description: '**Servicio:** svc-negocio · **HU:** HU-006 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-006
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+    delete:
+      tags:
+      - negocio
+      summary: Eliminar producto (lógico)
+      operationId: delete_negocio_productos_id
+      description: '**Servicio:** svc-negocio · **HU:** HU-006 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-006
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '204':
+          description: Sin contenido
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /negocio/finanzas:
+    put:
+      tags:
+      - negocio
+      summary: Guardar capital, presupuesto y objetivo (paso 3)
+      operationId: put_negocio_finanzas
+      description: '**Servicio:** svc-negocio · **HU:** HU-007, HU-027 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-007, HU-027
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FinanzasIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinanzasIn'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio/zona:
+    put:
+      tags:
+      - negocio
+      summary: Guardar zona y radio (paso 4)
+      operationId: put_negocio_zona
+      description: '**Servicio:** svc-negocio · **HU:** HU-008 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-008
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZonaIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ZonaIn'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio/onboarding/completar:
+    post:
+      tags:
+      - negocio
+      summary: Completar onboarding → publica OnboardingCompletado
+      operationId: post_negocio_onboarding_completar
+      description: '**Servicio:** svc-negocio · **HU:** HU-008, HU-009 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-008, HU-009
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analisis_id: *id001
+                additionalProperties: false
+                required:
+                - analisis_id
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio/ventas:
+    post:
+      tags:
+      - negocio
+      summary: Registrar venta
+      operationId: post_negocio_ventas
+      description: '**Servicio:** svc-negocio · **HU:** HU-019 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-019
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VentaIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seguimiento'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /negocio/seguimiento:
+    get:
+      tags:
+      - negocio
+      summary: Avance real contra meta
+      operationId: get_negocio_seguimiento
+      description: '**Servicio:** svc-negocio · **HU:** HU-019 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-019
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Seguimiento'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /analisis/actual:
+    get:
+      tags:
+      - inteligencia
+      summary: Último análisis del negocio
+      operationId: get_analisis_actual
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-009, HU-010 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-009, HU-010
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoAnalisis'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /analisis/{id}:
+    get:
+      tags:
+      - inteligencia
+      summary: Estado y progreso por etapas (polling)
+      operationId: get_analisis_id
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-009 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-009
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoAnalisis'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /analisis/{id}/reintentar:
+    post:
+      tags:
+      - inteligencia
+      summary: Reintentar análisis fallido
+      operationId: post_analisis_id_reintentar
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-009 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-009
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoAnalisis'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /analisis/{id}/competidores:
+    get:
+      tags:
+      - inteligencia
+      summary: Radar de competidores (?amenaza=alta|media|baja)
+      operationId: get_analisis_id_competidores
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-010 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-010
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Competidor'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /analisis/{id}/posicionamiento:
+    get:
+      tags:
+      - inteligencia
+      summary: Matriz precio vs calidad percibida
+      operationId: get_analisis_id_posicionamiento
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-011 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-011
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Posicionamiento'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /analisis/{id}/diagnostico-4p:
+    get:
+      tags:
+      - inteligencia
+      summary: Diagnóstico 4P con hallazgos
+      operationId: get_analisis_id_diagnostico_4p
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-012 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-012
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Diagnostico4P'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /analisis/{id}/promociones:
+    get:
+      tags:
+      - inteligencia
+      summary: Promociones sugeridas
+      operationId: get_analisis_id_promociones
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-016 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-016
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promocion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /planes/actual:
+    get:
+      tags:
+      - inteligencia
+      summary: Plan vigente (versión actual)
+      operationId: get_planes_actual
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-013 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-013
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /planes/{id}/aprobar:
+    post:
+      tags:
+      - inteligencia
+      summary: Aprobar plan → publica PlanAprobado
+      operationId: post_planes_id_aprobar
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-014 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-014
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /planes/{id}/ajustar:
+    post:
+      tags:
+      - inteligencia
+      summary: Ajustar plan con comentario (asíncrono)
+      operationId: post_planes_id_ajustar
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-014 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-014
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AjustePlanIn'
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+        '429':
+          $ref: '#/components/responses/E429'
+  /planes/{id}/regenerar:
+    post:
+      tags:
+      - inteligencia
+      summary: 'Regenerar plan (RN-04: 5 por día)'
+      operationId: post_planes_id_regenerar
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-014 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-014
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
+  /planes/{id}/inversion:
+    get:
+      tags:
+      - inteligencia
+      summary: Recomendación de inversión (RN-03)
+      operationId: get_planes_id_inversion
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-015 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-015
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inversion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /planes/{id}/acciones:
+    post:
+      tags:
+      - inteligencia
+      summary: Agregar promoción al cronograma
+      operationId: post_planes_id_acciones
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-016 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-016
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                promocion_id: *id001
+                semana:
+                  type: integer
+                  minimum: 1
+                  maximum: 4
+              additionalProperties: false
+              required:
+              - promocion_id
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /planes/{id}/megaprompt:
+    post:
+      tags:
+      - inteligencia
+      summary: Generar megaprompt (solo plan aprobado)
+      operationId: post_planes_id_megaprompt
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-017 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-017
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MegapromptIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Megaprompt'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /megaprompts:
+    get:
+      tags:
+      - inteligencia
+      summary: Historial de exportaciones
+      operationId: get_megaprompts
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-018 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-018
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Megaprompt'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /aliados:
+    get:
+      tags:
+      - marketplace
+      summary: Buscar aliados (?categoria=&q=)
+      operationId: get_aliados
+      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor'
+      x-servicio: svc-marketplace
+      x-hu: HU-020
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aliado'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /aliados/{id}:
+    get:
+      tags:
+      - marketplace
+      summary: Detalle de aliado
+      operationId: get_aliados_id
+      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor'
+      x-servicio: svc-marketplace
+      x-hu: HU-020
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aliado'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '410':
+          $ref: '#/components/responses/E410'
+  /solicitudes:
+    post:
+      tags:
+      - marketplace
+      summary: Solicitar cotización
+      operationId: post_solicitudes
+      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor'
+      x-servicio: svc-marketplace
+      x-hu: HU-020
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '410':
+          $ref: '#/components/responses/E410'
+        '422':
+          $ref: '#/components/responses/E422'
+    get:
+      tags:
+      - marketplace
+      summary: Mis solicitudes (según rol)
+      operationId: get_solicitudes
+      description: '**Servicio:** svc-marketplace · **HU:** HU-020, HU-021 · **Roles:** emprendedor, aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-020, HU-021
+      x-roles:
+      - emprendedor
+      - aliado
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Solicitud'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /solicitudes/{id}/respuesta:
+    post:
+      tags:
+      - marketplace
+      summary: Responder con precio y fecha
+      operationId: post_solicitudes_id_respuesta
+      description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-021
+      x-roles:
+      - aliado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /solicitudes/{id}/cerrar:
+    post:
+      tags:
+      - marketplace
+      summary: Cerrar trabajo → calcula comisión (RN-01)
+      operationId: post_solicitudes_id_cerrar
+      description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-021
+      x-roles:
+      - aliado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CierreIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cierre'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /aliado/panel:
+    get:
+      tags:
+      - marketplace
+      summary: KPI del aliado
+      operationId: get_aliado_panel
+      description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-021
+      x-roles:
+      - aliado
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PanelAliado'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /anuncios:
+    post:
+      tags:
+      - marketplace
+      summary: Crear anuncio y enviarlo a revisión (RN-02)
+      operationId: post_anuncios
+      description: '**Servicio:** svc-marketplace · **HU:** HU-022 · **Roles:** aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-022
+      x-roles:
+      - aliado
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnuncioIn'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anuncio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /anuncios/mios:
+    get:
+      tags:
+      - marketplace
+      summary: Mis anuncios con métricas
+      operationId: get_anuncios_mios
+      description: '**Servicio:** svc-marketplace · **HU:** HU-022 · **Roles:** aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-022
+      x-roles:
+      - aliado
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Anuncio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /anuncios/patrocinados:
+    get:
+      tags:
+      - marketplace
+      summary: Anuncios activos para mi rubro y zona (máx. 2)
+      operationId: get_anuncios_patrocinados
+      description: '**Servicio:** svc-marketplace · **HU:** HU-023 · **Roles:** emprendedor'
+      x-servicio: svc-marketplace
+      x-hu: HU-023
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AnuncioPatrocinado'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /anuncios/{id}/interacciones:
+    post:
+      tags:
+      - marketplace
+      summary: Registrar impresión o clic
+      operationId: post_anuncios_id_interacciones
+      description: '**Servicio:** svc-marketplace · **HU:** HU-023 · **Roles:** emprendedor'
+      x-servicio: svc-marketplace
+      x-hu: HU-023
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InteraccionIn'
+      responses:
+        '204':
+          description: Sin contenido
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/anuncios:
+    get:
+      tags:
+      - marketplace
+      summary: Anuncios por estado (?estado=en_revision)
+      operationId: get_admin_anuncios
+      description: '**Servicio:** svc-marketplace · **HU:** HU-024 · **Roles:** admin'
+      x-servicio: svc-marketplace
+      x-hu: HU-024
+      x-roles:
+      - admin
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Anuncio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/anuncios/{id}/aprobar:
+    post:
+      tags:
+      - marketplace
+      summary: Aprobar anuncio
+      operationId: post_admin_anuncios_id_aprobar
+      description: '**Servicio:** svc-marketplace · **HU:** HU-024 · **Roles:** admin'
+      x-servicio: svc-marketplace
+      x-hu: HU-024
+      x-roles:
+      - admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anuncio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /admin/anuncios/{id}/rechazar:
+    post:
+      tags:
+      - marketplace
+      summary: Rechazar anuncio con motivo
+      operationId: post_admin_anuncios_id_rechazar
+      description: '**Servicio:** svc-marketplace · **HU:** HU-024 · **Roles:** admin'
+      x-servicio: svc-marketplace
+      x-hu: HU-024
+      x-roles:
+      - admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RechazoIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anuncio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/usuarios/{id}:
+    patch:
+      tags:
+      - identidad
+      summary: Activar o bloquear usuario
+      operationId: patch_admin_usuarios_id
+      description: '**Servicio:** svc-identidad · **HU:** HU-024 · **Roles:** admin'
+      x-servicio: svc-identidad
+      x-hu: HU-024
+      x-roles:
+      - admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioEstadoIn'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/metricas:
+    get:
+      tags:
+      - telemetria
+      summary: KPI y embudo (?desde=&hasta=)
+      operationId: get_admin_metricas
+      description: '**Servicio:** svc-telemetria · **HU:** HU-025 · **Roles:** admin'
+      x-servicio: svc-telemetria
+      x-hu: HU-025
+      x-roles:
+      - admin
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Metricas'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/metricas.csv:
+    get:
+      tags:
+      - telemetria
+      summary: Exportar KPI en CSV
+      operationId: get_admin_metricas_csv
+      description: '**Servicio:** svc-telemetria · **HU:** HU-025 · **Roles:** admin'
+      x-servicio: svc-telemetria
+      x-hu: HU-025
+      x-roles:
+      - admin
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: rumbo_session
+      description: JWT RS256 (24 h) en cookie httpOnly, Secure, SameSite=Lax.
+  schemas:
+    Problema:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        codigo:
+          type: string
+          example: ANL-504
+        errores:
+          type: array
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+              mensaje:
+                type: string
+            additionalProperties: false
+        correlation_id: *id001
+      additionalProperties: false
+      required:
+      - title
+      - status
+      description: Error estándar RFC 9457 (application/problem+json). Nunca incluye trazas internas (HU-026).
+    Rol:
+      type: string
+      enum:
+      - emprendedor
+      - aliado
+      - admin
+    RegistroIn:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          pattern: ^(?=.*[A-Za-z])(?=.*\d).+$
+        rol:
+          type: string
+          enum:
+          - emprendedor
+          - aliado
+        acepta_terminos:
+          const: true
+      additionalProperties: false
+      required:
+      - nombre
+      - email
+      - password
+      - rol
+      - acepta_terminos
+    LoginIn:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      additionalProperties: false
+      required:
+      - email
+      - password
+    Usuario:
+      type: object
+      properties:
+        id: *id001
+        nombre:
+          type: string
+        email:
+          type: string
+          format: email
+        rol:
+          $ref: '#/components/schemas/Rol'
+      additionalProperties: false
+      required:
+      - id
+      - nombre
+      - email
+      - rol
+    PerfilNegocioIn:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        distrito:
+          type: string
+          minLength: 1
+        antiguedad:
+          type: string
+          enum:
+          - menos_1_anio
+          - 1_a_3_anios
+          - mas_3_anios
+        canales:
+          type: array
+          items:
+            type: string
+            enum:
+            - instagram
+            - whatsapp
+            - ferias
+            - tienda
+            - delivery
+      additionalProperties: false
+      required:
+      - nombre
+      - distrito
+      - antiguedad
+      - canales
+    Negocio:
+      type: object
+      properties:
+        id: *id001
+        nombre:
+          type: string
+        rubro:
+          type: string
+        distrito:
+          type: string
+        antiguedad:
+          type: string
+        canales:
+          type: array
+          items:
+            type: string
+        onboarding_paso:
+          type: integer
+          minimum: 0
+          maximum: 4
+      additionalProperties: false
+      required:
+      - id
+      - onboarding_paso
+    ProductoIn:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 120
+        costo: &id002
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
+        precio:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
+          exclusiveMinimum: 0
+        foto_url:
+          type: string
+          format: uri
+      additionalProperties: false
+      required:
+      - nombre
+      - costo
+      - precio
+    Producto:
+      type: object
+      properties:
+        id: *id001
+        nombre:
+          type: string
+        costo: *id002
+        precio: *id002
+        margen_pct:
+          type: number
+        a_perdida:
+          type: boolean
+        foto_url:
+          type: string
+      additionalProperties: false
+      required:
+      - id
+      - nombre
+      - costo
+      - precio
+      - margen_pct
+      - a_perdida
+    FinanzasIn:
+      type: object
+      properties:
+        capital: *id002
+        presupuesto_mensual: *id002
+        objetivo:
+          type: string
+          enum:
+          - primeras_ventas
+          - clientes_frecuentes
+          - subir_precio
+      additionalProperties: false
+      required:
+      - capital
+      - presupuesto_mensual
+      - objetivo
+      description: 'Regla HU-007: presupuesto_mensual ≤ capital (se valida en servidor → 422).'
+    ZonaIn:
+      type: object
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lng:
+          type: number
+          minimum: -180
+          maximum: 180
+        radio_km:
+          type: number
+          minimum: 0.5
+          maximum: 10
+        distrito_respaldo:
+          type: string
+      additionalProperties: false
+      required:
+      - radio_km
+    VentaIn:
+      type: object
+      properties:
+        monto:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
+          exclusiveMinimum: 0
+        producto_id: *id001
+        fecha: &id003
+          type: string
+          format: date
+      additionalProperties: false
+      required:
+      - monto
+    Seguimiento:
+      type: object
+      properties:
+        pedidos:
+          type: integer
+        pedidos_meta:
+          type: integer
+        ventas_total: *id002
+        inversion_usada: *id002
+        inversion_total: *id002
+        avance_pct:
+          type: number
+        serie:
+          type: array
+          items:
+            type: object
+            properties:
+              semana:
+                type: integer
+              real:
+                type: integer
+              meta:
+                type: integer
+            additionalProperties: false
+        sugerencia:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      required:
+      - pedidos
+      - pedidos_meta
+      - avance_pct
+      - serie
+    EstadoAnalisis:
+      type: object
+      properties:
+        id: *id001
+        estado:
+          type: string
+          enum:
+          - pendiente
+          - escaneando
+          - analizando
+          - completado
+          - fallido
+        progreso_pct:
+          type: integer
+          minimum: 0
+          maximum: 100
+        etapas:
+          type: array
+          items:
+            type: object
+            properties:
+              nombre:
+                type: string
+              estado:
+                type: string
+                enum:
+                - hecha
+                - en_curso
+                - pendiente
+              detalle:
+                type: string
+            additionalProperties: false
+        competidores_encontrados:
+          type: integer
+        error_codigo:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+      required:
+      - id
+      - estado
+      - progreso_pct
+    Competidor:
+      type: object
+      properties:
+        id: *id001
+        nombre:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        distancia_km:
+          type: number
+        precio_promedio: *id002
+        calificacion:
+          type: number
+        amenaza:
+          type: string
+          enum:
+          - alta
+          - media
+          - baja
+      additionalProperties: false
+      required:
+      - id
+      - nombre
+      - distancia_km
+      - amenaza
+    Posicionamiento:
+      type: object
+      properties:
+        x_precio:
+          type: number
+        y_calidad:
+          type: number
+        cuadrante:
+          type: string
+          enum:
+          - premium
+          - valor
+          - economico
+          - riesgo
+        lectura:
+          type: string
+        es_referencial:
+          type: boolean
+        competidores:
+          type: array
+          items:
+            type: object
+            properties:
+              x:
+                type: number
+              y:
+                type: number
+            additionalProperties: false
+      additionalProperties: false
+      required:
+      - x_precio
+      - y_calidad
+      - cuadrante
+      - lectura
+      - es_referencial
+    Diagnostico4P:
+      type: array
+      items:
+        type: object
+        properties:
+          p:
+            type: string
+            enum:
+            - producto
+            - precio
+            - plaza
+            - promocion
+          puntaje:
+            type: integer
+            minimum: 0
+            maximum: 10
+          hallazgos:
+            type: array
+            items:
+              type: object
+              properties:
+                texto:
+                  type: string
+                evidencia:
+                  type: string
+              additionalProperties: false
+              required:
+              - texto
+              - evidencia
+        additionalProperties: false
+        required:
+        - p
+        - puntaje
+        - hallazgos
+    Plan:
+      type: object
+      properties:
+        id: *id001
+        estado:
+          type: string
+          enum:
+          - borrador
+          - aprobado
+          - archivado
+        version:
+          type: integer
+        objetivo:
+          type: string
+        pedidos_meta:
+          type: integer
+        estrategias:
+          type: array
+          items:
+            type: object
+            properties:
+              p:
+                type: string
+              descripcion:
+                type: string
+            additionalProperties: false
+        acciones:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id001
+              descripcion:
+                type: string
+              semana:
+                type: integer
+                minimum: 1
+                maximum: 4
+              costo_estimado: *id002
+              completada:
+                type: boolean
+            additionalProperties: false
+        regeneraciones_restantes_hoy:
+          type: integer
+          minimum: 0
+          maximum: 5
+          description: RN-04
+        puede_exportar:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - estado
+      - version
+      - objetivo
+      - estrategias
+      - acciones
+    AjustePlanIn:
+      type: object
+      properties:
+        ajustes_rapidos:
+          type: array
+          items:
+            type: string
+            enum:
+            - menos_presupuesto
+            - mas_rapido
+            - sin_delivery
+            - otro_objetivo
+        comentario:
+          type: string
+          maxLength: 500
+      additionalProperties: false
+      description: Al menos uno de los dos campos (HU-014).
+    Inversion:
+      type: object
+      properties:
+        monto_total: *id002
+        pct_capital:
+          type: number
+          maximum: 20
+          description: RN-03
+        distribucion:
+          type: array
+          items:
+            type: object
+            properties:
+              canal:
+                type: string
+              monto: *id002
+            additionalProperties: false
+        retorno_min: *id002
+        retorno_max: *id002
+        aviso:
+          type: string
+      additionalProperties: false
+      required:
+      - monto_total
+      - pct_capital
+      - distribucion
+      - retorno_min
+      - retorno_max
+      - aviso
+    Promocion:
+      type: object
+      properties:
+        id: *id001
+        titulo:
+          type: string
+        justificacion:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - precio
+          - temporada
+          - clientes_nuevos
+        costo_estimado: *id002
+        basada_en_resenas:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - titulo
+      - justificacion
+      - tipo
+      - costo_estimado
+    MegapromptIn:
+      type: object
+      properties:
+        ia_destino:
+          type: string
+          enum:
+          - generico
+          - chatgpt
+          - gemini
+          - claude
+        secciones:
+          type: array
+          items:
+            type: string
+            enum:
+            - perfil
+            - posicionamiento
+            - analisis_4p
+            - plan
+            - presupuesto
+          minItems: 1
+          uniqueItems: true
+        tarea:
+          type: string
+          minLength: 3
+          maxLength: 120
+      additionalProperties: false
+      required:
+      - ia_destino
+      - secciones
+      - tarea
+    Megaprompt:
+      type: object
+      properties:
+        id: *id001
+        ia_destino:
+          type: string
+        tarea:
+          type: string
+        contenido_md:
+          type: string
+        palabras:
+          type: integer
+        created_at: &id004
+          type: string
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - contenido_md
+      - palabras
+      - created_at
+    Aliado:
+      type: object
+      properties:
+        id: *id001
+        nombre_comercial:
+          type: string
+        categoria:
+          type: string
+        distrito:
+          type: string
+        calificacion:
+          type: number
+        precio_desde: *id002
+        logo_url:
+          type: string
+        patrocinado:
+          type: boolean
+      additionalProperties: false
+      required:
+      - id
+      - nombre_comercial
+      - categoria
+      - distrito
+    SolicitudIn:
+      type: object
+      properties:
+        aliado_id: *id001
+        detalle:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        fecha_deseada: *id003
+        presupuesto: *id002
+      additionalProperties: false
+      required:
+      - aliado_id
+      - detalle
+    Solicitud:
+      type: object
+      properties:
+        id: *id001
+        aliado:
+          type: string
+        cliente:
+          type: string
+        detalle:
+          type: string
+        estado:
+          type: string
+          enum:
+          - pendiente
+          - respondida
+          - aceptada
+          - rechazada
+          - cerrada
+          - cancelada
+        fecha_deseada: *id003
+        created_at: *id004
+      additionalProperties: false
+      required:
+      - id
+      - estado
+      - detalle
+      - created_at
+    RespuestaIn:
+      type: object
+      properties:
+        precio:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
+          exclusiveMinimum: 0
+        fecha_propuesta: *id003
+        mensaje:
+          type: string
+          maxLength: 1000
+      additionalProperties: false
+      required:
+      - precio
+    CierreIn:
+      type: object
+      properties:
+        monto:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
+          exclusiveMinimum: 0
+      additionalProperties: false
+      required:
+      - monto
+    Cierre:
+      type: object
+      properties:
+        trabajo_id: *id001
+        monto: *id002
+        comision_pct:
+          type: number
+        comision_monto: *id002
+      additionalProperties: false
+      required:
+      - trabajo_id
+      - monto
+      - comision_pct
+      - comision_monto
+    PanelAliado:
+      type: object
+      properties:
+        solicitudes_nuevas:
+          type: integer
+        trabajos_cerrados:
+          type: integer
+        ingresos_mes: *id002
+        comision_mes: *id002
+        anuncio_activo:
+          type:
+          - object
+          - 'null'
+      additionalProperties: false
+    AnuncioIn:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 3
+          maxLength: 80
+        categoria:
+          type: string
+        distrito:
+          type: string
+        semanas:
+          type: integer
+          minimum: 1
+          maximum: 8
+        presupuesto: *id002
+      additionalProperties: false
+      required:
+      - titulo
+      - categoria
+      - distrito
+      - semanas
+      - presupuesto
+      description: 'RN-02: presupuesto ≥ S/ 20 × semanas (422 si no cumple).'
+    Anuncio:
+      type: object
+      properties:
+        id: *id001
+        titulo:
+          type: string
+        estado:
+          type: string
+          enum:
+          - borrador
+          - en_revision
+          - activo
+          - rechazado
+          - finalizado
+        motivo_rechazo:
+          type:
+          - string
+          - 'null'
+        impresiones:
+          type: integer
+        clics:
+          type: integer
+        inicia_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        termina_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+      required:
+      - id
+      - titulo
+      - estado
+    AnuncioPatrocinado:
+      type: object
+      properties:
+        anuncio_id: *id001
+        aliado:
+          $ref: '#/components/schemas/Aliado'
+        titulo:
+          type: string
+        etiqueta:
+          const: Patrocinado
+      additionalProperties: false
+      required:
+      - anuncio_id
+      - aliado
+      - titulo
+      - etiqueta
+      description: 'RN-05: siempre etiquetado.'
+    InteraccionIn:
+      type: object
+      properties:
+        tipo:
+          type: string
+          enum:
+          - impresion
+          - clic
+      additionalProperties: false
+      required:
+      - tipo
+    RechazoIn:
+      type: object
+      properties:
+        motivo:
+          type: string
+          minLength: 3
+          maxLength: 500
+      additionalProperties: false
+      required:
+      - motivo
+    UsuarioEstadoIn:
+      type: object
+      properties:
+        estado:
+          type: string
+          enum:
+          - activo
+          - bloqueado
+      additionalProperties: false
+      required:
+      - estado
+    Metricas:
+      type: object
+      properties:
+        desde: *id003
+        hasta: *id003
+        kpis:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: A-01
+              nombre:
+                type: string
+              valor:
+                type:
+                - number
+                - 'null'
+              meta:
+                type: string
+              cumple:
+                type:
+                - boolean
+                - 'null'
+            additionalProperties: false
+        embudo:
+          type: array
+          items:
+            type: object
+            properties:
+              paso:
+                type: string
+              usuarios:
+                type: integer
+            additionalProperties: false
+      additionalProperties: false
+      required:
+      - kpis
+      - embudo
+    CuentaIn:
+      type: object
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 120
+      additionalProperties: false
+    EliminarCuentaIn:
+      type: object
+      properties:
+        confirmacion_email:
+          type: string
+          format: email
+      additionalProperties: false
+      required:
+      - confirmacion_email
+  responses:
+    E400:
+      description: Solicitud mal formada
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E401:
+      description: No autenticado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E403:
+      description: Rol sin permiso
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E404:
+      description: No existe o no es tuyo (anti-IDOR)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E409:
+      description: Conflicto de estado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E410:
+      description: Recurso no disponible
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E422:
+      description: Validación fallida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E423:
+      description: Cuenta bloqueada temporalmente
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+    E429:
+      description: Límite alcanzado (rate limit / RN-04)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'

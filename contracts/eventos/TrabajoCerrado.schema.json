@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/TrabajoCerrado.v1.json",
+  "title": "TrabajoCerrado",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "TrabajoCerrado"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "marketplace"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "trabajo_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "aliado_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "monto": {
+          "type": "number",
+          "minimum": 0,
+          "multipleOf": 0.01,
+          "description": "Monto en soles (S/)"
+        },
+        "comision_pct": {
+          "type": "number"
+        },
+        "comision_monto": {
+          "type": "number",
+          "minimum": 0,
+          "multipleOf": 0.01,
+          "description": "Monto en soles (S/)"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "trabajo_id",
+        "aliado_id",
+        "monto",
+        "comision_pct",
+        "comision_monto"
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

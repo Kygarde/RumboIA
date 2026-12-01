@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  actor E as Emprendedor
+  participant W as Web (Next.js)
+  participant G as API Gateway
+  participant N as svc-negocio
+  participant B as Redis Streams
+  participant I as svc-inteligencia
+  participant V as Vertex AI (Gemini)
+  participant T as svc-telemetria
+  E->>W: Pulsa «Generar mi plan» (pantalla 07)
+  W->>G: POST /negocio/onboarding/completar
+  G->>N: reenvía (JWT validado, X-Correlation-Id)
+  N->>N: valida 4 pasos, guarda en BD (COMMIT)
+  N-->>B: XADD OnboardingCompletado (snapshot)
+  N-->>G: 202 Accepted {analisis_id}
+  G-->>W: 202 → muestra pantalla 08
+  B-->>I: XREADGROUP OnboardingCompletado
+  I->>I: idempotencia (eventos_procesados)
+  I->>V: escaneo con grounding en Maps
+  alt Vertex falla o sin cuota
+    I->>I: usa dataset semilla (ADR-013)
+  end
+  I->>V: posicionamiento + 4P + plan (JSON validado con Pydantic)
+  I->>I: guarda análisis y plan v1 (borrador)
+  I-->>B: XADD AnalisisCompletado, PlanGenerado
+  loop cada 3 s mientras está en curso
+    W->>G: GET /analisis/{id}
+    G->>I: reenvía
+    I-->>W: estado + etapas (progreso)
+  end
+  B-->>T: eventos → tabla eventos (A-02, A-10)
+  W->>E: muestra el dashboard (pantalla 09)

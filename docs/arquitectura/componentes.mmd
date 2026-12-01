@@ -1,0 +1,36 @@
+flowchart LR
+  subgraph Cliente
+    WEB["apps/web<br/>Next.js + TS<br/>(Vercel)"]
+  end
+  subgraph Render["Servicios (Render / docker compose)"]
+    GW["api-gateway<br/>FastAPI<br/>JWT · rate limit · correlation-id"]
+    ID["svc-identidad<br/>usuarios · sesiones · RBAC"]
+    NE["svc-negocio<br/>perfil · catálogo · finanzas · zona · ventas"]
+    IN["svc-inteligencia<br/>escaneo · 4P · plan · inversión · megaprompt"]
+    MK["svc-marketplace<br/>aliados · cotizaciones · comisiones · anuncios"]
+    TE["svc-telemetria<br/>eventos · métricas A-01..A-16"]
+  end
+  subgraph Datos["Neon PostgreSQL (un esquema por servicio)"]
+    DID[("identidad")]
+    DNE[("negocio")]
+    DIN[("inteligencia")]
+    DMK[("marketplace")]
+    DTE[("telemetria")]
+  end
+  BUS{{"Redis Streams<br/>(Upstash)"}}
+  VX["Vertex AI · Gemini<br/>(GCP · ADR-007)"]
+
+  WEB -- "HTTPS REST /api/v1" --> GW
+  GW -- REST --> ID & NE & IN & MK & TE
+  ID --- DID
+  NE --- DNE
+  IN --- DIN
+  MK --- DMK
+  TE --- DTE
+  ID -. publica .-> BUS
+  NE -. publica .-> BUS
+  IN -. publica .-> BUS
+  MK -. publica .-> BUS
+  GW -. RequestCompletado .-> BUS
+  BUS -. consume .-> NE & IN & MK & TE
+  IN -- "SDK google-genai<br/>cuenta de servicio" --> VX

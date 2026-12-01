@@ -1,0 +1,341 @@
+# -*- coding: utf-8 -*-
+"""Genera los documentos vivos de /docs a partir de datos_backlog.py.
+Uso: python generar_docs.py   (escribe en ../)"""
+import os
+from collections import OrderedDict
+from datos_backlog import EPICAS, HU, HU_FUERA
+import decisiones
+import doc_1b
+
+DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FECHA = "01/12/2026"
+
+def w(nombre, txt):
+    with open(os.path.join(DOCS, nombre), "w", encoding="utf-8") as f:
+        f.write(txt.strip() + "\n")
+
+# =====================================================================
+# 02_BACKLOG_HU.md
+# =====================================================================
+def backlog():
+    total = sum(h["sp"] for h in HU)
+    por_it = OrderedDict()
+    for h in HU:
+        por_it.setdefault(h["it"], []).append(h)
+    orden_it = ["2", "3A", "3B", "3C", "4", "5"]
+    resumen_it = "\n".join(
+        f"| {it} | {', '.join(h['id'] for h in por_it.get(it, []))} | {sum(h['sp'] for h in por_it.get(it, []))} |"
+        for it in orden_it)
+    por_m = {}
+    for h in HU:
+        por_m.setdefault(h["moscow"], [0, 0]); por_m[h["moscow"]][0] += 1; por_m[h["moscow"]][1] += h["sp"]
+    resumen_m = " · ".join(f"**{k}:** {v[0]} HU / {v[1]} SP" for k, v in sorted(por_m.items(), key=lambda x: ["Must","Should","Could","Won't"].index(x[0])))
+    por_resp = {}
+    for h in HU:
+        por_resp.setdefault(h["resp"], [[], 0]); por_resp[h["resp"]][0].append(h["id"]); por_resp[h["resp"]][1] += h["sp"]
+
+    tabla = "\n".join(f"| {h['id']} | {h['ep']} | Como {h['rol']}, quiero {h['accion']} | {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | Pendiente |" for h in HU)
+
+    detalle = []
+    for ep, nombre in EPICAS.items():
+        detalle.append(f"\n### {ep} · {nombre}\n")
+        for h in [x for x in HU if x["ep"] == ep]:
+            esc = []
+            for i, (t, d, c, e) in enumerate(h["g"], 1):
+                esc.append(f"  Escenario {i}: {t}\n    Dado {d}\n    Cuando {c}\n    Entonces {e}")
+            detalle.append(f"""#### {ep} / {h['id']}
+**Narrativa:** Como **{h['rol']}**, quiero **{h['accion']}**, para **{h['beneficio']}**.
+
+| MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
+|---|---|---|---|---|---|---|
+| {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {', '.join('`'+p+'`' for p in h['pantallas'])} | {', '.join(h['metricas']) or '—'} | Pendiente |
+
+```gherkin
+Característica: {h['accion'][0].upper() + h['accion'][1:]}
+{chr(10).join(esc)}
+```
+""")
+    fuera = "\n".join(f"| {a} | Won't (MVP) | {b} |" for a, b in HU_FUERA)
+    resp = "\n".join(f"| {k} | {', '.join(v[0])} | {v[1]} |" for k, v in sorted(por_resp.items()))
+
+    return f"""
+# 02 · Backlog de Historias de Usuario y RNF
+
+Proyecto **Rumbo** · Iteración 1A · Actualizado: {FECHA} · Estado: **pendiente de VISTO BUENO**
+
+## 1. Stakeholders
+| Stakeholder | Tipo | Interés principal | Influencia | Cómo participa |
+|---|---|---|---|---|
+| Emprendedor de repostería (microempresa, a menudo informal) | Usuario principal | Vender más con poco capital y sin saber marketing | Alta | Onboarding, plan, validación «¿te parece?», piloto SUS |
+| Aliado / proveedor de servicios (fotografía, empaques, delivery, imprenta) | Usuario y cliente pagador | Conseguir clientes nuevos | Media | Marketplace, cotizaciones, anuncios |
+| Administrador de Rumbo (equipo) | Usuario interno | Calidad, ingresos y métricas | Alta | Aprobación de anuncios, panel de métricas |
+| Profesor del curso | Evaluador / sponsor académico | Valor de negocio, aplicación de ágil, métricas | Muy alta | Revisión de entregables y exposición |
+| Equipo de generación de contenido (otro grupo del curso) | Consumidor del megaprompt | Recibir un insumo estructurado para crear contenido | Media | Usa el megaprompt exportado (EP-05) |
+| Clientes finales del emprendedor | Indirecto | Mejores productos, promociones y canales | Baja | Su comportamiento se refleja en las reseñas y las ventas |
+| Google Cloud (Vertex AI / Gemini) | Proveedor tecnológico | — | Media | Motor de IA, sujeto a cuotas y créditos |
+| Equipo de desarrollo (Giancarlo, César y Ernesto) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
+
+## 2. Proceso de negocio principal: asesoría estratégica virtual automatizada
+```mermaid
+flowchart LR
+  A[Captar: registro] --> B[Diagnosticar: onboarding + escaneo de competencia]
+  B --> C[Analizar: posicionamiento + 4P]
+  C --> D[Planificar: plan + inversión + promociones]
+  D --> E{{¿Te parece este plan?}}
+  E -- Ajustar / Regenerar --> D
+  E -- Sí, aprobar --> F[Ejecutar: aliados del marketplace]
+  E -- Sí, aprobar --> G[Exportar megaprompt a otra IA]
+  F --> H[Medir: ventas contra meta]
+  G --> H
+  H -- Bajo la meta --> D
+```
+
+**Procesos de soporte:**
+- **Monetización por comisión:** solicitud de cotización → trabajo cerrado por el aliado → cálculo de la comisión → registro.
+- **Monetización por anuncios:** el aliado crea el anuncio → el admin lo aprueba → se muestra a emprendedores del mismo rubro y zona → se miden impresiones y clics.
+
+## 3. Épicas
+| ID | Épica | HU |
+|---|---|---|
+""" + "\n".join(f"| {ep} | {n} | {', '.join(h['id'] for h in HU if h['ep']==ep)} |" for ep, n in EPICAS.items()) + f"""
+
+## 4. Resumen del backlog
+**Total:** {len(HU)} HU · {total} Story Points. {resumen_m}
+
+| ID | Épica | Narrativa (resumen) | MoSCoW | SP | Iter. | Responsable | Estado |
+|---|---|---|---|---|---|---|---|
+{tabla}
+
+### Fuera del alcance del MVP
+| Funcionalidad | Prioridad | Motivo |
+|---|---|---|
+{fuera}
+
+## 5. Plan de iteraciones (carga en Story Points)
+| Iteración | HU | SP |
+|---|---|---|
+{resumen_it}
+
+## 6. División de tareas del equipo (propuesta)
+| Integrante | HU asignadas | SP |
+|---|---|---|
+{resp}
+
+- **Giancarlo · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
+- **César · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
+- **Ernesto · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
+- **Roles Scrum:** Product Owner: Giancarlo. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
+
+## 7. Definición de Terminado (DoD), común a todas las HU
+- [ ] Código revisado por otro integrante (pull request aprobado).
+- [ ] Migración y seed al día.
+- [ ] Pruebas automatizadas de la HU en verde.
+- [ ] Eventos de telemetría instrumentados según la Matriz de Métricas.
+- [ ] Los 3 escenarios Gherkin verificados en QA por el PO.
+- [ ] Documentación de API (OpenAPI) y `/docs` actualizados.
+
+## 8. Historias de Usuario (detalle INVEST + Gherkin)
+{''.join(detalle)}
+
+## 9. Requisitos No Funcionales (RNF)
+| ID | Categoría | Requisito medible | Cómo se verifica |
+|---|---|---|---|
+| RNF-01 | Rendimiento | Los endpoints sin IA responden en p95 < 800 ms con el servicio activo | Middleware de latencia (métrica A-09) y prueba de carga con 20 usuarios concurrentes |
+| RNF-02 | Rendimiento | La generación del plan con IA termina en p95 < 60 s y muestra progreso por etapas | Métrica A-10 y pantalla 08 |
+| RNF-03 | Rendimiento | La carga inicial de pantallas (LCP) es < 2.5 s en desktop con conexión 4G | Lighthouse en 5 pantallas clave |
+| RNF-04 | Rendimiento / Disponibilidad | El primer acceso tras inactividad (cold start) es < 15 s o se muestra una pantalla de espera | Prueba manual tras 20 min sin uso. El antecedente fue ~1 min en la demo anterior |
+| RNF-05 | Seguridad | Contraseñas con hash Argon2id o bcrypt (costo ≥ 12). Nunca se guardan en texto plano | Revisión de código y de la tabla de usuarios |
+| RNF-06 | Seguridad | Sesión con token en cookie httpOnly, Secure y SameSite. Expira a las 24 h | Inspección del navegador y prueba de la HU-004 |
+| RNF-07 | Seguridad | RBAC verificado en el servidor en el 100% de los endpoints protegidos. Sin IDOR | Tests de integración por rol (HU-003) |
+| RNF-08 | Seguridad | Mitigación OWASP Top 10: validación de entradas, consultas parametrizadas (ORM), cabeceras de seguridad, rate limit en login e IA | Checklist OWASP en la Iteración 5 |
+| RNF-09 | Seguridad / Privacidad | Credenciales de GCP solo en el servidor (`.env` o secret manager). El megaprompt excluye datos personales | Revisión de código y prueba de la HU-017 |
+| RNF-10 | Privacidad (legal) | Tratamiento de datos alineado a la Ley N.° 29733 de protección de datos personales del Perú: consentimiento en el registro y eliminación de cuenta | HU-001 y HU-027 |
+| RNF-11 | Usabilidad | Un usuario nuevo completa el onboarding en ≤ 5 min | Piloto (métrica B-03) |
+| RNF-12 | Usabilidad | SUS promedio del piloto ≥ meta aprobada en la métrica B-01 | Cuestionario SUS |
+| RNF-13 | Accesibilidad | Contraste WCAG 2.1 AA (texto ≥ 4.5:1), navegación por teclado y etiquetas en todos los inputs | Lighthouse Accessibility ≥ 90 y revisión manual |
+| RNF-14 | Usabilidad | Mensajes de error en lenguaje simple, sin detalles técnicos internos y con una acción de salida | Revisión de las pantallas 25 y de los formularios |
+| RNF-15 | Compatibilidad | Funciona en las 2 últimas versiones de Chrome, Edge, Firefox y Safari | Prueba manual por navegador |
+| RNF-16 | Compatibilidad / Responsive | Usable de 360 px a 1920 px de ancho | DevTools en 360, 768, 1366 y 1920 |
+| RNF-17 | Mantenibilidad | Cobertura de pruebas ≥ 75% en la capa de servicios (Google: «encomiable») | Reporte de cobertura (métrica A-13) |
+| RNF-18 | Mantenibilidad | Servicios independientes con capas internas (controlador, servicio, repositorio), tipado estricto, linter y formateador en CI, Conventional Commits | Pipeline de CI y revisión de PR |
+| RNF-21 | Resiliencia | Si un servicio o la IA falla, los demás siguen operando y los eventos pendientes se reprocesan (reintento + cola de mensajes fallidos) | Prueba: apagar `svc-inteligencia` y verificar que login y marketplace siguen funcionando |
+| RNF-19 | Mantenibilidad | API documentada con OpenAPI al 100% de los endpoints | `/docs` de la API |
+| RNF-20 | Costo | El consumo de IA queda dentro de la capa gratuita o de los créditos de estudiante de GCP. Hay un límite diario por usuario | Panel de facturación de GCP y límite de la HU-014 |
+"""
+
+# =====================================================================
+# 03_METRICAS_Y_TRAZABILIDAD.md
+# =====================================================================
+METRICAS = [
+ # id, bloque, categoria, nombre, formula, fuente, meta propuesta, hu
+ ("A-01","A-Código","Producto","Tasa de onboarding completo","Usuarios con los 4 pasos completos / usuarios registrados × 100","Tabla de eventos: `user_registered`, `onboarding_completed`","≥ 70% [H]","HU-001, HU-005 a HU-008, HU-025"),
+ ("A-02","A-Código","Producto","Tiempo hasta el primer plan (mediana)","Mediana de (`plan_generated.ts` − `user_registered.ts`)","Eventos con timestamp","≤ 10 min [S6][H]","HU-005, HU-008, HU-009, HU-013"),
+ ("A-03","A-Código","Producto","Tasa de aprobación del plan","Planes aprobados / planes generados × 100","Eventos `plan_generated`, `plan_approved`","≥ 60% [H]","HU-014"),
+ ("A-04","A-Código","UX","Ajustes promedio por plan aprobado","Σ `plan_adjusted` / planes aprobados","Eventos","≤ 2 [H]","HU-014"),
+ ("A-05","A-Código","Producto","Tasa de exportación de megaprompt","Planes exportados al menos 1 vez / planes aprobados × 100","Eventos `megaprompt_exported`","≥ 40% [H]","HU-017, HU-018"),
+ ("A-06","A-Código","Negocio","Conversión al marketplace","Emprendedores con ≥ 1 cotización / emprendedores con plan aprobado × 100","Eventos `quote_requested`","≥ 15% [H]","HU-020"),
+ ("A-07","A-Código","Negocio","Ingreso por comisiones (S/)","Σ (monto del trabajo cerrado × % de comisión)","Tabla de trabajos cerrados","Escenario base: S/ 225/mes con 100 emprendedores activos [RN-01][H]","HU-021"),
+ ("A-08","A-Código","Marketing","CTR de anuncios patrocinados","Clics / impresiones × 100","Eventos `ad_impression`, `ad_click`","≥ 1% [S5]","HU-022, HU-023"),
+ ("A-09","A-Código","Técnica","Latencia p95 de la API sin IA","Percentil 95 de la duración por request (excluye rutas de IA)","Middleware de logs","< 800 ms [S4]","HU-002, HU-025"),
+ ("A-10","A-Código","Técnica","Latencia p95 de generación con IA","Percentil 95 de la duración de las llamadas a Vertex AI","Log del servicio de IA","< 60 s con progreso visible [S4]","HU-009, HU-012, HU-013"),
+ ("A-11","A-Código","Técnica","Tasa de errores 5xx","Respuestas 5xx / total de respuestas × 100","Middleware de logs","< 1% [S7]","HU-002, HU-003, HU-026"),
+ ("A-12","A-Código","Técnica","Tasa de fallo de la IA","Llamadas fallidas o con JSON inválido / llamadas totales × 100","Log del servicio de IA","< 5% [H]","HU-009, HU-012"),
+ ("A-13","A-Código","Calidad / proceso","Cobertura de pruebas","Líneas cubiertas / líneas totales de la capa de servicios × 100","Reporte de cobertura en CI","≥ 75% [S3]","Todas"),
+ ("A-14","A-Código","Proceso ágil","Velocidad del equipo","SP de HU aprobadas por iteración","`docs/04_ESTADO_PROYECTO.md`","Línea base en la Iteración 2","Todas"),
+ ("A-15","A-Código","Proceso ágil","HU aprobadas en QA al primer intento","HU aprobadas sin bug loop / HU entregadas × 100","`docs/04_ESTADO_PROYECTO.md`","≥ 70% [H]","Todas"),
+ ("A-16","A-Código","Producto","Avance real contra meta del plan","Pedidos registrados / pedidos meta × 100 (por plan)","Tabla de ventas","Indicador informativo, sin meta global","HU-019"),
+ ("B-01","B-Piloto","UX","SUS (System Usability Scale)","Puntaje SUS estándar 0–100, promedio de evaluadores","Cuestionario SUS (sección 3)","≥ 68; deseable ≥ 80 [S1]","Todas las de EP-02 a EP-05"),
+ ("B-02","B-Piloto","UX","Tasa de éxito por tarea","Tareas completadas sin ayuda / tareas intentadas × 100","Plantilla de registro","≥ 80% [H]","Según tarea"),
+ ("B-03","B-Piloto","UX","Tiempo por tarea","Mediana de segundos por tarea","Cronómetro del facilitador","T1 ≤ 5 min [H]; resto: línea base","Según tarea"),
+ ("B-04","B-Piloto","UX","Errores por tarea","Promedio de errores (clic equivocado, retroceso, ayuda pedida)","Plantilla de registro","≤ 1 por tarea [H]","Según tarea"),
+ ("B-05","B-Piloto","Producto","Utilidad percibida del plan","Promedio Likert 1–5 de «El plan me sirve para mi negocio»","Pregunta post-test","≥ 4.0 de 5 [H]","HU-013, HU-015, HU-016"),
+ ("B-06","B-Piloto","Negocio / marketing","Intención de uso o de pago","% de evaluadores que responden 4 o 5 a «Usaría Rumbo cada mes»","Pregunta post-test","≥ 60% [H]","Todas"),
+]
+
+def metricas():
+    tabla = "\n".join(f"| {m[0]} | {m[1]} | {m[2]} | {m[3]} | {m[4]} | {m[5]} | {m[6]} | {m[7]} |" for m in METRICAS)
+    traz = doc_1b.trazabilidad()
+    return f"""
+# 03 · Matriz de Métricas Dual y Matriz de Trazabilidad
+
+Proyecto **Rumbo** · Iteración 1A · Actualizado: {FECHA} · Estado: **pendiente de VISTO BUENO**
+
+> Todas las metas están **pendientes de validación por el PO**. Cada meta indica su sustento entre corchetes: **[S#]** es una fuente externa (sección 1.1) y **[H]** es una hipótesis del equipo, sin benchmark público confiable para este tipo de producto, que se recalibra con la línea base real de las Iteraciones 2 a 4.
+
+## 1. Matriz de Métricas
+| ID | Bloque | Categoría | Nombre del KPI | Definición y fórmula | Fuente / instrumentación | Meta objetivo (pendiente de validación) | HU relacionadas |
+|---|---|---|---|---|---|---|---|
+{tabla}
+
+### 1.1 Sustento de las metas
+| Ref. | Fuente | Dato | Cómo se aplica |
+|---|---|---|---|
+| S1 | Sauro y Lewis (MeasuringU); Bangor, Kortum y Miller (2008) | El SUS promedio de unos 500 estudios es **68** (DE 12.5); 68 es el percentil 50, no un «aprobado» | Meta mínima 68 (igualar el promedio de la industria); deseable 80 |
+| S2 | Nielsen (NN/g), «Why you only need to test with 5 users»; Faulkner (2003) | 5 usuarios encuentran cerca del **85%** de los problemas; con 10 usuarios, el peor grupo encontró el 80% | Piloto de 5 a 10 evaluadores |
+| S3 | Google Testing Blog, «Code Coverage Best Practices» (2020) | **60%** aceptable, **75%** encomiable, **90%** ejemplar | Meta 75% en la capa de servicios |
+| S4 | Nielsen, «Response Times: The 3 Important Limits» | **1 s** mantiene el flujo de pensamiento; **10 s** es el límite de atención; más allá se necesita indicador de progreso | API < 800 ms (bajo 1 s). La IA puede tardar hasta 60 s, pero solo con progreso por etapas (pantalla 08) |
+| S5 | WordStream, benchmarks de Google Ads | CTR promedio: **3.17%** en búsqueda y **0.46%** en display | Los anuncios de Rumbo son de display, pero segmentados por rubro y zona: meta 1%, el doble del display promedio |
+| S6 | Nielsen (S4) + RNF-11 | Onboarding ≤ 5 min + análisis ≤ 1 min | Mediana ≤ 10 min hasta el primer plan |
+| S7 | Práctica SRE común | < 1% de errores equivale a ≥ 99% de requests exitosos | Meta 5xx < 1% |
+
+### Eventos de telemetría mínimos (Bloque A)
+`user_registered`, `login_success`, `login_failed`, `onboarding_step_completed`, `onboarding_completed`, `scan_started`, `scan_completed`, `scan_failed`, `analysis_generated`, `plan_generated`, `plan_adjusted`, `plan_regenerated`, `plan_approved`, `megaprompt_exported`, `sale_registered`, `quote_requested`, `job_closed`, `ad_impression`, `ad_click`, `ai_call` (con duración, modelo, tokens y éxito).
+
+Cada evento guarda: `user_id`, `role`, `event`, `payload` (JSON, sin datos personales), `duration_ms` y `created_at`.
+
+## 2. Protocolo de Validación Piloto (Bloque B)
+- **Evaluadores:** 5 a 10 personas (sustento S2). Idealmente reposteros o microemprendedores reales; si no se consiguen, estudiantes que simulen el perfil.
+- **Modalidad:** presencial o por videollamada. 30 min por persona. Un facilitador y un observador del equipo.
+- **Entorno:** build de la Iteración 5 con datos semilla del negocio «Dulce Mía Repostería».
+- **Consentimiento:** se informa que se registran tiempos y errores, sin grabar el rostro y de forma anónima.
+
+### Tareas
+| ID | Tarea | Éxito = | Métricas |
+|---|---|---|---|
+| T1 | Regístrate y completa el onboarding de tu negocio | Llega a la pantalla 08 | B-02, B-03, B-04 |
+| T2 | Indica en qué gama de precio está tu negocio frente a tu zona | Responde según la pantalla 11 | B-02, B-03 |
+| T3 | ¿Cuál es la P más débil de tu negocio? | Identifica la P de menor puntaje (pantalla 12) | B-02, B-03 |
+| T4 | Pide un ajuste al plan para no usar delivery y apruébalo | El plan queda «Aprobado» sin delivery | B-02, B-03, B-04 |
+| T5 | ¿Cuánto te recomienda invertir este mes? | Dice el monto de la pantalla 15 | B-02, B-03 |
+| T6 | Exporta tu plan como megaprompt y cópialo | El texto queda en el portapapeles | B-02, B-03, B-04 |
+| T7 | Pide una cotización a un fotógrafo | La solicitud queda enviada | B-02, B-03 |
+
+### Plantilla de registro (una fila por evaluador y tarea)
+| Evaluador | Tarea | ¿Completó? (S/N) | ¿Con ayuda? (S/N) | Tiempo (s) | N.° de errores | Observaciones |
+|---|---|---|---|---|---|---|
+| E01 | T1 | | | | | |
+
+### Cuestionario SUS (escala 1 = Muy en desacuerdo, 5 = Muy de acuerdo)
+1. Creo que me gustaría usar este sistema con frecuencia.
+2. Encontré el sistema innecesariamente complejo.
+3. Pensé que el sistema era fácil de usar.
+4. Creo que necesitaría ayuda de una persona técnica para poder usarlo.
+5. Encontré que las funciones del sistema estaban bien integradas.
+6. Pensé que había demasiada inconsistencia en el sistema.
+7. Imagino que la mayoría de las personas aprendería a usarlo muy rápido.
+8. Encontré el sistema muy engorroso de usar.
+9. Me sentí muy seguro usando el sistema.
+10. Necesité aprender muchas cosas antes de poder usar el sistema.
+
+**Cálculo:** en los ítems impares se toma (respuesta − 1); en los pares, (5 − respuesta). Se suma todo y se multiplica por 2.5. El resultado va de 0 a 100.
+
+**Preguntas post-test:** B-05 «El plan me sirve para mi negocio» (1–5). B-06 «Usaría Rumbo cada mes» (1–5). Abierta: «¿Qué cambiarías?».
+
+## 3. Matriz de Trazabilidad v1 (Iteración 1B)
+
+Endpoints tomados de `contracts/openapi/gateway-v1.yaml` y eventos de `contracts/eventos/catalogo.md`. Tablas según `07_MODELO_DATOS.md`.
+| Épica | ID HU | Pantalla(s) | Tabla(s) BD | Endpoint(s) / Módulo | Casos de prueba QA | Métrica(s) |
+|---|---|---|---|---|---|---|
+{traz}
+"""
+
+# =====================================================================
+# 01_ADR_DECISIONES.md
+# =====================================================================
+def adr():
+    return f"""
+# 01 · Registro de Decisiones de Arquitectura y Producto (ADR)
+
+Proyecto **Rumbo** · Actualizado: {FECHA}
+
+## Decisiones aprobadas por el PO
+| ID | Fecha | Decisión | Opción elegida | Motivo | Trade-offs aceptados |
+|---|---|---|---|---|---|
+| ADR-001 | {FECHA} | Enfoque del producto | Plan estratégico de marketing automatizado (posicionamiento + 4P + inversión) | Feedback del profesor en la exposición | Se deja la generación de reels a otro equipo |
+| ADR-002 | {FECHA} | Rubro del MVP | Repostería en Lima | Acotar la validación | Otros rubros quedan fuera del MVP |
+| ADR-003 | {FECHA} | Tipo de aplicación | Web responsive, primero escritorio | Sugerencia del profesor: trabajo desde la computadora | La experiencia móvil es secundaria |
+| ADR-004 | {FECHA} | Monetización | Comisión sobre servicios de aliados + anuncios patrocinados | Decisión del PO | El % de comisión y la tarifa de anuncios siguen pendientes |
+| ADR-005 | {FECHA} | Identidad visual | Guía de estilo v1 (índigo, terracota, crema; Plus Jakarta Sans + Inter) | Aprobada con las 26 pantallas | — |
+| ADR-006 | {FECHA} | Exportación | Exportar el plan aprobado como megaprompt de 8 secciones, sin datos personales | Pedido del PO; sirve de insumo a otra IA | Se mantiene una plantilla de prompt adicional |
+| ADR-007 | {FECHA} | Uso de GCP | GCP solo para la capa de IA, con capa gratuita y créditos de estudiante | Decisión del PO | El resto del stack va fuera de GCP |
+| ADR-008 | {FECHA} | Arquitectura monolítica | **Descartada** | El profesor la considera la peor opción para el curso | Se reemplaza por D-01 (servicios + REST + eventos) |
+""" + "\n".join(f"| {a} | {FECHA} | {n} | {o} | Recomendación aprobada por el PO | {c} |" for a, n, o, c in decisiones.aprobadas()) + """
+
+""" + "\n" + decisiones.md() + "\nTodas las decisiones de la Iteración 1A están aprobadas.\n"
+
+# =====================================================================
+# 04_ESTADO_PROYECTO.md
+# =====================================================================
+def estado():
+    total = sum(h["sp"] for h in HU)
+    return f"""
+# 04 · Estado del Proyecto
+
+Actualizado: {FECHA}
+
+| Campo | Valor |
+|---|---|
+| Iteración actual | **1B · Arquitectura y Modelado de Datos** (entregada, pendiente de VISTO BUENO) |
+| Último VISTO BUENO | Iteración 1A · HU, RNF, métricas, valor y stack ({FECHA}) |
+| Módulos terminados | Diseño UX/UI (26 pantallas) · Backlog y métricas (1A) · Arquitectura, esquema SQL probado (18/18), OpenAPI (49 operaciones) y 19 contratos de eventos (1B) |
+| Backlog | {len(HU)} HU · {total} SP (ver `02_BACKLOG_HU.md`) |
+| Bugs abiertos | Ninguno (aún no hay código) |
+
+## Reconciliación UX/UI (delta v1.2)
+- Todas las HU Must y Should tienen pantalla. **No hacen falta pantallas nuevas.**
+- La HU-004 (cerrar sesión) usa el menú del avatar: es un componente, no una pantalla.
+- La HU-018 (historial de exportaciones, Could) usa un panel dentro de la pantalla 26. Si se aprueba, se agrega en la Iteración 4 sin pantalla nueva.
+- El 404 de la HU-026 reutiliza el diseño de la pantalla 25.
+
+## Pendiente de aprobación del PO (Iteración 1B)
+1. Arquitectura de servicios, capas y estructura del monorepo (`06_ARQUITECTURA.md`).
+2. Modelo de datos, relaciones, índices y desnormalizaciones justificadas (`07_MODELO_DATOS.md`).
+3. Contratos de API y de eventos (`contracts/`).
+4. Matriz de Trazabilidad v1 (`03_METRICAS_Y_TRAZABILIDAD.md`).
+5. Plan de pruebas por sub-iteración y desglose de la Iteración 3 (`08_PLAN_ITERACIONES_Y_PRUEBAS.md`).
+
+## Próximo paso exacto
+Tras el VISTO BUENO de la 1B: **Iteración 2**. Tareas TT-01 a TT-07 (monorepo, gateway, librería común, CI, layout web, GCP y seeds) y las HU-001 a HU-004 y HU-025, en la rama `iteracion-2`.
+"""
+
+if __name__ == "__main__":
+    w("01_ADR_DECISIONES.md", adr())
+    w("02_BACKLOG_HU.md", backlog())
+    w("03_METRICAS_Y_TRAZABILIDAD.md", metricas())
+    w("04_ESTADO_PROYECTO.md", estado())
+    import valor
+    w("05_VALOR_Y_MODELO_NEGOCIO.md", valor.md())
+    w("06_ARQUITECTURA.md", doc_1b.arquitectura())
+    w("07_MODELO_DATOS.md", doc_1b.modelo())
+    w("08_PLAN_ITERACIONES_Y_PRUEBAS.md", doc_1b.plan())
+    print("HU:", len(HU), "SP:", sum(h["sp"] for h in HU))

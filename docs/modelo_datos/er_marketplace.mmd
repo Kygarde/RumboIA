@@ -1,0 +1,102 @@
+erDiagram
+  aliados {
+    uuid id PK
+    uuid usuario_id
+    varchar nombre_comercial
+    smallint categoria_id FK
+    varchar distrito
+    text descripcion
+    varchar logo_url
+    numeric calificacion
+    boolean activo
+    timestamptz created_at
+    timestamptz updated_at
+    timestamptz deleted_at
+  }
+  anuncio_interacciones {
+    bigint id PK
+    uuid anuncio_id FK
+    enum tipo
+    uuid usuario_id
+    timestamptz created_at
+  }
+  anuncios {
+    uuid id PK
+    uuid aliado_id FK
+    smallint categoria_id FK
+    varchar titulo
+    varchar distrito
+    smallint semanas
+    numeric presupuesto
+    enum estado
+    text motivo_rechazo
+    uuid aprobado_por
+    timestamptz inicia_at
+    timestamptz termina_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  categorias {
+    smallint id PK
+    varchar codigo
+    varchar nombre
+  }
+  comisiones {
+    uuid id PK
+    uuid trabajo_id FK
+    numeric porcentaje
+    numeric monto
+    enum estado
+    timestamptz created_at
+  }
+  eventos_procesados {
+    uuid event_id PK
+    timestamptz procesado_at
+  }
+  reglas_negocio {
+    varchar clave PK
+    numeric valor
+    timestamptz vigente_desde PK
+  }
+  respuestas {
+    uuid id PK
+    uuid solicitud_id FK
+    numeric precio
+    date fecha_propuesta
+    text mensaje
+    timestamptz created_at
+  }
+  servicios {
+    uuid id PK
+    uuid aliado_id FK
+    varchar nombre
+    numeric precio_desde
+    boolean activo
+  }
+  solicitudes {
+    uuid id PK
+    uuid aliado_id FK
+    uuid emprendedor_usuario_id
+    uuid negocio_id
+    text detalle
+    date fecha_deseada
+    numeric presupuesto
+    enum estado
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  trabajos {
+    uuid id PK
+    uuid solicitud_id FK
+    numeric monto
+    timestamptz cerrado_at
+  }
+  categorias ||--o{ aliados : "RESTRICT"
+  anuncios ||--o{ anuncio_interacciones : "CASCADE"
+  aliados ||--o{ anuncios : "CASCADE"
+  categorias ||--o{ anuncios : "RESTRICT"
+  trabajos ||--o| comisiones : "RESTRICT"
+  solicitudes ||--o{ respuestas : "CASCADE"
+  aliados ||--o{ servicios : "CASCADE"
+  aliados ||--o{ solicitudes : "RESTRICT"
+  solicitudes ||--o| trabajos : "RESTRICT"
