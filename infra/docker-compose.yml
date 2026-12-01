@@ -1,0 +1,89 @@
+# Rumbo · entorno local y de demo (Iteración 2)
+# Uso (desde la raíz del repo):  docker compose -f infra/docker-compose.yml --env-file .env up --build
+name: rumbo
+
+x-svc-env: &svc-env
+  REDIS_URL: redis://redis:6379/0
+  JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rumbo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      IDENTIDAD_DB_PASSWORD: ${IDENTIDAD_DB_PASSWORD}
+      TELEMETRIA_DB_PASSWORD: ${TELEMETRIA_DB_PASSWORD}
+      NEGOCIO_DB_PASSWORD: ${NEGOCIO_DB_PASSWORD:-negocio_app}
+      INTELIGENCIA_DB_PASSWORD: ${INTELIGENCIA_DB_PASSWORD:-inteligencia_app}
+      MARKETPLACE_DB_PASSWORD: ${MARKETPLACE_DB_PASSWORD:-marketplace_app}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rumbo"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  identidad:
+    build: { context: .., dockerfile: services/identidad/Dockerfile }
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://identidad_app:${IDENTIDAD_DB_PASSWORD}@postgres:5432/rumbo
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      COOKIE_SECURE: "false"
+      SEED_PASSWORD: ${SEED_PASSWORD}
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8001:8001"]
+
+  telemetria:
+    build: { context: .., dockerfile: services/telemetria/Dockerfile }
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://telemetria_app:${TELEMETRIA_DB_PASSWORD}@postgres:5432/rumbo
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8006:8006"]
+
+  telemetria-worker:
+    build: { context: .., dockerfile: services/telemetria/Dockerfile }
+    command: ["python", "-m", "app.consumidor"]
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://telemetria_app:${TELEMETRIA_DB_PASSWORD}@postgres:5432/rumbo
+      CONSUMIDOR_NOMBRE: telemetria-worker-1
+    depends_on: { telemetria: { condition: service_started } }
+    restart: on-failure
+
+  gateway:
+    build: { context: .., dockerfile: services/gateway/Dockerfile }
+    environment:
+      <<: *svc-env
+      IDENTIDAD_URL: http://identidad:8001
+      TELEMETRIA_URL: http://telemetria:8006
+      NEGOCIO_URL: http://negocio:8002
+      INTELIGENCIA_URL: http://inteligencia:8003
+      MARKETPLACE_URL: http://marketplace:8004
+      CORS_ORIGENES: http://localhost:3000
+    depends_on: [identidad, telemetria]
+    ports: ["8000:8000"]
+
+  web:
+    build: { context: ../apps/web, args: { GATEWAY_URL: "http://gateway:8000" } }
+    environment:
+      GATEWAY_URL: http://gateway:8000
+    depends_on: [gateway]
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:

@@ -5,7 +5,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Curso** | Desarrollo Adaptativo e Integrado — UNI, 2026-2. Equipo de 3 integrantes. |
+| **Curso** | Desarrollo Adaptativo e Integrado — UNI, 2026-2. Equipo: Giancarlo Aguirre (PO), César Dionicio y Ernesto Salazar. |
 | **Nombre del proyecto** | **Rumbo** — "Tu plan de marketing, listo en minutos". **[SUPUESTO · VALIDAR]** |
 | **Problema** | Los microemprendedores (gran parte informales) no saben dónde se posicionan frente a su competencia, qué precio poner ni cuánto invertir en promoción. No tienen formación en marketing ni dinero para contratar asesoría. |
 | **Propuesta de valor** | Plan estratégico de marketing **automatizado**: el emprendedor llena un onboarding corto. El sistema escanea la competencia cercana, analiza las 4P (producto, precio, plaza y promoción) y calcula su posicionamiento. Con eso genera un plan con acciones, promociones y cuánto invertir según su capital. El usuario lo valida en un ciclo «¿te parece? sí / ajustar». |

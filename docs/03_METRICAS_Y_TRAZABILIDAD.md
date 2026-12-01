@@ -42,7 +42,7 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: 01/12/2026 · Estado: **pend
 | S7 | Práctica SRE común | < 1% de errores equivale a ≥ 99% de requests exitosos | Meta 5xx < 1% |
 
 ### Eventos de telemetría mínimos (Bloque A)
-`user_registered`, `login_success`, `login_failed`, `onboarding_step_completed`, `onboarding_completed`, `scan_started`, `scan_completed`, `scan_failed`, `analysis_generated`, `plan_generated`, `plan_adjusted`, `plan_regenerated`, `plan_approved`, `megaprompt_exported`, `sale_registered`, `quote_requested`, `job_closed`, `ad_impression`, `ad_click`, `ai_call` (con duración, modelo, tokens y éxito).
+Los 19 eventos del catálogo `contracts/eventos/catalogo.md`. Por ejemplo: `UsuarioRegistrado`, `SesionIniciada`, `LoginFallido`, `OnboardingCompletado`, `AnalisisCompletado`, `PlanGenerado`, `PlanAprobado`, `MegapromptExportado`, `VentaRegistrada`, `CotizacionSolicitada`, `TrabajoCerrado`, `AnuncioInteraccion`, `LlamadaIARealizada` y `RequestCompletado` (latencia y status de cada request).
 
 Cada evento guarda: `user_id`, `role`, `event`, `payload` (JSON, sin datos personales), `duration_ms` y `created_at`.
 

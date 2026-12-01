@@ -1,0 +1,61 @@
+"""HU-025: panel de métricas con datos reales y sin datos."""
+import uuid
+from datetime import datetime, timedelta, timezone
+
+from app.services.ingesta import a_fila
+from app.services.metricas import FilaEvento, FilaRequest, a_csv, calcular, percentil
+from rumbo_common.eventos import Evento
+
+T0 = datetime(2026, 12, 1, 10, tzinfo=timezone.utc)
+
+
+def ev(tipo, u, minutos=0, **data):
+    return FilaEvento(tipo, u, T0 + timedelta(minutes=minutos), data)
+
+
+def test_QA_025_3_sin_eventos_muestra_ceros_y_sin_errores():
+    r = calcular([], [])
+    assert all(k["valor"] is None and k["cumple"] is None for k in r["kpis"])
+    assert all(p["usuarios"] == 0 for p in r["embudo"])
+
+
+def test_QA_025_1_embudo_y_kpis_con_datos():
+    a, b, c, d = "a", "b", "c", "d"
+    eventos = [ev("UsuarioRegistrado", u, rol="emprendedor") for u in (a, b, c, d)] + [
+        ev("UsuarioRegistrado", "x", rol="aliado"),          # los aliados no cuentan en A-01
+        ev("OnboardingCompletado", a, 3), ev("OnboardingCompletado", b, 4), ev("OnboardingCompletado", c, 5),
+        ev("PlanGenerado", a, 8), ev("PlanGenerado", b, 12), ev("PlanGenerado", a, 30),
+        ev("PlanAprobado", a, 9), ev("MegapromptExportado", a, 10),
+    ]
+    reqs = [FilaRequest(200, ms, False) for ms in range(100, 2000, 100)] + [FilaRequest(503, 50, False),
+                                                                            FilaRequest(200, 40000, True)]
+    r = {k["id"]: k for k in calcular(eventos, reqs)["kpis"]}
+    assert r["A-01"]["valor"] == 75.0 and r["A-01"]["cumple"] is True       # 3 de 4
+    assert r["A-02"]["valor"] == 10.0 and r["A-02"]["cumple"] is True       # mediana de 8 y 12 min
+    assert r["A-03"]["valor"] == 50.0 and r["A-03"]["cumple"] is False      # 1 de 2
+    assert r["A-05"]["valor"] == 100.0
+    assert r["A-09"]["valor"] == 1800.0                                     # la ruta de IA no cuenta
+    assert r["A-11"]["valor"] == 4.8                                        # 1 de 21
+
+
+def test_percentil_rango_mas_cercano():
+    assert percentil(list(range(1, 101)), 0.95) == 95
+    assert percentil([7], 0.95) == 7 and percentil([], 0.95) is None
+
+
+def test_QA_025_2_exportar_csv():
+    csv = a_csv(calcular([], []))
+    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 8
+
+
+def test_ingesta_separa_requests_y_eventos():
+    cid = uuid.uuid4()
+    rq = Evento(type="RequestCompletado", producer="gateway", correlation_id=cid,
+                data={"servicio": "identidad", "metodo": "POST", "ruta_plantilla": "/auth/login", "status": 200,
+                      "duracion_ms": 120, "es_ruta_ia": False})
+    assert a_fila(rq)[0] == "requests_log"
+    uid = uuid.uuid4()
+    reg = Evento(type="UsuarioRegistrado", producer="identidad", correlation_id=cid, user_id=uid,
+                 data={"usuario_id": str(uid), "rol": "emprendedor", "nombre": "Ana"})
+    tabla, fila = a_fila(reg)
+    assert tabla == "eventos" and fila["rol"] == "emprendedor" and fila["usuario_id"] == uid

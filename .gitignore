@@ -20,3 +20,17 @@ Thumbs.db
 
 # Imágenes generadas localmente (se versionan solo las aprobadas)
 design/**/pantallas_*/borradores/
+
+# Python
+*.egg-info/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Llaves y credenciales de GCP (nunca al repo)
+*.pem
+*-gcp.json
+secretos/
+
+# Logs locales de los scripts de Windows
+logs/

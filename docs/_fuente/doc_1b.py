@@ -56,13 +56,13 @@ def trazabilidad():
 
 # ---------------------------------------------------------------- 06 Arquitectura
 SERVICIOS = [
- ("api-gateway", "Única puerta de entrada: valida JWT, aplica rate limit, genera `X-Correlation-Id`, enruta y mide latencia", "—", "`/api/v1/*`", "RequestCompletado", "—", "Giancarlo"),
- ("svc-identidad", "Registro, login, sesiones, roles, bloqueo por intentos, cuentas", "identidad", "`/auth`, `/cuenta`, `/admin/usuarios`", "UsuarioRegistrado, SesionIniciada, LoginFallido, UsuarioEliminado", "—", "Giancarlo"),
- ("svc-negocio", "Perfil, catálogo, finanzas, zona, onboarding, ventas y seguimiento", "negocio", "`/negocio/*`", "OnboardingPasoCompletado, OnboardingCompletado, NegocioActualizado, VentaRegistrada", "UsuarioRegistrado, UsuarioEliminado, PlanAprobado", "César"),
- ("svc-inteligencia", "Escaneo de competencia, posicionamiento, 4P, plan, inversión, promociones y megaprompt. Único servicio que llama a Vertex AI", "inteligencia", "`/analisis/*`, `/planes/*`, `/megaprompts`", "AnalisisCompletado, AnalisisFallido, PlanGenerado, PlanAprobado, MegapromptExportado, LlamadaIARealizada", "OnboardingCompletado, NegocioActualizado, UsuarioEliminado", "Ernesto"),
- ("svc-marketplace", "Aliados, cotizaciones, trabajos, comisiones (RN-01) y anuncios (RN-02, RN-05)", "marketplace", "`/aliados`, `/solicitudes`, `/anuncios`, `/aliado/panel`, `/admin/anuncios`", "CotizacionSolicitada, TrabajoCerrado, AnuncioRevisado, AnuncioInteraccion", "UsuarioRegistrado, UsuarioEliminado", "Giancarlo"),
- ("svc-telemetria", "Guarda todos los eventos y calcula las métricas del Bloque A", "telemetria", "`/admin/metricas`", "—", "Todos los streams", "Ernesto"),
- ("apps/web", "Interfaz Next.js: 26 pantallas, guía de estilo v1", "—", "—", "—", "—", "César"),
+ ("api-gateway", "Única puerta de entrada: valida JWT, aplica rate limit, genera `X-Correlation-Id`, enruta y mide latencia", "—", "`/api/v1/*`", "RequestCompletado", "—", "Giancarlo Aguirre"),
+ ("svc-identidad", "Registro, login, sesiones, roles, bloqueo por intentos, cuentas", "identidad", "`/auth`, `/cuenta`, `/admin/usuarios`", "UsuarioRegistrado, SesionIniciada, LoginFallido, UsuarioEliminado", "—", "Giancarlo Aguirre"),
+ ("svc-negocio", "Perfil, catálogo, finanzas, zona, onboarding, ventas y seguimiento", "negocio", "`/negocio/*`", "OnboardingPasoCompletado, OnboardingCompletado, NegocioActualizado, VentaRegistrada", "UsuarioRegistrado, UsuarioEliminado, PlanAprobado", "César Dionicio"),
+ ("svc-inteligencia", "Escaneo de competencia, posicionamiento, 4P, plan, inversión, promociones y megaprompt. Único servicio que llama a Vertex AI", "inteligencia", "`/analisis/*`, `/planes/*`, `/megaprompts`", "AnalisisCompletado, AnalisisFallido, PlanGenerado, PlanAprobado, MegapromptExportado, LlamadaIARealizada", "OnboardingCompletado, NegocioActualizado, UsuarioEliminado", "Ernesto Salazar"),
+ ("svc-marketplace", "Aliados, cotizaciones, trabajos, comisiones (RN-01) y anuncios (RN-02, RN-05)", "marketplace", "`/aliados`, `/solicitudes`, `/anuncios`, `/aliado/panel`, `/admin/anuncios`", "CotizacionSolicitada, TrabajoCerrado, AnuncioRevisado, AnuncioInteraccion", "UsuarioRegistrado, UsuarioEliminado", "Giancarlo Aguirre"),
+ ("svc-telemetria", "Guarda todos los eventos y calcula las métricas del Bloque A", "telemetria", "`/admin/metricas`", "—", "Todos los streams", "Ernesto Salazar"),
+ ("apps/web", "Interfaz Next.js: 26 pantallas, guía de estilo v1", "—", "—", "—", "—", "César Dionicio"),
 ]
 
 def arquitectura():
@@ -300,13 +300,13 @@ Proyecto **Rumbo** · Iteración 1B · Estado: **pendiente de VISTO BUENO**
 ## 2. Iteración 2 · Base, autenticación y telemetría (17 SP + tareas técnicas)
 | ID | Tarea técnica habilitadora | Responsable |
 |---|---|---|
-| TT-01 | Monorepo, `docker compose` (Postgres + Redis + servicios + web), plantilla de servicio | Giancarlo |
-| TT-02 | `rumbo_common`: sobre de eventos, cliente Redis Streams, errores RFC 9457, logging, verificación JWT | Giancarlo |
-| TT-03 | api-gateway: enrutamiento, JWT, rate limit, correlation-id, `RequestCompletado` | Giancarlo |
-| TT-04 | CI (lint, tests, cobertura) y Conventional Commits | Ernesto |
-| TT-05 | Web: tokens de la guía de estilo, layout con Sidebar/Topbar, cliente OpenAPI | César |
-| TT-06 | Proyecto GCP + cuenta de servicio Vertex AI + `FakeAIProvider` | Ernesto |
-| TT-07 | Seeds deterministas (sección 4 de `07_MODELO_DATOS.md`) | Ernesto |
+| TT-01 | Monorepo, `docker compose` (Postgres + Redis + servicios + web), plantilla de servicio | Giancarlo Aguirre |
+| TT-02 | `rumbo_common`: sobre de eventos, cliente Redis Streams, errores RFC 9457, logging, verificación JWT | Giancarlo Aguirre |
+| TT-03 | api-gateway: enrutamiento, JWT, rate limit, correlation-id, `RequestCompletado` | Giancarlo Aguirre |
+| TT-04 | CI (lint, tests, cobertura) y Conventional Commits | Ernesto Salazar |
+| TT-05 | Web: tokens de la guía de estilo, layout con Sidebar/Topbar, cliente OpenAPI | César Dionicio |
+| TT-06 | Proyecto GCP + cuenta de servicio Vertex AI + `FakeAIProvider` | Ernesto Salazar |
+| TT-07 | Seeds deterministas (sección 4 de `07_MODELO_DATOS.md`) | Ernesto Salazar |
 
 **HU:** HU-001, HU-002, HU-003, HU-004 (svc-identidad + pantallas 02 y 03) y HU-025 base (svc-telemetria consumiendo eventos y panel admin mínimo).
 **Gate de QA:** `docker compose up` arranca todo; QA-001..004 y QA-025; registros visibles en `identidad.usuarios` y `telemetria.eventos`.
@@ -319,9 +319,9 @@ Proyecto **Rumbo** · Iteración 1B · Estado: **pendiente de VISTO BUENO**
 | **3C · Plan** | HU-013, 014, 015, 016 | 21 | svc-inteligencia, web (13–16) | Unit: RN-03 (tope 20%), RN-04 (5 por día), coherencia con el presupuesto. Integración: versionado de ajustes. Contrato: `PlanAprobado` | QA-013..016; plan aprobado crea la meta en svc-negocio |
 
 **División por persona en la Iteración 3:**
-- **Giancarlo:** HU-009 (escaneo y eventos), soporte de la integración de eventos y revisión de seguridad de cada sub-iteración.
-- **César:** pantallas 04 a 16 y HU-010.
-- **Ernesto:** prompts versionados y adaptadores de IA para HU-011 a HU-016.
+- **Giancarlo Aguirre:** HU-009 (escaneo y eventos), soporte de la integración de eventos y revisión de seguridad de cada sub-iteración.
+- **César Dionicio:** pantallas 04 a 16 y HU-010.
+- **Ernesto Salazar:** prompts versionados y adaptadores de IA para HU-011 a HU-016.
 
 ## 4. Iteraciones 4 a 6 (resumen)
 | Iteración | Contenido | Gate |

@@ -3,7 +3,7 @@
 Uso: python generar_docs.py   (escribe en ../)"""
 import os
 from collections import OrderedDict
-from datos_backlog import EPICAS, HU, HU_FUERA
+from datos_backlog import EPICAS, ESTADO, HU, HU_FUERA
 import decisiones
 import doc_1b
 
@@ -34,7 +34,7 @@ def backlog():
     for h in HU:
         por_resp.setdefault(h["resp"], [[], 0]); por_resp[h["resp"]][0].append(h["id"]); por_resp[h["resp"]][1] += h["sp"]
 
-    tabla = "\n".join(f"| {h['id']} | {h['ep']} | Como {h['rol']}, quiero {h['accion']} | {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | Pendiente |" for h in HU)
+    tabla = "\n".join(f"| {h['id']} | {h['ep']} | Como {h['rol']}, quiero {h['accion']} | {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {ESTADO.get(h['id'], 'Pendiente')} |" for h in HU)
 
     detalle = []
     for ep, nombre in EPICAS.items():
@@ -48,7 +48,7 @@ def backlog():
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {', '.join('`'+p+'`' for p in h['pantallas'])} | {', '.join(h['metricas']) or '—'} | Pendiente |
+| {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {', '.join('`'+p+'`' for p in h['pantallas'])} | {', '.join(h['metricas']) or '—'} | {ESTADO.get(h['id'], 'Pendiente')} |
 
 ```gherkin
 Característica: {h['accion'][0].upper() + h['accion'][1:]}
@@ -73,7 +73,7 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: {FECHA} · Estado: **pendien
 | Equipo de generación de contenido (otro grupo del curso) | Consumidor del megaprompt | Recibir un insumo estructurado para crear contenido | Media | Usa el megaprompt exportado (EP-05) |
 | Clientes finales del emprendedor | Indirecto | Mejores productos, promociones y canales | Baja | Su comportamiento se refleja en las reseñas y las ventas |
 | Google Cloud (Vertex AI / Gemini) | Proveedor tecnológico | — | Media | Motor de IA, sujeto a cuotas y créditos |
-| Equipo de desarrollo (Giancarlo, César y Ernesto) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
+| Equipo de desarrollo (Giancarlo Aguirre, César Dionicio y Ernesto Salazar) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
 
 ## 2. Proceso de negocio principal: asesoría estratégica virtual automatizada
 ```mermaid
@@ -121,10 +121,10 @@ flowchart LR
 |---|---|---|
 {resp}
 
-- **Giancarlo · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
-- **César · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
-- **Ernesto · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
-- **Roles Scrum:** Product Owner: Giancarlo. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
+- **Giancarlo Aguirre · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
+- **César Dionicio · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
+- **Ernesto Salazar · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
+- **Roles Scrum:** Product Owner: Giancarlo Aguirre. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
 
 ## 7. Definición de Terminado (DoD), común a todas las HU
 - [ ] Código revisado por otro integrante (pull request aprobado).
@@ -219,7 +219,7 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: {FECHA} · Estado: **pendien
 | S7 | Práctica SRE común | < 1% de errores equivale a ≥ 99% de requests exitosos | Meta 5xx < 1% |
 
 ### Eventos de telemetría mínimos (Bloque A)
-`user_registered`, `login_success`, `login_failed`, `onboarding_step_completed`, `onboarding_completed`, `scan_started`, `scan_completed`, `scan_failed`, `analysis_generated`, `plan_generated`, `plan_adjusted`, `plan_regenerated`, `plan_approved`, `megaprompt_exported`, `sale_registered`, `quote_requested`, `job_closed`, `ad_impression`, `ad_click`, `ai_call` (con duración, modelo, tokens y éxito).
+Los 19 eventos del catálogo `contracts/eventos/catalogo.md`. Por ejemplo: `UsuarioRegistrado`, `SesionIniciada`, `LoginFallido`, `OnboardingCompletado`, `AnalisisCompletado`, `PlanGenerado`, `PlanAprobado`, `MegapromptExportado`, `VentaRegistrada`, `CotizacionSolicitada`, `TrabajoCerrado`, `AnuncioInteraccion`, `LlamadaIARealizada` y `RequestCompletado` (latencia y status de cada request).
 
 Cada evento guarda: `user_id`, `role`, `event`, `payload` (JSON, sin datos personales), `duration_ms` y `created_at`.
 
@@ -305,11 +305,12 @@ Actualizado: {FECHA}
 
 | Campo | Valor |
 |---|---|
-| Iteración actual | **1B · Arquitectura y Modelado de Datos** (entregada, pendiente de VISTO BUENO) |
-| Último VISTO BUENO | Iteración 1A · HU, RNF, métricas, valor y stack ({FECHA}) |
-| Módulos terminados | Diseño UX/UI (26 pantallas) · Backlog y métricas (1A) · Arquitectura, esquema SQL probado (18/18), OpenAPI (49 operaciones) y 19 contratos de eventos (1B) |
+| Iteración actual | **3A · Onboarding** (por iniciar) |
+| Último VISTO BUENO | Iteración 2 · Base, autenticación y telemetría ({FECHA}) |
+| Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI |
+| Pruebas | 39 unitarias, todas pasan (cobertura de la lógica entre 92% y 97%). QA de punta a punta en la PC del PO con Docker: 15 de 15 casos pasan (A-09 = 234 ms, A-11 = 0%) |
 | Backlog | {len(HU)} HU · {total} SP (ver `02_BACKLOG_HU.md`) |
-| Bugs abiertos | Ninguno (aún no hay código) |
+| Bugs abiertos | Ninguno. Corregidos en QA: BUG-001 migración sin permiso CREATE sobre la BD (503 en registro); BUG-002 script de QA sin UTF-8 en consola Windows; actualización de seguridad de Next.js 15.5.4 → 15.5.29 |
 
 ## Reconciliación UX/UI (delta v1.2)
 - Todas las HU Must y Should tienen pantalla. **No hacen falta pantallas nuevas.**
@@ -317,15 +318,18 @@ Actualizado: {FECHA}
 - La HU-018 (historial de exportaciones, Could) usa un panel dentro de la pantalla 26. Si se aprueba, se agrega en la Iteración 4 sin pantalla nueva.
 - El 404 de la HU-026 reutiliza el diseño de la pantalla 25.
 
-## Pendiente de aprobación del PO (Iteración 1B)
-1. Arquitectura de servicios, capas y estructura del monorepo (`06_ARQUITECTURA.md`).
-2. Modelo de datos, relaciones, índices y desnormalizaciones justificadas (`07_MODELO_DATOS.md`).
-3. Contratos de API y de eventos (`contracts/`).
-4. Matriz de Trazabilidad v1 (`03_METRICAS_Y_TRAZABILIDAD.md`).
-5. Plan de pruebas por sub-iteración y desglose de la Iteración 3 (`08_PLAN_ITERACIONES_Y_PRUEBAS.md`).
+## Reporte de avance · Iteración 2
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-001, HU-002, HU-003, HU-004, HU-025 (17 SP) |
+| HU pendientes del MVP | 22 (95 SP) |
+| Tareas técnicas | TT-01 a TT-05 y TT-07 hechas. **TT-06:** guía de GCP lista (`docs/guias/GCP_VERTEX_AI.md`); el `FakeAIProvider` pasa a la 3B, cuando exista svc-inteligencia |
+| Casos parciales | QA-001-1 (el onboarding llega en 3A) y QA-003-2 (IDOR con el primer recurso con dueño, en 3A) |
+| Métricas medibles hoy | A-09, A-11 y embudo «Registro» (A-01 cuando exista el onboarding). A-13: cobertura de 92% a 97% en la lógica. A-14: velocidad de 17 SP |
 
 ## Próximo paso exacto
-Tras el VISTO BUENO de la 1B: **Iteración 2**. Tareas TT-01 a TT-07 (monorepo, gateway, librería común, CI, layout web, GCP y seeds) y las HU-001 a HU-004 y HU-025, en la rama `iteracion-2`.
+1. El PO publica la Iteración 2 con `PUBLICAR_ITERACION_2.bat` (rama `iteracion-2`).
+2. **Iteración 3A · Onboarding:** svc-negocio, pantallas 04 a 07 y HU-005 a HU-008.
 """
 
 if __name__ == "__main__":

@@ -16,13 +16,13 @@ Fuente editable: `arquitectura/componentes.mmd` (Mermaid).
 ## 2. Servicios
 | Servicio | Responsabilidad | Esquema BD | Rutas (gateway) | Publica | Consume | Responsable |
 |---|---|---|---|---|---|---|
-| **api-gateway** | Única puerta de entrada: valida JWT, aplica rate limit, genera `X-Correlation-Id`, enruta y mide latencia | — | `/api/v1/*` | RequestCompletado | — | Giancarlo |
-| **svc-identidad** | Registro, login, sesiones, roles, bloqueo por intentos, cuentas | identidad | `/auth`, `/cuenta`, `/admin/usuarios` | UsuarioRegistrado, SesionIniciada, LoginFallido, UsuarioEliminado | — | Giancarlo |
-| **svc-negocio** | Perfil, catálogo, finanzas, zona, onboarding, ventas y seguimiento | negocio | `/negocio/*` | OnboardingPasoCompletado, OnboardingCompletado, NegocioActualizado, VentaRegistrada | UsuarioRegistrado, UsuarioEliminado, PlanAprobado | César |
-| **svc-inteligencia** | Escaneo de competencia, posicionamiento, 4P, plan, inversión, promociones y megaprompt. Único servicio que llama a Vertex AI | inteligencia | `/analisis/*`, `/planes/*`, `/megaprompts` | AnalisisCompletado, AnalisisFallido, PlanGenerado, PlanAprobado, MegapromptExportado, LlamadaIARealizada | OnboardingCompletado, NegocioActualizado, UsuarioEliminado | Ernesto |
-| **svc-marketplace** | Aliados, cotizaciones, trabajos, comisiones (RN-01) y anuncios (RN-02, RN-05) | marketplace | `/aliados`, `/solicitudes`, `/anuncios`, `/aliado/panel`, `/admin/anuncios` | CotizacionSolicitada, TrabajoCerrado, AnuncioRevisado, AnuncioInteraccion | UsuarioRegistrado, UsuarioEliminado | Giancarlo |
-| **svc-telemetria** | Guarda todos los eventos y calcula las métricas del Bloque A | telemetria | `/admin/metricas` | — | Todos los streams | Ernesto |
-| **apps/web** | Interfaz Next.js: 26 pantallas, guía de estilo v1 | — | — | — | — | César |
+| **api-gateway** | Única puerta de entrada: valida JWT, aplica rate limit, genera `X-Correlation-Id`, enruta y mide latencia | — | `/api/v1/*` | RequestCompletado | — | Giancarlo Aguirre |
+| **svc-identidad** | Registro, login, sesiones, roles, bloqueo por intentos, cuentas | identidad | `/auth`, `/cuenta`, `/admin/usuarios` | UsuarioRegistrado, SesionIniciada, LoginFallido, UsuarioEliminado | — | Giancarlo Aguirre |
+| **svc-negocio** | Perfil, catálogo, finanzas, zona, onboarding, ventas y seguimiento | negocio | `/negocio/*` | OnboardingPasoCompletado, OnboardingCompletado, NegocioActualizado, VentaRegistrada | UsuarioRegistrado, UsuarioEliminado, PlanAprobado | César Dionicio |
+| **svc-inteligencia** | Escaneo de competencia, posicionamiento, 4P, plan, inversión, promociones y megaprompt. Único servicio que llama a Vertex AI | inteligencia | `/analisis/*`, `/planes/*`, `/megaprompts` | AnalisisCompletado, AnalisisFallido, PlanGenerado, PlanAprobado, MegapromptExportado, LlamadaIARealizada | OnboardingCompletado, NegocioActualizado, UsuarioEliminado | Ernesto Salazar |
+| **svc-marketplace** | Aliados, cotizaciones, trabajos, comisiones (RN-01) y anuncios (RN-02, RN-05) | marketplace | `/aliados`, `/solicitudes`, `/anuncios`, `/aliado/panel`, `/admin/anuncios` | CotizacionSolicitada, TrabajoCerrado, AnuncioRevisado, AnuncioInteraccion | UsuarioRegistrado, UsuarioEliminado | Giancarlo Aguirre |
+| **svc-telemetria** | Guarda todos los eventos y calcula las métricas del Bloque A | telemetria | `/admin/metricas` | — | Todos los streams | Ernesto Salazar |
+| **apps/web** | Interfaz Next.js: 26 pantallas, guía de estilo v1 | — | — | — | — | César Dionicio |
 
 ## 3. Flujo crítico: del onboarding al plan
 ![Secuencia del análisis](arquitectura/secuencia_analisis.png)
