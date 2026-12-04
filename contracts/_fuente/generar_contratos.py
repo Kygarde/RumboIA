@@ -64,11 +64,18 @@ S = {
                    description="Regla HU-007: presupuesto_mensual ≤ capital (se valida en servidor → 422)."),
  "ZonaIn": obj({"lat": {"type": "number", "minimum": -90, "maximum": 90}, "lng": {"type": "number", "minimum": -180, "maximum": 180},
                 "radio_km": {"type": "number", "minimum": 0.5, "maximum": 10}, "distrito_respaldo": {"type": "string"}}, ["radio_km"]),
- "VentaIn": obj({"monto": {**SOLES, "exclusiveMinimum": 0}, "producto_id": UUID, "fecha": FECHA}, ["monto"]),
- "Seguimiento": obj({"pedidos": {"type": "integer"}, "pedidos_meta": {"type": "integer"}, "ventas_total": SOLES,
-                     "inversion_usada": SOLES, "inversion_total": SOLES, "avance_pct": {"type": "number"},
-                     "serie": arr(obj({"semana": {"type": "integer"}, "real": {"type": "integer"}, "meta": {"type": "integer"}})),
-                     "sugerencia": {"type": ["string", "null"]}}, ["pedidos", "pedidos_meta", "avance_pct", "serie"]),
+ "VentaIn": obj({"monto": {**SOLES, "exclusiveMinimum": 0}, "producto_id": UUID,
+                 "fecha": FECHA | {"description": "Opcional: entre el inicio del plan y hoy. Por defecto, hoy (hora de Lima)"}}, ["monto"]),
+ "Seguimiento": obj({"plan_id": UUID, "pedidos": {"type": "integer"}, "pedidos_meta": {"type": "integer"}, "ventas_total": SOLES,
+                     "avance_pct": {"type": "number", "description": "A-16: pedidos ÷ meta × 100"},
+                     "semana_actual": {"type": "integer", "minimum": 1, "maximum": 4}, "terminado": {"type": "boolean"},
+                     "inicio": FECHA, "fin": FECHA,
+                     "inversion_usada": SOLES | {"description": "Inversión del cronograma hasta la semana actual"}, "inversion_total": SOLES,
+                     "serie": arr(obj({"semana": {"type": "integer"}, "real": {"type": ["integer", "null"]}, "meta": {"type": "integer"}})),
+                     "sugerencia": {"type": ["string", "null"], "description": "HU-019 esc. 2: desde la semana 3 y por debajo del 70%"},
+                     "estrategia_principal": {"type": ["string", "null"]},
+                     "recientes": arr(obj({"id": UUID, "monto": SOLES, "fecha": FECHA, "producto": {"type": ["string", "null"]}}))},
+                    ["plan_id", "pedidos", "pedidos_meta", "avance_pct", "semana_actual", "serie"]),
  "EstadoAnalisis": obj({"id": UUID, "estado": {"type": "string", "enum": ["pendiente", "escaneando", "analizando", "completado", "fallido"]},
                         "progreso_pct": {"type": "integer", "minimum": 0, "maximum": 100},
                         "etapas": arr(obj({"nombre": {"type": "string"}, "estado": {"type": "string", "enum": ["hecha", "en_curso", "pendiente"]},
@@ -126,9 +133,13 @@ S = {
                    "en_plan": {"type": "boolean"}}, ["id", "titulo", "justificacion", "tipo", "costo_estimado", "basada_en_resenas"]),
  "MegapromptIn": obj({"ia_destino": {"type": "string", "enum": ["generico", "chatgpt", "gemini", "claude"]},
                       "secciones": arr({"type": "string", "enum": ["perfil", "posicionamiento", "analisis_4p", "plan", "presupuesto"]}) | {"minItems": 1, "uniqueItems": True},
-                      "tarea": {"type": "string", "minLength": 3, "maxLength": 120}}, ["ia_destino", "secciones", "tarea"]),
- "Megaprompt": obj({"id": UUID, "ia_destino": {"type": "string"}, "tarea": {"type": "string"}, "contenido_md": {"type": "string"},
-                    "palabras": {"type": "integer"}, "created_at": FH}, ["id", "contenido_md", "palabras", "created_at"]),
+                      "tarea": {"type": "string", "minLength": 3, "maxLength": 120,
+                                "description": "calendario, copys, plan_accion o un texto libre (se le quitan correos y teléfonos)"}},
+                     ["ia_destino", "secciones", "tarea"]),
+ "Megaprompt": obj({"id": {"type": ["string", "null"], "format": "uuid", "description": "null en la vista previa (no se guarda)"},
+                    "plan_id": UUID, "ia_destino": {"type": "string"}, "tarea": {"type": "string"},
+                    "secciones": arr({"type": "string"}), "contenido_md": {"type": "string", "description": "8 secciones; sin datos personales (RN-06)"},
+                    "palabras": {"type": "integer"}, "created_at": FH}, ["id", "plan_id", "contenido_md", "palabras", "created_at"]),
  "Aliado": obj({"id": UUID, "nombre_comercial": {"type": "string"}, "categoria": {"type": "string"}, "distrito": {"type": "string"},
                 "calificacion": {"type": "number"}, "precio_desde": SOLES, "logo_url": {"type": "string"}, "patrocinado": {"type": "boolean"}},
                ["id", "nombre_comercial", "categoria", "distrito"]),
@@ -185,8 +196,8 @@ E = [
  ("put", "/negocio/zona", "negocio", ["emprendedor"], "HU-008", "Guardar zona y radio (paso 4)", "ZonaIn", (200, "ZonaIn"), [409, 422]),
  ("post", "/negocio/onboarding/completar", "negocio", ["emprendedor"], "HU-008, HU-009", "Completar onboarding → publica OnboardingCompletado", None,
   (202, obj({"analisis_id": UUID}, ["analisis_id"])), [409, 422]),
- ("post", "/negocio/ventas", "negocio", ["emprendedor"], "HU-019", "Registrar venta", "VentaIn", (201, "Seguimiento"), [422]),
- ("get", "/negocio/seguimiento", "negocio", ["emprendedor"], "HU-019", "Avance real contra meta", None, (200, "Seguimiento"), [404]),
+ ("post", "/negocio/ventas", "negocio", ["emprendedor"], "HU-019", "Registrar venta (cuenta como un pedido del plan aprobado)", "VentaIn", (201, "Seguimiento"), [404, 422]),
+ ("get", "/negocio/seguimiento", "negocio", ["emprendedor"], "HU-019", "Avance real contra meta (404 SEG-SIN-PLAN sin plan aprobado)", None, (200, "Seguimiento"), [404]),
 
  ("get", "/analisis/actual", "inteligencia", ["emprendedor"], "HU-009, HU-010", "Último análisis del negocio", None, (200, "EstadoAnalisis"), [404]),
  ("get", "/analisis/{id}", "inteligencia", ["emprendedor"], "HU-009", "Estado y progreso por etapas (polling)", None, (200, "EstadoAnalisis"), [404]),
@@ -205,8 +216,8 @@ E = [
  ("get", "/planes/{id}/inversion", "inteligencia", ["emprendedor"], "HU-015", "Recomendación de inversión (RN-03)", None, (200, "Inversion"), [404]),
  ("post", "/planes/{id}/acciones", "inteligencia", ["emprendedor"], "HU-016", "Agregar promoción al cronograma",
   obj({"promocion_id": UUID, "semana": {"type": "integer", "minimum": 1, "maximum": 4}}, ["promocion_id"]), (201, "Plan"), [404, 409, 422]),
- ("post", "/planes/{id}/megaprompt", "inteligencia", ["emprendedor"], "HU-017", "Generar megaprompt (solo plan aprobado)", "MegapromptIn", (201, "Megaprompt"), [404, 409, 422]),
- ("get", "/megaprompts", "inteligencia", ["emprendedor"], "HU-018", "Historial de exportaciones", None, (200, arr(ref("Megaprompt"))), []),
+ ("post", "/planes/{id}/megaprompt", "inteligencia", ["emprendedor"], "HU-017", "Generar megaprompt con plantilla (solo plan aprobado; ?vista_previa=true no guarda)", "MegapromptIn", (201, "Megaprompt"), [404, 409, 422]),
+ ("get", "/megaprompts", "inteligencia", ["emprendedor"], "HU-018", "Historial de exportaciones (la más reciente primero)", None, (200, arr(ref("Megaprompt"))), []),
 
  ("get", "/aliados", "marketplace", ["emprendedor"], "HU-020", "Buscar aliados (?categoria=&q=)", None, (200, arr(ref("Aliado"))), []),
  ("get", "/aliados/{id}", "marketplace", ["emprendedor"], "HU-020", "Detalle de aliado", None, (200, "Aliado"), [404, 410]),
@@ -232,6 +243,11 @@ ERRORES = {400: "Solicitud mal formada", 401: "No autenticado", 403: "Rol sin pe
            409: "Conflicto de estado", 410: "Recurso no disponible", 422: "Validación fallida", 423: "Cuenta bloqueada temporalmente",
            429: "Límite alcanzado (rate limit / RN-04)"}
 
+QUERY = {
+    ("post", "/planes/{id}/megaprompt"): [{"name": "vista_previa", "in": "query", "required": False, "schema": {"type": "boolean", "default": False},
+                                          "description": "true: arma el texto sin guardarlo ni publicar el evento (responde 200)"}],
+}
+
 def construir_openapi():
     paths = {}
     for m, ruta, srv, roles, hu, resumen, ent, (st, sal), errs in E:
@@ -242,6 +258,7 @@ def construir_openapi():
         params = []
         if "{id}" in ruta:
             params.append({"name": "id", "in": "path", "required": True, "schema": UUID})
+        params += QUERY.get((m, ruta), [])
         params.append({"name": "X-Correlation-Id", "in": "header", "required": False, "schema": UUID,
                        "description": "Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos."})
         op["parameters"] = params
@@ -322,7 +339,9 @@ EV = [
   obj({"plan_id": UUID, "negocio_id": UUID, "version": {"type": "integer"}, "origen": {"type": "string", "enum": ["generado", "ajustado", "regenerado"]}},
       ["plan_id", "negocio_id", "version", "origen"])),
  ("PlanAprobado", "rumbo.inteligencia", "inteligencia", ["negocio", "telemetria"], "HU-014, HU-019",
-  obj({"plan_id": UUID, "negocio_id": UUID, "pedidos_meta": {"type": "integer"}, "inicio": FECHA, "fin": FECHA, "inversion_total": SOLES},
+  obj({"plan_id": UUID, "negocio_id": UUID, "pedidos_meta": {"type": "integer"}, "inicio": FECHA, "fin": FECHA, "inversion_total": SOLES,
+       "inversion_por_semana": arr(SOLES) | {"minItems": 4, "maxItems": 4, "description": "Desde la Iteración 4A"},
+       "estrategia_principal": {"type": ["string", "null"], "description": "Desde la Iteración 4A: texto de la sugerencia de refuerzo"}},
       ["plan_id", "negocio_id", "pedidos_meta", "inicio", "fin", "inversion_total"])),
  ("MegapromptExportado", "rumbo.inteligencia", "inteligencia", ["telemetria"], "HU-017",
   obj({"plan_id": UUID, "ia_destino": {"type": "string"}, "palabras": {"type": "integer"}}, ["plan_id", "ia_destino", "palabras"])),

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from .reglas import margen_pct
@@ -60,3 +60,29 @@ class EstadoOnboarding:
     productos: int
     finanzas: Finanzas | None
     zona: Zona | None
+
+
+# ====================================================================== Iteración 4A · seguimiento (HU-019)
+@dataclass
+class Meta:
+    """Meta del plan aprobado: llega en el evento PlanAprobado (svc-negocio no lee la BD de inteligencia)."""
+    plan_id: uuid.UUID
+    negocio_id: uuid.UUID
+    pedidos_meta: int
+    inicio: date
+    fin: date
+    inversion_total: Decimal
+    inversion_por_semana: list[Decimal] = field(default_factory=list)   # 4 valores
+    estrategia_principal: str | None = None
+    aprobado_at: datetime | None = None
+
+
+@dataclass
+class Venta:
+    id: uuid.UUID
+    negocio_id: uuid.UUID
+    plan_id: uuid.UUID | None
+    monto: Decimal
+    fecha: date
+    producto_id: uuid.UUID | None = None
+    producto_nombre: str | None = None

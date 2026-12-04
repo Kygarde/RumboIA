@@ -47,8 +47,8 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 | `canales_venta`, `negocio_canales` | ¿Dónde vende? (N:M normalizado) | PK compuesta |
 | `productos` | Catálogo con margen generado | Índice parcial por negocio (solo vivos) |
 | `finanzas`, `zonas` | 1:1 con el negocio (pasos 3 y 4) | `CHECK` presupuesto ≤ capital; radio 0.5–10; coordenadas o distrito de respaldo |
-| `metas_plan` | Meta del plan aprobado (llega por `PlanAprobado`) | PK = `plan_id` |
-| `ventas` | Registro de ventas para el seguimiento | Índice `(negocio_id, fecha DESC)` |
+| `metas_plan`, `metas_semana` | Meta del plan aprobado (llega por `PlanAprobado`; la consume `negocio-worker` desde la 4A) y la inversión del cronograma por semana | PK = `plan_id`; la vigente es la de `aprobado_at` más reciente |
+| `ventas` | Registro de ventas para el seguimiento (cada venta es un pedido del plan) | Índices `(negocio_id, fecha DESC)` y `(plan_id, fecha)` |
 
 ### 3.3 svc-inteligencia
 ![ER inteligencia](modelo_datos/er_inteligencia.png)

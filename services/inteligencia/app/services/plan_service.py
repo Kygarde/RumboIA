@@ -278,7 +278,11 @@ class PlanService:
         self._pub.publicar(Evento(type="PlanAprobado", producer="inteligencia", correlation_id=cid, user_id=plan.usuario_id,
                                   data={"plan_id": str(plan.id), "negocio_id": str(plan.negocio_id), "pedidos_meta": v.pedidos_meta,
                                         "inicio": inicio.isoformat(), "fin": (inicio + timedelta(days=29)).isoformat(),
-                                        "inversion_total": float(v.inversion.monto_total if v.inversion else 0)}))
+                                        "inversion_total": float(v.inversion.monto_total if v.inversion else 0),
+                                        # Iteración 4A: svc-negocio arma el seguimiento (HU-019) sin consultar a inteligencia
+                                        "inversion_por_semana": [float(sum((a.costo_estimado for a in v.acciones if a.semana == s),
+                                                                           Decimal(0))) for s in range(1, 5)],
+                                        "estrategia_principal": v.estrategias[0].descripcion if v.estrategias else None}))
         return plan
 
     def _puede_generar(self, plan: Plan) -> None:

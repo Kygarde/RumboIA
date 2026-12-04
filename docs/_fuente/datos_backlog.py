@@ -144,14 +144,14 @@ hu("HU-017", "EP-05", "emprendedor", "exportar mi plan aprobado como un megaprom
    [("Exportar y copiar", "que mi plan está aprobado", "elijo IA «Genérico», marco las 5 secciones, elijo una tarea y pulso «Generar megaprompt»", "veo la vista previa con las 8 secciones y puedo copiarla al portapapeles o descargarla como .md"),
     ("Sin datos personales", "que se genera el megaprompt", "reviso el texto", "no aparecen el nombre del titular, el correo, el teléfono ni la dirección exacta"),
     ("Plan no aprobado", "que mi plan sigue en borrador", "intento abrir la exportación", "el botón está deshabilitado con el aviso «Aprueba tu plan para exportarlo»")],
-   "Must", 5, "4", ["13_plan_estrategico", "26_exportar_plan_megaprompt"], ["A-05"], "Ernesto Salazar")
+   "Must", 5, "4A", ["13_plan_estrategico", "26_exportar_plan_megaprompt"], ["A-05"], "Ernesto Salazar")
 
 hu("HU-018", "EP-05", "emprendedor", "ver mis exportaciones anteriores",
    "reutilizar un megaprompt sin generarlo de nuevo",
    [("Historial", "que exporté 3 veces", "pulso «Ver exportaciones anteriores»", "veo la fecha, la IA de destino y la tarea de cada exportación"),
     ("Reutilizar", "que veo una exportación", "pulso «Copiar»", "se copia el texto guardado"),
     ("Sin historial", "que nunca exporté", "abro el historial", "veo «Aún no exportaste ningún plan»")],
-   "Could", 2, "4", ["26_exportar_plan_megaprompt"], ["A-05"], "Ernesto Salazar")
+   "Could", 2, "4A", ["26_exportar_plan_megaprompt"], ["A-05"], "Ernesto Salazar")
 
 # ---------------------------------------------------------------- EP-06
 hu("HU-019", "EP-06", "emprendedor", "registrar mis ventas y compararlas con la meta del plan",
@@ -159,7 +159,7 @@ hu("HU-019", "EP-06", "emprendedor", "registrar mis ventas y compararlas con la 
    [("Registrar venta", "que tengo un plan aprobado", "registro una venta de S/ 65", "se actualizan los KPI de pedidos y ventas y el gráfico de real contra meta"),
     ("Sugerencia de reajuste", "que voy por debajo del 70% de la meta en la semana 3", "abro «Métricas»", "veo una sugerencia de refuerzo con un botón para ajustar el plan"),
     ("Monto inválido", "que ingreso S/ 0 o un valor negativo", "pulso «Guardar»", "veo «Ingresa un monto mayor a 0»")],
-   "Should", 5, "4", ["19_seguimiento_metricas"], ["A-16"], "César Dionicio")
+   "Should", 5, "4A", ["19_seguimiento_metricas"], ["A-16"], "César Dionicio")
 
 # ---------------------------------------------------------------- EP-07
 hu("HU-020", "EP-07", "emprendedor", "buscar aliados por categoría y pedirles una cotización",
@@ -167,28 +167,28 @@ hu("HU-020", "EP-07", "emprendedor", "buscar aliados por categoría y pedirles u
    [("Solicitar cotización", "que estoy en «Aliados»", "elijo «Estudio Lumen» y envío la solicitud con detalle, fecha y presupuesto", "el aliado la recibe como «Pendiente» y yo veo la confirmación"),
     ("Validación", "que dejo vacío «¿Qué necesitas?»", "pulso «Enviar solicitud»", "veo «Describe lo que necesitas» y no se envía"),
     ("Aliado inactivo", "que el aliado fue desactivado", "intento solicitarle", "veo «Este aliado no está disponible» y sugerencias de la misma categoría")],
-   "Should", 5, "4", ["17_marketplace_aliados", "18_solicitud_cotizacion"], ["A-06"], "César Dionicio")
+   "Should", 5, "4B", ["17_marketplace_aliados", "18_solicitud_cotizacion"], ["A-06"], "César Dionicio")
 
 hu("HU-021", "EP-07", "aliado", "gestionar mis solicitudes y marcar trabajos cerrados con su monto",
    "atender clientes nuevos y que la plataforma calcule su comisión",
    [("Cerrar trabajo", "que tengo una solicitud aceptada", "la marco como «Cerrado» con monto S/ 150", "se registra el trabajo y se calcula la comisión según el porcentaje vigente"),
     ("Responder solicitud", "que tengo una solicitud «Pendiente»", "pulso «Responder» y envío precio y fecha", "el emprendedor ve la respuesta en su panel"),
     ("Solicitud ajena", "que soy aliado", "intento abrir una solicitud dirigida a otro aliado", "recibo 404")],
-   "Should", 5, "4", ["20_panel_aliado"], ["A-07"], "Giancarlo Aguirre")
+   "Should", 5, "4B", ["20_panel_aliado"], ["A-07"], "Giancarlo Aguirre")
 
 hu("HU-022", "EP-07", "aliado", "crear un anuncio patrocinado con público, duración y presupuesto",
    "aparecer ante emprendedores que necesitan mi servicio",
    [("Crear anuncio", "que estoy en «Anuncios»", "completo título, público, 7 días y S/ 50 y pulso «Pagar y publicar»", "el anuncio queda «En revisión» hasta que el admin lo apruebe"),
     ("Vista previa", "que escribo el título", "miro la columna derecha", "veo la tarjeta tal como se mostrará con la etiqueta «Patrocinado»"),
     ("Presupuesto bajo el mínimo", "que pongo un presupuesto menor al mínimo vigente", "intento publicar", "veo el mínimo permitido y no se crea el anuncio")],
-   "Could", 5, "4", ["21_crear_anuncio"], ["A-08"], "Giancarlo Aguirre")
+   "Could", 5, "4B", ["21_crear_anuncio"], ["A-08"], "Giancarlo Aguirre")
 
 hu("HU-023", "EP-07", "emprendedor", "ver anuncios patrocinados relevantes, claramente etiquetados",
    "descubrir servicios útiles sin confundirlos con recomendaciones del análisis",
    [("Anuncio visible", "que hay un anuncio aprobado para mi rubro y zona", "abro el dashboard o «Aliados»", "veo la tarjeta con la etiqueta «Patrocinado»"),
     ("Registro de interacción", "que veo un anuncio", "hago clic en «Ver aliado»", "se registran la impresión y el clic para el CTR"),
     ("Sin anuncios", "que no hay anuncios activos", "abro el dashboard", "el espacio no se muestra y no queda un hueco vacío")],
-   "Could", 3, "4", ["09_dashboard_emprendedor", "17_marketplace_aliados"], ["A-08"], "César Dionicio")
+   "Could", 3, "4B", ["09_dashboard_emprendedor", "17_marketplace_aliados"], ["A-08"], "César Dionicio")
 
 # ---------------------------------------------------------------- EP-08
 hu("HU-024", "EP-08", "administrador", "aprobar o rechazar anuncios y activar o desactivar usuarios",
@@ -196,7 +196,7 @@ hu("HU-024", "EP-08", "administrador", "aprobar o rechazar anuncios y activar o 
    [("Aprobar anuncio", "que hay un anuncio «En revisión»", "pulso «Aprobar»", "el anuncio pasa a «Activo» y el aliado recibe una notificación"),
     ("Rechazar con motivo", "que pulso «Rechazar»", "no escribo motivo", "se me exige un motivo antes de confirmar"),
     ("Acceso no admin", "que soy emprendedor", "llamo al endpoint de aprobación", "recibo 403")],
-   "Should", 3, "4", ["22_panel_admin"], [], "Giancarlo Aguirre")
+   "Should", 3, "4B", ["22_panel_admin"], [], "Giancarlo Aguirre")
 
 hu("HU-025", "EP-08", "administrador", "ver un panel de métricas de producto y técnicas con datos reales",
    "demostrar el funcionamiento del sistema y tomar decisiones",
@@ -229,4 +229,5 @@ HU_FUERA = [
 
 # Estado de cada HU (Pendiente / En progreso / En QA / Aprobada)
 ESTADO = {h: "Aprobada" for h in ("HU-001", "HU-002", "HU-003", "HU-004", "HU-025", "HU-005", "HU-006", "HU-007", "HU-008",
-                                   "HU-009", "HU-010", "HU-011", "HU-012", "HU-013", "HU-014", "HU-015", "HU-016")}
+                                   "HU-009", "HU-010", "HU-011", "HU-012", "HU-013", "HU-014", "HU-015", "HU-016",
+                                   "HU-017", "HU-018", "HU-019")}

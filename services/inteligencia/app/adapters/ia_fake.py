@@ -230,7 +230,7 @@ def _plan(c: dict) -> dict:
                         (p, 3, "Publicar el horario de pedidos en tus estados", "WhatsApp Business", 1)]
         else:
             est[p] = "publicar 3 veces por semana con fotos reales"
-            acc += [(p, s, f"Publicar 3 veces e impulsar 1 post en Instagram (semana {s})", "Anuncios en Instagram", 1) for s in (1, 2, 3, 4)]
+            acc += [(p, s, "Publicar 3 veces e impulsar 1 post en Instagram", "Anuncios en Instagram", 1) for s in (1, 2, 3, 4)]
 
     if "mas_rapido" in ajustes:
         acc = [(p, 1 if s <= 2 else 2, d, can, w) for p, s, d, can, w in acc]

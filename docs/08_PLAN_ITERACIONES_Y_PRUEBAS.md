@@ -36,7 +36,7 @@ Proyecto **Rumbo** · Iteración 1B · Estado: **pendiente de VISTO BUENO**
 |---|---|---|---|---|---|
 | **3A · Onboarding** | HU-005, 006, 007, 008 | 13 | svc-negocio, web (04–07) | Unit: margen, presupuesto ≤ capital, radio. Integración: retomar el onboarding. Contrato: `OnboardingCompletado` | QA-005..008 completos; evento visible en el stream |
 | **3B · Diagnóstico** | HU-009, 010, 011, 012 | 23 | svc-inteligencia, web (08, 10–12) | IA con fixtures: escaneo, respaldo con dataset semilla, JSON inválido → reintento. Integración: filtro por amenaza. E2E: onboarding → radar | QA-009..012; prueba de caída de Vertex AI (usa el dataset semilla) |
-| **3C · Plan** | HU-013, 014, 015, 016 | 21 | svc-inteligencia, web (13–16) | Unit: RN-03 (tope 20%), RN-04 (5 por día), coherencia con el presupuesto. Integración: versionado de ajustes. Contrato: `PlanAprobado` | QA-013..016 (`qa_iteracion_3c.py`). La meta en svc-negocio (consumir `PlanAprobado`) llega con la HU-019 en la Iteración 4 |
+| **3C · Plan** | HU-013, 014, 015, 016 | 21 | svc-inteligencia, web (13–16) | Unit: RN-03 (tope 20%), RN-04 (5 por día), coherencia con el presupuesto. Integración: versionado de ajustes. Contrato: `PlanAprobado` | QA-013..016 (`qa_iteracion_3c.py`). La meta en svc-negocio (consumir `PlanAprobado`) llegó con la HU-019 en la Iteración 4A |
 
 **División por persona en la Iteración 3:**
 - **Giancarlo Aguirre:** HU-009 (escaneo y eventos), soporte de la integración de eventos y revisión de seguridad de cada sub-iteración.

@@ -151,3 +151,18 @@ class Promocion:
     costo_estimado: Decimal
     basada_en_resenas: bool
     id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+
+# ====================================================================== Iteración 4A · megaprompt (HU-017, HU-018)
+@dataclass
+class Exportacion:
+    plan_id: uuid.UUID
+    version_id: uuid.UUID
+    usuario_id: uuid.UUID
+    ia_destino: str
+    tarea: str
+    contenido_md: str
+    palabras: int
+    secciones: list[str]
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+    created_at: datetime | None = None

@@ -1,6 +1,6 @@
 "use client";
 
-// 13_plan_estrategico + 14_ajuste_plan · HU-013 y HU-014
+// 13_plan_estrategico + 14_ajuste_plan · HU-013, HU-014 y el acceso a la exportación (HU-017)
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
@@ -17,7 +17,6 @@ const ICONO: Record<P, NombreIcono> = { producto: "caja", precio: "etiqueta", pl
 const ORIGEN: Record<string, string> = { generado: "", ajustado: " · ajustada", regenerado: " · regenerada" };
 
 function Encabezado({ plan, a }: { plan: Plan; a: EstadoAnalisis }) {
-  const [aviso, setAviso] = useState(false);
   const aprobado = plan.estado === "aprobado";
   return (
     <section className="flex flex-wrap items-center gap-4 rounded-tarjeta border border-arena bg-white p-7 shadow-tarjeta">
@@ -27,19 +26,24 @@ function Encabezado({ plan, a }: { plan: Plan; a: EstadoAnalisis }) {
       </div>
       <Demo a={a} />
       <div className="flex flex-col items-end gap-1">
-        <button disabled={!plan.puede_exportar} onClick={() => setAviso(true)}
-          title={plan.puede_exportar ? "Exportar el plan como megaprompt" : "Aprueba tu plan para exportarlo"}
-          className="inline-flex h-12 items-center gap-2 rounded-control border-[1.5px] border-indigo bg-white px-5 font-semibold text-indigo
-            transition hover:bg-indigo-suave disabled:cursor-not-allowed disabled:opacity-50">
-          <Icono nombre="subir" tam={18} />Exportar megaprompt
-        </button>
-        {!plan.puede_exportar && <span className="text-[13px] text-tinta-suave">Aprueba tu plan para exportarlo</span>}
+        {plan.puede_exportar && !plan.generando ? (
+          <Link href="/exportar" className="inline-flex h-12 items-center gap-2 rounded-control border-[1.5px] border-indigo bg-white px-5 font-semibold text-indigo transition hover:bg-indigo-suave">
+            <Icono nombre="subir" tam={18} />Exportar megaprompt
+          </Link>
+        ) : (
+          <>
+            <button disabled title="Aprueba tu plan para exportarlo"
+              className="inline-flex h-12 cursor-not-allowed items-center gap-2 rounded-control border-[1.5px] border-indigo bg-white px-5 font-semibold text-indigo opacity-50">
+              <Icono nombre="subir" tam={18} />Exportar megaprompt
+            </button>
+            <span className="text-[13px] text-tinta-suave">Aprueba tu plan para exportarlo</span>
+          </>
+        )}
       </div>
       <span className={`rounded-full px-4 py-1.5 text-[15px] font-medium ${aprobado ? "bg-menta-fondo text-menta-texto" : "bg-ambar/15 text-[#9A5B00]"}`}>
         {aprobado ? "Aprobado" : "Borrador"}
       </span>
       <span className="text-[17px] text-tinta-suave">{generadoTexto(plan.generado_at)}</span>
-      {aviso && <div className="w-full"><Aviso tipo="info">La exportación del megaprompt llega en la Iteración 4 (HU-017).</Aviso></div>}
     </section>
   );
 }
@@ -160,6 +164,10 @@ function PanelAjuste({ plan, alCerrar, alEnviar }: { plan: Plan; alCerrar: () =>
 function Vista({ plan, a, cambiar }: { plan: Plan; a: EstadoAnalisis; cambiar: (p: Plan) => void }) {
   const [ajustando, setAjustando] = useState(false);
   const [enviando, setEnviando] = useState<"aprobar" | "regenerar" | null>(null);
+  // «Ajustar mi plan» desde Métricas (HU-019 esc. 2) llega con ?ajustar=1
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("ajustar") === "1" && plan.regeneraciones_restantes_hoy > 0) setAjustando(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [err, setErr] = useState<string | null>(null);
   const sinCambios = plan.regeneraciones_restantes_hoy === 0;
   const ocupado = plan.generando || enviando !== null;

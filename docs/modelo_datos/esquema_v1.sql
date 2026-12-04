@@ -151,9 +151,20 @@ CREATE TABLE negocio.metas_plan (
   inicio          date NOT NULL,
   fin             date NOT NULL,
   inversion_total numeric(12,2) NOT NULL CHECK (inversion_total >= 0),
+  estrategia_principal varchar(160),                -- Iteración 4A: texto de la sugerencia de refuerzo (HU-019 esc. 2)
+  aprobado_at     timestamptz NOT NULL DEFAULT now(),  -- Iteración 4A: la meta vigente es la última aprobada
   CHECK (fin > inicio)
 );
 CREATE INDEX ix_metas_negocio ON negocio.metas_plan (negocio_id);
+CREATE INDEX ix_metas_negocio_aprobado ON negocio.metas_plan (negocio_id, aprobado_at DESC);
+
+-- Iteración 4A: inversión del cronograma por semana (KPI «Inversión a la fecha»). Tabla aparte en lugar de un arreglo
+CREATE TABLE negocio.metas_semana (
+  plan_id   uuid     NOT NULL REFERENCES negocio.metas_plan(plan_id) ON DELETE CASCADE,
+  semana    smallint NOT NULL CHECK (semana BETWEEN 1 AND 4),
+  inversion numeric(12,2) NOT NULL CHECK (inversion >= 0),
+  PRIMARY KEY (plan_id, semana)
+);
 
 CREATE TABLE negocio.ventas (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -166,6 +177,7 @@ CREATE TABLE negocio.ventas (
   deleted_at  timestamptz
 );
 CREATE INDEX ix_ventas_negocio_fecha ON negocio.ventas (negocio_id, fecha DESC);
+CREATE INDEX ix_ventas_plan ON negocio.ventas (plan_id, fecha) WHERE deleted_at IS NULL;   -- Iteración 4A: avance del plan
 
 CREATE TABLE negocio.eventos_procesados (
   event_id     uuid PRIMARY KEY,

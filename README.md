@@ -11,7 +11,7 @@ pip install cryptography; python scripts/generar_llaves_jwt.py
 docker compose -f infra/docker-compose.yml --env-file .env up --build
 ```
 - Web: http://localhost:3000 (cuentas de prueba en `docs/qa/QA_ITERACION_2.md`).
-- QA automático: `python scripts/qa_iteracion_2.py`, `qa_iteracion_3a.py`, `qa_iteracion_3b.py` y `qa_iteracion_3c.py` (o doble clic en `INICIAR_RUMBO.bat`).
+- QA automático: `python scripts/qa_iteracion_2.py`, `qa_iteracion_3a.py`, `qa_iteracion_3b.py`, `qa_iteracion_3c.py` y `qa_iteracion_4a.py` (o doble clic en `INICIAR_RUMBO.bat`).
 
 ## Estructura del repositorio
 ```
@@ -20,13 +20,13 @@ TRABAJOFINALRAMOS/
 ├── services/
 │   ├── gateway/                       ← API Gateway (JWT, rate limit, CSRF, correlation-id)
 │   ├── identidad/                     ← HU-001..004: usuarios, sesiones, RBAC
-│   ├── negocio/                       ← HU-005..008: onboarding
-│   ├── inteligencia/                  ← HU-009..016: análisis de competencia y plan estratégico (API + worker)
+│   ├── negocio/                       ← HU-005..008 y HU-019: onboarding y seguimiento de ventas (API + worker)
+│   ├── inteligencia/                  ← HU-009..018: análisis, plan estratégico y megaprompt (API + worker)
 │   └── telemetria/                    ← HU-025: eventos, métricas A-01..A-16 (API + worker)
 ├── packages/rumbo_common/             ← eventos, bus Redis Streams, errores RFC 9457, JWT, logs
 ├── contracts/                         ← OpenAPI del gateway + JSON Schema de 19 eventos
 ├── infra/                             ← docker-compose.yml + init de Postgres (un rol y un esquema por servicio)
-├── scripts/                           ← generar_llaves_jwt.py, qa_iteracion_2/3a/3b/3c.py, windows/ (.ps1 y ci.yml)
+├── scripts/                           ← generar_llaves_jwt.py, qa_iteracion_2/3a/3b/3c/4a.py, windows/ (.ps1 y ci.yml)
 ├── docs/                              ← documentos vivos 01–08, qa/, guias/, arquitectura/, modelo_datos/
 ├── design/                            ← UX/UI v1 y delta v1.1 (prompts)
 ├── Rumbo_25_pantallas_ChatGPT/        ← 26 pantallas oficiales
@@ -44,7 +44,8 @@ TRABAJOFINALRAMOS/
 | 3A · Onboarding | Aprobada (QA 17/17) |
 | 3B · Análisis de competencia | Aprobada (QA 17/17) |
 | 3C · Plan estratégico | Aprobada (QA 16/16) |
-| 4 · Megaprompt, ventas y marketplace | Siguiente |
+| 4A · Megaprompt y ventas | Aprobada (VISTO BUENO 04/12/2026) |
+| 4B · Marketplace y anuncios | Siguiente |
 
 ## Regenerar los paquetes de prompts
 ```bash

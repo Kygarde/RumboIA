@@ -5,10 +5,12 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.models.orm import CanalVentaORM, FinanzasORM, NegocioCanalORM, NegocioORM, ProductoORM, ZonaORM
-from app.services.entidades import Finanzas, Negocio, Producto, Zona
+from app.models.orm import (CanalVentaORM, EventoProcesadoORM, FinanzasORM, MetaPlanORM, MetaSemanaORM, NegocioCanalORM,
+                            NegocioORM, ProductoORM, VentaORM, ZonaORM)
+from app.services.entidades import Finanzas, Meta, Negocio, Producto, Venta, Zona
 
 _CAMPOS_N = ("nombre", "rubro", "distrito", "antiguedad", "onboarding_paso", "onboarding_completado_at")
 
@@ -91,6 +93,55 @@ class NegocioSQL:
         o.radio_km, o.lat, o.lng, o.distrito_respaldo = z.radio_km, z.lat, z.lng, z.distrito_respaldo
         self.s.add(o)
         self.s.flush()
+
+
+class SeguimientoSQL:
+    """Metas de planes aprobados (llegan por evento) y ventas (Iteración 4A)."""
+
+    def __init__(self, s: Session) -> None:
+        self.s = s
+
+    def registrar_evento(self, event_id: uuid.UUID) -> bool:
+        r = self.s.execute(insert(EventoProcesadoORM).values(event_id=event_id).on_conflict_do_nothing()
+                           .returning(EventoProcesadoORM.event_id))
+        return r.first() is not None
+
+    def negocio(self, negocio_id: uuid.UUID) -> Negocio | None:
+        o = self.s.scalar(select(NegocioORM).where(NegocioORM.id == negocio_id, NegocioORM.deleted_at.is_(None)))
+        return Negocio(id=o.id, usuario_id=o.usuario_id, nombre=o.nombre) if o else None
+
+    def guardar_meta(self, m: Meta) -> None:
+        """Reaprobar el mismo plan (tras un ajuste) reemplaza su meta: misma fila por plan_id."""
+        valores = {"negocio_id": m.negocio_id, "pedidos_meta": m.pedidos_meta, "inicio": m.inicio, "fin": m.fin,
+                   "inversion_total": m.inversion_total, "estrategia_principal": (m.estrategia_principal or None) and m.estrategia_principal[:160],
+                   "aprobado_at": m.aprobado_at}
+        self.s.execute(insert(MetaPlanORM).values(plan_id=m.plan_id, **valores)
+                       .on_conflict_do_update(index_elements=[MetaPlanORM.plan_id], set_=valores))
+        self.s.execute(delete(MetaSemanaORM).where(MetaSemanaORM.plan_id == m.plan_id))
+        self.s.add_all([MetaSemanaORM(plan_id=m.plan_id, semana=i, inversion=x) for i, x in enumerate(m.inversion_por_semana, start=1)])
+        self.s.flush()
+
+    def meta_actual(self, negocio_id: uuid.UUID) -> Meta | None:
+        o = self.s.scalar(select(MetaPlanORM).where(MetaPlanORM.negocio_id == negocio_id)
+                          .order_by(MetaPlanORM.aprobado_at.desc()).limit(1).execution_options(populate_existing=True))
+        if o is None:
+            return None
+        semanas = self.s.scalars(select(MetaSemanaORM.inversion).where(MetaSemanaORM.plan_id == o.plan_id).order_by(MetaSemanaORM.semana))
+        return Meta(plan_id=o.plan_id, negocio_id=o.negocio_id, pedidos_meta=o.pedidos_meta, inicio=o.inicio, fin=o.fin,
+                    inversion_total=o.inversion_total, inversion_por_semana=list(semanas),
+                    estrategia_principal=o.estrategia_principal, aprobado_at=o.aprobado_at)
+
+    def agregar_venta(self, v: Venta) -> None:
+        self.s.add(VentaORM(id=v.id, negocio_id=v.negocio_id, producto_id=v.producto_id, plan_id=v.plan_id, monto=v.monto,
+                            fecha=v.fecha))
+        self.s.flush()
+
+    def ventas(self, negocio_id: uuid.UUID, plan_id: uuid.UUID) -> list[Venta]:
+        q = (select(VentaORM, ProductoORM.nombre).outerjoin(ProductoORM, ProductoORM.id == VentaORM.producto_id)
+             .where(VentaORM.negocio_id == negocio_id, VentaORM.plan_id == plan_id, VentaORM.deleted_at.is_(None))
+             .order_by(VentaORM.fecha, VentaORM.created_at))
+        return [Venta(id=o.id, negocio_id=o.negocio_id, plan_id=o.plan_id, monto=o.monto, fecha=o.fecha,
+                      producto_id=o.producto_id, producto_nombre=nombre) for o, nombre in self.s.execute(q)]
 
 
 class UoWSQL:

@@ -1,14 +1,16 @@
 """HU-013 a HU-016: plan estratégico, «¿Te parece este plan?», inversión y promociones."""
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status
 
 from app.api.analisis import _cid
-from app.core.dependencias import emprendedor, generar_inicial_en_segundo_plano, generar_version_en_segundo_plano, plan_service
-from app.schemas.plan import (AccionIn, AccionOut, AjustePlanIn, DistribucionOut, EstrategiaOut, InversionOut, NuevoPlanIn,
-                              PlanOut, PromocionOut)
+from app.core.dependencias import (emprendedor, generar_inicial_en_segundo_plano, generar_version_en_segundo_plano,
+                                   megaprompt_service, plan_service)
+from app.schemas.plan import (AccionIn, AccionOut, AjustePlanIn, DistribucionOut, EstrategiaOut, InversionOut, MegapromptIn,
+                              MegapromptOut, NuevoPlanIn, PlanOut, PromocionOut)
 from app.services import reglas_plan as RP
-from app.services.entidades import Plan
+from app.services.entidades import Exportacion, Plan
+from app.services.megaprompt_service import MegapromptService
 from app.services.plan_service import PlanService
 from rumbo_common.seguridad import Identidad
 
@@ -94,3 +96,24 @@ def promociones(analisis_id: uuid.UUID, ident: Identidad = Depends(emprendedor),
     return [PromocionOut(id=p.id, titulo=p.titulo, justificacion=p.justificacion, tipo=p.tipo,
                          costo_estimado=float(p.costo_estimado), basada_en_resenas=p.basada_en_resenas, en_plan=p.id in agregadas)
             for p in ps]
+
+
+# ====================================================================== Iteración 4A · megaprompt (HU-017, HU-018)
+def _mp(e: Exportacion, guardada: bool) -> MegapromptOut:
+    return MegapromptOut(id=e.id if guardada else None, plan_id=e.plan_id, ia_destino=e.ia_destino, tarea=e.tarea,
+                         secciones=e.secciones, contenido_md=e.contenido_md, palabras=e.palabras, created_at=e.created_at)
+
+
+@router.post("/planes/{plan_id}/megaprompt", status_code=status.HTTP_201_CREATED, response_model=MegapromptOut)
+def megaprompt(plan_id: uuid.UUID, body: MegapromptIn, request: Request, response: Response, vista_previa: bool = False,
+               ident: Identidad = Depends(emprendedor), svc: MegapromptService = Depends(megaprompt_service)):
+    """`?vista_previa=true` arma el texto sin guardarlo (200). Sin el parámetro lo guarda en el historial (201)."""
+    if vista_previa:
+        response.status_code = status.HTTP_200_OK
+        return _mp(svc.vista_previa(ident, plan_id, body.ia_destino, body.secciones, body.tarea), False)
+    return _mp(svc.exportar(ident, plan_id, body.ia_destino, body.secciones, body.tarea, _cid(request)), True)
+
+
+@router.get("/megaprompts", response_model=list[MegapromptOut])
+def historial(ident: Identidad = Depends(emprendedor), svc: MegapromptService = Depends(megaprompt_service)):
+    return [_mp(e, True) for e in svc.historial(ident)]

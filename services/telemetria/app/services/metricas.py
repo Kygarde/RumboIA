@@ -35,6 +35,7 @@ METAS = {
     "A-10": ("Latencia p95 de la generación con IA (s)", "< 60 s", lambda v: v < 60),
     "A-11": ("Tasa de errores 5xx", "< 1%", lambda v: v < 1),
     "A-12": ("Tasa de fallo de la IA", "< 5%", lambda v: v < 5),
+    "A-16": ("Avance real contra meta (mediana por negocio, %)", "Informativo", None),
 }
 
 
@@ -80,6 +81,10 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
     llamadas = [e.data for e in eventos if e.tipo == "LlamadaIARealizada"]
     p95_ia = percentil([int(d.get("duracion_ms", 0)) for d in llamadas], 0.95)
     errores_5xx = sum(1 for r in requests if r.status >= 500)
+    # A-16: último avance informado por cada negocio (evento VentaRegistrada de svc-negocio)
+    ultimo_avance: dict[str, float] = {}
+    for e in sorted((e for e in eventos if e.tipo == "VentaRegistrada"), key=lambda e: e.ocurrido_at):
+        ultimo_avance[e.data.get("negocio_id") or e.usuario_id] = float(e.data.get("avance_pct", 0))
 
     valores = {
         "A-01": _pct(len(onboarding & emprendedores), len(emprendedores)),
@@ -92,15 +97,17 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
         "A-10": round(p95_ia / 1000, 1) if p95_ia is not None else None,
         "A-11": _pct(errores_5xx, len(requests)),
         "A-12": _pct(sum(1 for d in llamadas if not d.get("exito")), len(llamadas)),
+        "A-16": round(statistics.median(ultimo_avance.values()), 1) if ultimo_avance else None,
     }
     kpis = [{"id": k, "nombre": METAS[k][0], "valor": v, "meta": METAS[k][1],
-             "cumple": None if v is None else METAS[k][2](v)} for k, v in valores.items()]
+             "cumple": None if v is None or METAS[k][2] is None else METAS[k][2](v)} for k, v in valores.items()]
     embudo = [
         {"paso": "Registro", "usuarios": len(emprendedores)},
         {"paso": "Onboarding completo", "usuarios": len(onboarding & emprendedores)},
         {"paso": "Análisis completado", "usuarios": len(_usuarios(eventos, "AnalisisCompletado"))},
         {"paso": "Plan generado", "usuarios": len(con_plan)},
         {"paso": "Plan aprobado", "usuarios": len(aprobados)},
+        {"paso": "Megaprompt exportado", "usuarios": len(exportados)},
         {"paso": "Cotización a un aliado", "usuarios": len(cotizaron)},
     ]
     return {"kpis": kpis, "embudo": embudo, "total_eventos": len(eventos), "total_requests": len(requests)}

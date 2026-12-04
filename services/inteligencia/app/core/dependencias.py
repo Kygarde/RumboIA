@@ -13,6 +13,7 @@ from app.adapters.ia_fake import FakeAIProvider
 from app.core.config import config
 from app.repositories.sql import AnalisisSQL, PlanSQL, UoWSQL
 from app.services.analisis_service import AnalisisService
+from app.services.megaprompt_service import MegapromptService
 from app.services.plan_service import PlanService
 from rumbo_common.bus import PublicadorRedis
 from rumbo_common.fastapi_ext import dependencia_identidad, requiere
@@ -65,6 +66,10 @@ def analisis_service(s: Session = Depends(sesion_bd)) -> AnalisisService:
 
 def plan_service(s: Session = Depends(sesion_bd)) -> PlanService:
     return plan_servicio(s)
+
+
+def megaprompt_service(s: Session = Depends(sesion_bd)) -> MegapromptService:
+    return MegapromptService(AnalisisSQL(s), PlanSQL(s), UoWSQL(s), _publicador(), plan_servicio(s))
 
 
 def analizar_y_planificar(s: Session, analisis_id, cid) -> None:

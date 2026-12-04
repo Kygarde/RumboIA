@@ -8,8 +8,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import config
-from app.repositories.sql import NegocioSQL, UoWSQL
+from app.repositories.sql import NegocioSQL, SeguimientoSQL, UoWSQL
 from app.services.negocio_service import NegocioService
+from app.services.seguimiento_service import SeguimientoService
 from rumbo_common.bus import PublicadorRedis
 from rumbo_common.fastapi_ext import dependencia_identidad, requiere
 
@@ -36,6 +37,14 @@ def sesion_bd() -> Iterator[Session]:
 
 def negocio_service(s: Session = Depends(sesion_bd)) -> NegocioService:
     return NegocioService(NegocioSQL(s), UoWSQL(s), _publicador())
+
+
+def seguimiento_de(s: Session) -> SeguimientoService:
+    return SeguimientoService(NegocioSQL(s), SeguimientoSQL(s), UoWSQL(s), _publicador())
+
+
+def seguimiento_service(s: Session = Depends(sesion_bd)) -> SeguimientoService:
+    return seguimiento_de(s)
 
 
 # Solo valida firma y expiración del JWT (la revocación la consulta svc-identidad; ADR de sesiones)

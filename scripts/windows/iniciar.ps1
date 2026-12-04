@@ -62,13 +62,14 @@ docker compose -f infra/docker-compose.yml --env-file .env ps
 docker compose -f infra/docker-compose.yml --env-file .env logs --tail 60 *> "$Raiz\logs\docker_logs.log"
 if (-not $listo) { Falla "Los servicios no respondieron a tiempo. Revisa logs\docker_logs.log" }
 
-Paso "6/6 QA automático (regresión 2, 3A y 3B + Iteración 3C)"
+Paso "6/6 QA automático (regresión 2, 3A, 3B y 3C + Iteración 4A)"
 Start-Sleep 5
 $env:PYTHONIOENCODING = "utf-8"
 python "$Raiz\scripts\qa_iteracion_2.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_2.log"
 python "$Raiz\scripts\qa_iteracion_3a.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3a.log"
 python "$Raiz\scripts\qa_iteracion_3b.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3b.log"
 python "$Raiz\scripts\qa_iteracion_3c.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3c.log"
+python "$Raiz\scripts\qa_iteracion_4a.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_4a.log"
 
 Write-Host "`nLISTO. Abre http://localhost:3000 (Claude te lo abre en su navegador)." -ForegroundColor Green
 Stop-Transcript | Out-Null

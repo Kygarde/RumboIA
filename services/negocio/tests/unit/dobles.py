@@ -50,3 +50,31 @@ class UoWFalsa:
 
     def commit(self):
         self.commits += 1
+
+
+class SeguimientoMem:
+    """Doble del SeguimientoRepo (Iteración 4A). Comparte los negocios del RepoMem."""
+    def __init__(self, negocios_repo):
+        self.n, self.eventos, self.metas, self.ventas_ = negocios_repo, set(), {}, []
+
+    def registrar_evento(self, eid):
+        if eid in self.eventos:
+            return False
+        self.eventos.add(eid)
+        return True
+
+    def negocio(self, nid):
+        return copy.deepcopy(self.n.negocios.get(nid))
+
+    def guardar_meta(self, m):
+        self.metas[m.plan_id] = copy.deepcopy(m)
+
+    def meta_actual(self, nid):
+        xs = sorted((m for m in self.metas.values() if m.negocio_id == nid), key=lambda m: m.aprobado_at)
+        return copy.deepcopy(xs[-1]) if xs else None
+
+    def agregar_venta(self, v):
+        self.ventas_.append(copy.deepcopy(v))
+
+    def ventas(self, nid, pid):
+        return [copy.deepcopy(v) for v in self.ventas_ if v.negocio_id == nid and v.plan_id == pid]

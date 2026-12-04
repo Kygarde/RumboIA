@@ -534,7 +534,7 @@ paths:
     post:
       tags:
       - negocio
-      summary: Registrar venta
+      summary: Registrar venta (cuenta como un pedido del plan aprobado)
       operationId: post_negocio_ventas
       description: '**Servicio:** svc-negocio · **HU:** HU-019 · **Roles:** emprendedor'
       x-servicio: svc-negocio
@@ -564,13 +564,15 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
         '422':
           $ref: '#/components/responses/E422'
   /negocio/seguimiento:
     get:
       tags:
       - negocio
-      summary: Avance real contra meta
+      summary: Avance real contra meta (404 SEG-SIN-PLAN sin plan aprobado)
       operationId: get_negocio_seguimiento
       description: '**Servicio:** svc-negocio · **HU:** HU-019 · **Roles:** emprendedor'
       x-servicio: svc-negocio
@@ -1167,7 +1169,7 @@ paths:
     post:
       tags:
       - inteligencia
-      summary: Generar megaprompt (solo plan aprobado)
+      summary: Generar megaprompt con plantilla (solo plan aprobado; ?vista_previa=true no guarda)
       operationId: post_planes_id_megaprompt
       description: '**Servicio:** svc-inteligencia · **HU:** HU-017 · **Roles:** emprendedor'
       x-servicio: svc-inteligencia
@@ -1179,6 +1181,13 @@ paths:
         in: path
         required: true
         schema: *id001
+      - name: vista_previa
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: 'true: arma el texto sin guardarlo ni publicar el evento (responde 200)'
       - name: X-Correlation-Id
         in: header
         required: false
@@ -1211,7 +1220,7 @@ paths:
     get:
       tags:
       - inteligencia
-      summary: Historial de exportaciones
+      summary: Historial de exportaciones (la más reciente primero)
       operationId: get_megaprompts
       description: '**Servicio:** svc-inteligencia · **HU:** HU-018 · **Roles:** emprendedor'
       x-servicio: svc-inteligencia
@@ -2093,24 +2102,41 @@ components:
           description: Monto en soles (S/)
           exclusiveMinimum: 0
         producto_id: *id001
-        fecha: &id003
+        fecha:
           type: string
           format: date
+          description: 'Opcional: entre el inicio del plan y hoy. Por defecto, hoy (hora de Lima)'
       additionalProperties: false
       required:
       - monto
     Seguimiento:
       type: object
       properties:
+        plan_id: *id001
         pedidos:
           type: integer
         pedidos_meta:
           type: integer
         ventas_total: *id002
-        inversion_usada: *id002
-        inversion_total: *id002
         avance_pct:
           type: number
+          description: 'A-16: pedidos ÷ meta × 100'
+        semana_actual:
+          type: integer
+          minimum: 1
+          maximum: 4
+        terminado:
+          type: boolean
+        inicio: &id003
+          type: string
+          format: date
+        fin: *id003
+        inversion_usada:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: Inversión del cronograma hasta la semana actual
+        inversion_total: *id002
         serie:
           type: array
           items:
@@ -2119,7 +2145,9 @@ components:
               semana:
                 type: integer
               real:
-                type: integer
+                type:
+                - integer
+                - 'null'
               meta:
                 type: integer
             additionalProperties: false
@@ -2127,11 +2155,31 @@ components:
           type:
           - string
           - 'null'
+          description: 'HU-019 esc. 2: desde la semana 3 y por debajo del 70%'
+        estrategia_principal:
+          type:
+          - string
+          - 'null'
+        recientes:
+          type: array
+          items:
+            type: object
+            properties:
+              id: *id001
+              monto: *id002
+              fecha: *id003
+              producto:
+                type:
+                - string
+                - 'null'
+            additionalProperties: false
       additionalProperties: false
       required:
+      - plan_id
       - pedidos
       - pedidos_meta
       - avance_pct
+      - semana_actual
       - serie
     EstadoAnalisis:
       type: object
@@ -2539,6 +2587,7 @@ components:
           type: string
           minLength: 3
           maxLength: 120
+          description: calendario, copys, plan_accion o un texto libre (se le quitan correos y teléfonos)
       additionalProperties: false
       required:
       - ia_destino
@@ -2547,13 +2596,24 @@ components:
     Megaprompt:
       type: object
       properties:
-        id: *id001
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: null en la vista previa (no se guarda)
+        plan_id: *id001
         ia_destino:
           type: string
         tarea:
           type: string
+        secciones:
+          type: array
+          items:
+            type: string
         contenido_md:
           type: string
+          description: 8 secciones; sin datos personales (RN-06)
         palabras:
           type: integer
         created_at: &id004
@@ -2562,6 +2622,7 @@ components:
       additionalProperties: false
       required:
       - id
+      - plan_id
       - contenido_md
       - palabras
       - created_at

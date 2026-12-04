@@ -27,6 +27,8 @@ tipo_ia_enum = _enum("tipo_llamada_ia", "escaneo", "posicionamiento", "diagnosti
 estado_plan_enum = _enum("estado_plan", "borrador", "aprobado", "archivado")
 origen_enum = _enum("origen_version", "generado", "ajustado", "regenerado")
 tipo_promo_enum = _enum("tipo_promocion", "precio", "temporada", "clientes_nuevos")
+ia_destino_enum = _enum("ia_destino", "generico", "chatgpt", "gemini", "claude")
+seccion_enum = _enum("seccion_prompt", "perfil", "posicionamiento", "analisis_4p", "plan", "presupuesto")
 
 
 class AnalisisORM(Base):
@@ -196,3 +198,26 @@ class DistribucionORM(Base):
     version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey(f"{ESQUEMA}.recomendaciones_inversion.version_id"))
     canal: Mapped[str] = mapped_column(String(60))
     monto: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+
+
+# ====================================================================== Iteración 4A · megaprompt
+class ExportacionORM(Base):
+    __tablename__ = "exportaciones_megaprompt"
+    __table_args__ = {"schema": ESQUEMA}
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    plan_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey(f"{ESQUEMA}.planes.id"))
+    version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey(f"{ESQUEMA}.versiones_plan.id"))
+    usuario_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    ia_destino: Mapped[str] = mapped_column(ia_destino_enum)
+    tarea: Mapped[str] = mapped_column(String(120))
+    contenido_md: Mapped[str] = mapped_column(Text)
+    palabras: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ExportacionSeccionORM(Base):
+    __tablename__ = "exportacion_secciones"
+    __table_args__ = {"schema": ESQUEMA}
+    exportacion_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey(f"{ESQUEMA}.exportaciones_megaprompt.id"),
+                                                      primary_key=True)
+    seccion: Mapped[str] = mapped_column(seccion_enum, primary_key=True)

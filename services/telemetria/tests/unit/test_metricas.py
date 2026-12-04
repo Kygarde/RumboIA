@@ -45,7 +45,7 @@ def test_percentil_rango_mas_cercano():
 
 def test_QA_025_2_exportar_csv():
     csv = a_csv(calcular([], []))
-    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 11  # cabecera + 10 KPI (A-10 y A-12 desde la 3B, A-04 desde la 3C)
+    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 12  # cabecera + 11 KPI (A-10 y A-12 desde la 3B, A-04 desde la 3C, A-16 desde la 4A)
 
 
 def test_ingesta_separa_requests_y_eventos():
@@ -83,3 +83,12 @@ def test_A04_ajustes_promedio_por_plan_aprobado():
     ]
     r = {k["id"]: k for k in calcular(eventos, [])["kpis"]}
     assert r["A-04"]["valor"] == 1.0 and r["A-04"]["cumple"] is True     # 2 ajustes / 2 planes aprobados
+
+
+def test_A16_mediana_del_ultimo_avance_por_negocio():
+    eventos = [ev("VentaRegistrada", "a", 1, negocio_id="n1", avance_pct=5.0), ev("VentaRegistrada", "a", 2, negocio_id="n1", avance_pct=10.0),
+               ev("VentaRegistrada", "b", 1, negocio_id="n2", avance_pct=30.0), ev("VentaRegistrada", "c", 1, negocio_id="n3", avance_pct=50.0)]
+    r = calcular(eventos, [])
+    k = {x["id"]: x for x in r["kpis"]}
+    assert k["A-16"]["valor"] == 30.0 and k["A-16"]["cumple"] is None          # mediana de 10, 30 y 50; informativo
+    assert {"paso": "Megaprompt exportado", "usuarios": 0} in r["embudo"]

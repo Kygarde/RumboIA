@@ -31,6 +31,8 @@ def test_rutas_de_ia_se_excluyen_de_A09():
     assert not rutas.es_ruta_ia("/planes/actual")
     assert not rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/aprobar")
     assert not rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/inversion")
+    assert not rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/megaprompt")   # plantilla, sin IA (4A)
+    assert rutas.resolver("/megaprompts") == "inteligencia" and rutas.resolver("/negocio/seguimiento") == "negocio"
 
 
 def test_csrf_exige_cabecera_en_metodos_que_modifican():

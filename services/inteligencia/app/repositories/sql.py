@@ -11,9 +11,10 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models.orm import (AccionORM, AnalisisORM, CompetidorORM, DiagnosticoORM, DistribucionORM, EstrategiaORM,
-                            EventoProcesadoORM, HallazgoORM, InversionORM, LlamadaIAORM, PlanORM, PosicionamientoORM,
+                            EventoProcesadoORM, ExportacionORM, ExportacionSeccionORM, HallazgoORM, InversionORM, LlamadaIAORM, PlanORM, PosicionamientoORM,
                             PromocionORM, VersionPlanORM)
-from app.services.entidades import (P_ORDEN, Accion, Analisis, Competidor, DiagnosticoP, Estrategia, Hallazgo, Inversion,
+from app.services.entidades import (P_ORDEN, Accion, Analisis, Competidor, DiagnosticoP, Estrategia, Exportacion, Hallazgo,
+                                    Inversion,
                                     LlamadaIA, Plan, Posicionamiento, Promocion, VersionPlan)
 
 _CAMPOS = ("estado", "etapa", "intentos", "fuente", "radio_km", "error_codigo", "iniciado_at", "completado_at")
@@ -229,6 +230,26 @@ class PlanSQL:
         q = select(PromocionORM).where(PromocionORM.analisis_id == analisis_id).order_by(PromocionORM.tipo, PromocionORM.titulo)
         return [Promocion(titulo=o.titulo, justificacion=o.justificacion, tipo=o.tipo, costo_estimado=o.costo_estimado,
                           basada_en_resenas=o.basada_en_resenas, id=o.id) for o in self.s.scalars(q)]
+
+    # ------------------------------------------------------------------ megaprompt (Iteración 4A)
+    def guardar_exportacion(self, e: Exportacion) -> None:
+        extra = {"created_at": e.created_at} if e.created_at else {}
+        self.s.add(ExportacionORM(id=e.id, plan_id=e.plan_id, version_id=e.version_id, usuario_id=e.usuario_id,
+                                  ia_destino=e.ia_destino, tarea=e.tarea[:120], contenido_md=e.contenido_md, palabras=e.palabras,
+                                  **extra))
+        self.s.flush()
+        self.s.add_all([ExportacionSeccionORM(exportacion_id=e.id, seccion=x) for x in e.secciones])
+        self.s.flush()
+
+    def exportaciones(self, usuario_id: uuid.UUID) -> list[Exportacion]:
+        q = select(ExportacionORM).where(ExportacionORM.usuario_id == usuario_id).order_by(ExportacionORM.created_at.desc()).limit(50)
+        out = []
+        for o in self.s.scalars(q):
+            secc = list(self.s.scalars(select(ExportacionSeccionORM.seccion).where(ExportacionSeccionORM.exportacion_id == o.id)))
+            out.append(Exportacion(plan_id=o.plan_id, version_id=o.version_id, usuario_id=o.usuario_id, ia_destino=o.ia_destino,
+                                   tarea=o.tarea, contenido_md=o.contenido_md, palabras=o.palabras, secciones=secc, id=o.id,
+                                   created_at=o.created_at))
+        return out
 
 
 class UoWSQL:

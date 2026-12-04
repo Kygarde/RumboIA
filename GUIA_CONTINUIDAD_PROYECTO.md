@@ -2,8 +2,8 @@
 
 > **Para quién es:** para el PO (Giancarlo) cuando abra una sesión nueva de Claude, y para César y Ernesto cuando clonen el repositorio.
 > **Qué resuelve:** con esta guía cualquiera retoma el desarrollo sin la conversación original: qué es el producto, qué está hecho, cómo trabajamos, cómo se corre, cómo se agrega una iteración y qué falta.
-> **Actualizada:** 04/12/2026, al cierre de la Iteración 3C.
-> **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `iteracion-3c` (ver el commit en `logs/publicar.log`).
+> **Actualizada:** 04/12/2026, al cierre de la Iteración 4A.
+> **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `iteracion-4a` (ver el commit en `logs/publicar.log`).
 
 ---
 
@@ -61,16 +61,17 @@
 | **3A** | Onboarding en 4 pasos (svc-negocio, pantallas 04–07) | HU-005 a 008 | 13 | **Aprobada** · QA 17/17 | `iteracion-3a` |
 | **3B** | Escaneo, radar, posicionamiento y 4P (svc-inteligencia, pantallas 08, 10, 11, 12, 25) | HU-009 a 012 | 23 | **Aprobada** · QA 17/17 | `iteracion-3b` |
 | **3C** | Plan estratégico, «¿te parece?», inversión y promociones (pantallas 13–16) | HU-013 a 016 | 21 | **Aprobada** · QA 16/16 | `iteracion-3c` |
-| 4 | Megaprompt, ventas vs. meta, marketplace, anuncios y moderación (17–22, 26) | HU-017 a 024 | 33 | **Siguiente** | — |
+| **4A** | Megaprompt de 8 secciones con historial y ventas contra la meta (pantallas 19 y 26) | HU-017 a 019 | 12 | **Aprobada** · QA 16/16 | `iteracion-4a` |
+| 4B | Marketplace, cotizaciones, anuncios y moderación (pantallas 17, 18, 20, 21, 22) | HU-020 a 024 | 21 | **Siguiente** | — |
 | 5 | Estados vacíos y de error, cuenta, pulido visual, piloto SUS | HU-026, HU-027 | 5 | Pendiente | — |
 | 6 | Despliegue (Render, Vercel, Neon, Upstash) y Vertex AI real | — | — | Pendiente | — |
 
-**Avance:** 17 de 27 HU y **74 de 112 SP (66%)**. Velocidad: 17, 13, 23 y 21 SP.
+**Avance:** 20 de 27 HU y **86 de 112 SP (77%)**. Velocidad: 17, 13, 23, 21 y 12 SP.
 
 ### 2.2 Ramas en GitHub
-Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c`.
+Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c` (`584c0c3`) → `iteracion-4a`.
 - **`main` nunca se toca.**
-- **Pendiente:** abrir un pull request de `iteracion-3c` hacia `develop` antes de la entrega final, porque `develop` sigue en la 1B. Ver §10.
+- **Pendiente:** abrir un pull request de `iteracion-4a` hacia `develop` antes de la entrega final, porque `develop` sigue en la 1B. Ver §10.
 
 ### 2.3 Calidad medida en la PC del PO
 | Medición | Valor |
@@ -152,7 +153,7 @@ TRABAJOFINALRAMOS/
 ├── INICIAR_RUMBO.bat                ← levanta todo y corre los QA (scripts/windows/iniciar.ps1)
 ├── DETENER_RUMBO.bat                ← apaga los contenedores
 ├── INSTALAR_DOCKER.bat              ← instala Docker Desktop con winget
-├── PUBLICAR_ITERACION_2/3A/3B/3C.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
+├── PUBLICAR_ITERACION_2/3A/3B/3C/4A.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
 ├── apps/web/                        ← Next.js 15.5.29 + TypeScript + Tailwind 3.4
 │   ├── src/app/<ruta>/page.tsx      ← una carpeta por pantalla (login, registro, onboarding, analisis, radar…)
 │   ├── src/components/              ← ui/ (Controles, Icono), app/AppShell, onboarding/, analisis/, plan/
@@ -187,7 +188,7 @@ TRABAJOFINALRAMOS/
 │   ├── _fuente/                     ← FUENTE de los docs: datos_backlog.py (HU y ESTADO), decisiones.py, valor.py, doc_1b.py, generar_docs.py
 │   ├── modelo_datos/                ← esquema_v1.sql (SQL de referencia), ER por servicio (.mmd y .png), generar_er.py
 │   ├── arquitectura/                ← diagramas Mermaid y PNG
-│   ├── qa/QA_ITERACION_2/3A/3B/3C.md ← kit de QA, credenciales, checklist y resultado
+│   ├── qa/QA_ITERACION_2/3A/3B/3C/4A.md ← kit de QA, credenciales, checklist y resultado
 │   ├── guias/GCP_VERTEX_AI.md       ← cómo crear el proyecto de GCP (TT-06)
 │   └── presentacion/                ← material del avance: prompt del PPT, prototipo HTML y capturas
 ├── design/ux-ui-v1, ux-ui-v1.1      ← guía de estilo y prompts de las pantallas
@@ -333,6 +334,13 @@ Para probar sin competidores (HU-009 esc. 2), usa un radio de **0,5 km**.
 4. **RN-04 (ADR-021):** 5 cambios (ajustes + regeneraciones) por plan y por día de Lima. Ajustar y regenerar responden 202; `planes.generando_desde` marca la generación y la web hace polling cada 1,5 s. Más de 60 s = `demorado`.
 5. Aprobar publica `PlanAprobado`. Ajustar un plan aprobado lo vuelve a «borrador». Un análisis nuevo archiva el plan anterior.
 
+### 7.6.1 Megaprompt y seguimiento (Iteración 4A) en detalle
+1. **Megaprompt (ADR-022):** `reglas_megaprompt.construir` arma las 8 secciones con una plantilla y los datos guardados; no llama a la IA. `sanitizar` borra correos y teléfonos (RN-06). Solo para planes aprobados (409).
+2. `POST /planes/{id}/megaprompt?vista_previa=true` responde 200 sin guardar. Sin el parámetro, guarda en `exportaciones` y publica `MegapromptExportado` (A-05). `GET /megaprompts` da el historial (HU-018).
+3. **Seguimiento:** `negocio-worker` (grupo `negocio`) consume `PlanAprobado` y guarda la meta y la inversión por semana (`metas_plan`, `metas_semana`), con idempotencia en `eventos_procesados`. Espera a que `negocio` responda `/health`, así la migración corre antes.
+4. `GET /negocio/seguimiento` da la serie real contra la meta (404 `SEG-SIN-PLAN` sin plan aprobado). `POST /negocio/ventas` registra un pedido. Desde la semana 3, con avance < 70%, sugiere reforzar.
+5. Telemetría: A-16 es la mediana del último avance de cada negocio (informativa) y el embudo suma «Megaprompt exportado».
+
 ### 7.7 Puertos y servicios del compose
 | Servicio | Puerto |
 |---|---|
@@ -409,13 +417,17 @@ Este es el orden que funcionó en la 3A y la 3B:
 ---
 
 ## 10. Pendientes: qué falta y en qué orden
-### 10.1 Iteración 3C · Plan: **aprobada** (04/12/2026)
-Detalle en `docs/qa/QA_ITERACION_3C.md` y §7.6. Queda para la 4: el botón «Exportar megaprompt» ya se habilita al aprobar, pero solo avisa que la exportación llega en la HU-017.
+### 10.1 Iteración 4A · Megaprompt y ventas: **aprobada** (04/12/2026)
+Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Falta que el PO la publique con `PUBLICAR_ITERACION_4A.bat`.
 
-### 10.2 Iteración 4 (33 SP)
-- **HU-017:** megaprompt de 8 secciones (estructura aprobada en `00_CONTEXTO_PROYECTO.md`). Solo para planes aprobados y sin datos personales (RN-06). Pantalla 26: copiar y descargar `.md`.
-- **HU-018:** historial de exportaciones.
-- **HU-019:** registrar ventas y compararlas con la meta (pantalla 19, A-16). svc-negocio debe consumir `PlanAprobado` (trae `pedidos_meta`, `inicio`, `fin` e `inversion_total`).
+### 10.1.1 Cambio de proveedor de IA (decidido el 04/12/2026)
+- El PO no usará Vertex AI: no tiene créditos educativos, el crédito de US$300 no cubre la API de Gemini en AI Studio y la prueba de Google Cloud pide un prepago de PEN 100 que el PO rechazó.
+- `svc-inteligencia` usará la **API de Gemini (AI Studio, nivel gratuito)**. La key está en la variable de entorno de usuario `GEMINI_API_KEY` de Windows. **Nunca se imprime, se escribe en el repo ni se sube a Git.**
+- El radar sigue con el dataset semilla: el grounding con Google Maps no está en el nivel gratuito.
+- Las pruebas y el QA siguen con `FakeAIProvider`.
+- Ya hay un adaptador `ia_gemini.py` con 10 pruebas en la copia de trabajo de Claude (sin copiar a la PC). Se aplica, junto con ADR-007, ADR-013, ADR-014 y la guía TT-06, después de publicar la 4A.
+
+### 10.2 Iteración 4B (21 SP)
 - **HU-020 a 024:** svc-marketplace (puerto libre sugerido: 8004).
   - aliados, cotizaciones, cierre de trabajos con comisión de 10% (RN-01);
   - anuncios desde S/ 20 por semana, etiquetados «Patrocinado» y como máximo 2 por pantalla (RN-02 y RN-05);
@@ -430,16 +442,12 @@ Detalle en `docs/qa/QA_ITERACION_3C.md` y §7.6. Queda para la 4: el botón «Ex
 - **Piloto SUS** con 5 a 10 emprendedores (`03_METRICAS…` §2): B-01 a B-06.
 
 ### 10.4 Iteración 6 y tareas técnicas
-- **TT-06 · GCP:** el PO crea el proyecto con `docs/guias/GCP_VERTEX_AI.md` y pasa **solo el ID**. Con eso se implementan:
-  - el adaptador `VertexAIProvider` y la fuente `maps_grounding` en `services/inteligencia/app/adapters/`;
-  - el cambio a `IA_PROVEEDOR=vertex` en `dependencias.py`.
-
-  La capa de servicios no cambia.
+- **TT-06 · IA real:** reemplazada por la API de Gemini (§10.1.1). Ya no se usa `docs/guias/GCP_VERTEX_AI.md`. La capa de servicios no cambia.
 - **Despliegue:** `render.yaml`, `.env.production.example`, Neon, Upstash y Vercel; el PO despliega a mano.
 - **Contraseñas de BD:** fijar `NEGOCIO_DB_PASSWORD` y `INTELIGENCIA_DB_PASSWORD` antes de producción. Hoy usan los valores por defecto `negocio_app` e `inteligencia_app`, que sirven solo en local.
 
 ### 10.5 Pendientes de proceso
-- [ ] **Pull request de `iteracion-3c` hacia `develop`.** Incluye la 2, la 3A, la 3B y la 3C. Hay que hacerlo antes de la entrega final.
+- [ ] **Pull request de `iteracion-4a` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C y la 4A. Hay que hacerlo antes de la entrega final.
 - [ ] Revisar en GitHub Actions que el CI pase en las ramas `iteracion-*`; nunca se verificó en GitHub. En la 3C se ignoró B008 en `ci.yml` y se corrigieron los B904 del gateway; identidad y negocio no se pudieron pasar por el lint.
 - [ ] Los logs de QA se ven con caracteres raros en Windows por el `Tee-Object` de PowerShell. Es solo visual; el contenido está bien.
 - [ ] Presentación final (próxima semana): con todo completo, actualizar el prompt de `docs/presentacion/` y el prototipo, o mostrar el sistema real.
@@ -486,7 +494,7 @@ Trabajamos con el protocolo de la sección 3 de esa guía:
 - yo lo ejecuto y te escribo «listo».
 Respeta las reglas de la sección 4 (nada de secretos en git, nada en main, no me pidas contraseñas).
 Responde en español neutro, con frases cortas y datos concretos, y dame una sola recomendación cuando te pida decidir.
-Tarea de hoy: <por ejemplo, «empieza la Iteración 4» o «prepara el PR de iteracion-3c a develop»>.
+Tarea de hoy: <por ejemplo, «empieza la Iteración 4B» o «prepara el PR de iteracion-4a a develop»>.
 ```
 
 ---
@@ -496,16 +504,16 @@ Tarea de hoy: <por ejemplo, «empieza la Iteración 4» o «prepara el PR de ite
    ```powershell
    git clone https://github.com/Kygarde/RumboIA.git
    cd RumboIA
-   git checkout iteracion-3c
+   git checkout iteracion-4a
    ```
 2. **Levantar:** doble clic en `INICIAR_RUMBO.bat`. La primera vez instala Docker con `INSTALAR_DOCKER.bat` y reinicia. Abre http://localhost:3000.
 3. **Leer en este orden:**
    1. esta guía;
    2. `docs/02_BACKLOG_HU.md` (tus HU están en la columna «Responsable»);
    3. `docs/06_ARQUITECTURA.md`;
-   4. `docs/qa/QA_ITERACION_3C.md`.
+   4. `docs/qa/QA_ITERACION_4A.md`.
 4. **Para trabajar una HU:**
-   1. crea una rama desde la última `iteracion-*` (`git checkout -b iteracion-4`);
+   1. crea una rama desde la última `iteracion-*` (`git checkout -b iteracion-4b`);
    2. sigue la receta de la §8;
    3. corre las pruebas: `pytest services/<servicio>/tests/unit` y en `apps/web`, `npm test`;
    4. corre el QA con `INICIAR_RUMBO.bat`;

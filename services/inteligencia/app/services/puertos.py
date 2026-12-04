@@ -7,7 +7,8 @@ from typing import Protocol
 
 from datetime import datetime
 
-from .entidades import (Accion, Analisis, Competidor, DiagnosticoP, Inversion, LlamadaIA, Plan, Posicionamiento, Promocion,
+from .entidades import (Accion, Analisis, Competidor, DiagnosticoP, Exportacion, Inversion, LlamadaIA, Plan, Posicionamiento,
+                        Promocion,
                         RespuestaIA, VersionPlan)
 
 
@@ -50,6 +51,8 @@ class PlanRepo(Protocol):
     def guardar_inversion(self, version_id: uuid.UUID, inv: Inversion) -> None: ...
     def guardar_promociones(self, analisis_id: uuid.UUID, ps: list[Promocion]) -> None: ...
     def promociones(self, analisis_id: uuid.UUID) -> list[Promocion]: ...
+    def guardar_exportacion(self, e: Exportacion) -> None: ...
+    def exportaciones(self, usuario_id: uuid.UUID) -> list[Exportacion]: ...
 
 
 class UnidadTrabajo(Protocol):

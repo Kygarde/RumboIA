@@ -1,4 +1,4 @@
-# Rumbo · entorno local y de demo (Iteración 3B)
+# Rumbo · entorno local y de demo (Iteración 4A)
 # Uso (desde la raíz del repo):  docker compose -f infra/docker-compose.yml --env-file .env up --build
 name: rumbo
 
@@ -49,11 +49,21 @@ services:
 
   negocio:
     build: { context: .., dockerfile: services/negocio/Dockerfile }
-    environment:
+    environment: &negocio-env
       <<: *svc-env
       DATABASE_URL: postgresql+psycopg://negocio_app:${NEGOCIO_DB_PASSWORD:-negocio_app}@postgres:5432/rumbo
     depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
     ports: ["8002:8002"]
+
+  # Consume PlanAprobado y guarda la meta del plan (HU-019). Espera a que la API haya corrido la migración.
+  negocio-worker:
+    build: { context: .., dockerfile: services/negocio/Dockerfile }
+    command: ["sh", "-c", "until python -c \"import urllib.request; urllib.request.urlopen('http://negocio:8002/health', timeout=3)\" 2>/dev/null; do sleep 2; done; exec python -m app.consumidor"]
+    environment:
+      <<: *negocio-env
+      CONSUMIDOR_NOMBRE: negocio-worker-1
+    depends_on: { negocio: { condition: service_started } }
+    restart: on-failure
 
   inteligencia:
     build: { context: .., dockerfile: services/inteligencia/Dockerfile }

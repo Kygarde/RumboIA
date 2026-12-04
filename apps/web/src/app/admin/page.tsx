@@ -15,6 +15,8 @@ function formato(k: Kpi) {
   if (k.valor === null) return "Sin datos aún";  // QA-025-3
   if (k.id === "A-09") return `${k.valor} ms`;
   if (k.id === "A-02") return `${k.valor} min`;
+  if (k.id === "A-10") return `${k.valor} s`;
+  if (k.id === "A-04") return `${k.valor} por plan`;
   return `${k.valor}%`;
 }
 
@@ -40,7 +42,7 @@ function Contenido() {
           <div key={k.id} className="rounded-tarjeta border border-arena bg-white p-5 shadow-tarjeta">
             <p className="text-sm text-tinta-suave">{k.id} · {k.nombre}</p>
             <p className={`mt-3 text-2xl font-semibold ${k.cumple === false ? "text-rojo" : k.cumple ? "text-menta-texto" : "text-indigo"}`}>{formato(k)}</p>
-            <p className="mt-1 text-xs text-tinta-suave">Meta {k.meta}</p>
+            <p className="mt-1 text-xs text-tinta-suave">{k.cumple === null && k.meta === "Informativo" ? "Indicador informativo" : `Meta ${k.meta}`}</p>
           </div>
         ))}
       </div>

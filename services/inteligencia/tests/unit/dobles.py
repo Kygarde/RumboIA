@@ -129,6 +129,13 @@ class PlanRepoMem:
     def promociones(self, aid):
         return copy.deepcopy(self.promos.get(aid, []))
 
+    def guardar_exportacion(self, e):
+        self.exportaciones_ = getattr(self, "exportaciones_", []) + [copy.deepcopy(e)]
+
+    def exportaciones(self, uid):
+        xs = [e for e in getattr(self, "exportaciones_", []) if e.usuario_id == uid]
+        return copy.deepcopy(sorted(xs, key=lambda e: e.created_at, reverse=True))
+
 
 class IAPlan:
     """Envuelve otra IA y reemplaza las respuestas de «plan» o «promociones» por las dadas (en orden)."""

@@ -12,6 +12,7 @@ class Config(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     jwt_public_key: str
     log_level: str = "INFO"
+    consumidor_nombre: str = "negocio-worker-1"
 
     @property
     def clave_publica(self) -> str:

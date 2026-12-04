@@ -90,3 +90,21 @@ class AccionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     promocion_id: uuid.UUID
     semana: int | None = None
+
+
+class MegapromptIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ia_destino: str | None = None
+    secciones: list[str] = Field(default_factory=list, max_length=5)
+    tarea: str | None = None
+
+
+class MegapromptOut(BaseModel):
+    id: uuid.UUID | None          # None en la vista previa: no se guarda
+    plan_id: uuid.UUID
+    ia_destino: str
+    tarea: str
+    secciones: list[str]
+    contenido_md: str
+    palabras: int
+    created_at: datetime | None

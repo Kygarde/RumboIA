@@ -23,7 +23,8 @@ RUTAS: list[tuple[str, str]] = [
 ]
 
 PUBLICAS = {("POST", "/auth/registro"), ("POST", "/auth/login")}
-RUTAS_IA = re.compile(r"^/(analisis/[^/]+/(reintentar|ampliar)|planes|planes/[^/]+/(ajustar|regenerar|megaprompt)|negocio/onboarding/completar)$")
+# El megaprompt se arma con plantilla, sin IA (ADR-022): cuenta en A-09 como cualquier ruta
+RUTAS_IA = re.compile(r"^/(analisis/[^/]+/(reintentar|ampliar)|planes|planes/[^/]+/(ajustar|regenerar)|negocio/onboarding/completar)$")
 _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
 
