@@ -82,3 +82,72 @@ class RespuestaIA:
     modelo: str
     tokens_in: int = 0
     tokens_out: int = 0
+
+
+# ====================================================================== Iteración 3C · plan (HU-013 a HU-016)
+@dataclass
+class Estrategia:
+    p: str
+    descripcion: str
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+
+@dataclass
+class Accion:
+    descripcion: str
+    semana: int                            # 1..4
+    costo_estimado: Decimal
+    canal: str                             # se agrupa por canal en la recomendación de inversión (HU-015)
+    p: str                                 # P de la estrategia; las promociones agregadas usan «promocion»
+    estrategia_id: uuid.UUID | None = None
+    promocion_id: uuid.UUID | None = None
+    completada: bool = False
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+
+
+@dataclass
+class Inversion:
+    monto_total: Decimal
+    pct_capital: Decimal
+    retorno_min: Decimal
+    retorno_max: Decimal
+    distribucion: list[tuple[str, Decimal]] = field(default_factory=list)
+
+
+@dataclass
+class VersionPlan:
+    plan_id: uuid.UUID
+    numero: int
+    origen: str                            # generado | ajustado | regenerado
+    objetivo: str
+    pedidos_meta: int
+    estrategias: list[Estrategia] = field(default_factory=list)
+    acciones: list[Accion] = field(default_factory=list)
+    inversion: Inversion | None = None
+    motivo_ajuste: str | None = None
+    id: uuid.UUID = field(default_factory=uuid.uuid4)
+    created_at: datetime | None = None
+
+
+@dataclass
+class Plan:
+    id: uuid.UUID
+    usuario_id: uuid.UUID
+    negocio_id: uuid.UUID
+    analisis_id: uuid.UUID
+    estado: str = "borrador"               # borrador | aprobado | archivado
+    version_actual: int = 0                # 0 = la primera versión todavía se está generando o falló
+    generando_desde: datetime | None = None
+    error_codigo: str | None = None
+    aprobado_at: datetime | None = None
+    created_at: datetime | None = None
+
+
+@dataclass
+class Promocion:
+    titulo: str
+    justificacion: str
+    tipo: str                              # precio | temporada | clientes_nuevos
+    costo_estimado: Decimal
+    basada_en_resenas: bool
+    id: uuid.UUID = field(default_factory=uuid.uuid4)

@@ -1,6 +1,7 @@
 "use client";
 
-// 12_analisis_4p · HU-012
+// 12_analisis_4p · HU-012 (lleva al plan estratégico, HU-013)
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { api, ErrorApi } from "@/lib/api";
@@ -62,10 +63,10 @@ function Vista({ a }: { a: EstadoAnalisis }) {
       </div>
       {d && (
         <div className="flex items-center justify-end gap-4">
-          <span className="text-[14px] text-tinta-suave">El plan estratégico llega en la Iteración 3C</span>
-          <button disabled className="h-12 cursor-not-allowed rounded-control bg-terracota px-6 font-semibold text-white opacity-50">
+          <span className="text-[14px] text-tinta-suave">Tu plan prioriza las P con menor puntaje</span>
+          <Link href="/plan" className="inline-flex h-12 items-center rounded-control bg-terracota px-6 font-semibold text-white hover:brightness-95">
             Ver mi plan estratégico
-          </button>
+          </Link>
         </div>
       )}
     </div>

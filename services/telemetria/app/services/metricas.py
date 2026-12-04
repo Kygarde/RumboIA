@@ -28,6 +28,7 @@ METAS = {
     "A-01": ("Tasa de onboarding completo", "≥ 70%", lambda v: v >= 70),
     "A-02": ("Tiempo hasta el primer plan (mediana, min)", "≤ 10 min", lambda v: v <= 10),
     "A-03": ("Tasa de aprobación del plan", "≥ 60%", lambda v: v >= 60),
+    "A-04": ("Ajustes promedio por plan aprobado", "≤ 2", lambda v: v <= 2),
     "A-05": ("Tasa de exportación de megaprompt", "≥ 40%", lambda v: v >= 40),
     "A-06": ("Conversión al marketplace", "≥ 15%", lambda v: v >= 15),
     "A-09": ("Latencia p95 de la API sin IA (ms)", "< 800 ms", lambda v: v < 800),
@@ -69,6 +70,11 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
         primer_plan.setdefault(e.usuario_id, e.ocurrido_at)
     tiempos = [(primer_plan[u] - registro[u]).total_seconds() / 60 for u in primer_plan if u in registro]
 
+    # A-04: versiones «ajustado» de los planes que terminaron aprobados, entre esos planes
+    planes_aprobados = {e.data.get("plan_id") for e in eventos if e.tipo == "PlanAprobado" and e.data.get("plan_id")}
+    ajustes = sum(1 for e in eventos if e.tipo == "PlanGenerado" and e.data.get("origen") == "ajustado"
+                  and e.data.get("plan_id") in planes_aprobados)
+
     no_ia = [r.duracion_ms for r in requests if not r.es_ruta_ia]
     # A-10 y A-12: llamadas a la IA (evento LlamadaIARealizada de svc-inteligencia)
     llamadas = [e.data for e in eventos if e.tipo == "LlamadaIARealizada"]
@@ -79,6 +85,7 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
         "A-01": _pct(len(onboarding & emprendedores), len(emprendedores)),
         "A-02": round(statistics.median(tiempos), 1) if tiempos else None,
         "A-03": _pct(len(aprobados & con_plan), len(con_plan)),
+        "A-04": round(ajustes / len(planes_aprobados), 1) if planes_aprobados else None,
         "A-05": _pct(len(exportados & aprobados), len(aprobados)),
         "A-06": _pct(len(cotizaron & aprobados), len(aprobados)),
         "A-09": percentil(no_ia, 0.95),

@@ -263,17 +263,22 @@ CREATE TABLE inteligencia.promociones (
 CREATE INDEX ix_promociones_analisis ON inteligencia.promociones (analisis_id);
 
 CREATE TABLE inteligencia.planes (
-  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  negocio_id     uuid NOT NULL,                      -- ref. lógica
-  analisis_id    uuid NOT NULL REFERENCES inteligencia.analisis(id) ON DELETE RESTRICT,
-  estado         inteligencia.estado_plan NOT NULL DEFAULT 'borrador',
-  version_actual smallint NOT NULL DEFAULT 1,
-  aprobado_at    timestamptz,
-  created_at     timestamptz NOT NULL DEFAULT now(),
-  updated_at     timestamptz NOT NULL DEFAULT now(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  negocio_id      uuid NOT NULL,                     -- ref. lógica
+  usuario_id      uuid NOT NULL,                     -- ref. lógica: dueño (anti-IDOR). Iteración 3C
+  analisis_id     uuid NOT NULL REFERENCES inteligencia.analisis(id) ON DELETE RESTRICT,
+  estado          inteligencia.estado_plan NOT NULL DEFAULT 'borrador',
+  version_actual  smallint NOT NULL DEFAULT 0 CHECK (version_actual >= 0),   -- 0 = la primera versión se está generando
+  generando_desde timestamptz,                       -- generación asíncrona (HU-013 esc. 3: demora > 60 s)
+  error_codigo    varchar(20),                       -- PLN-IA si la IA falla dos veces
+  aprobado_at     timestamptz,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now(),
   CHECK ((estado = 'aprobado') = (aprobado_at IS NOT NULL) OR estado = 'archivado')
 );
 CREATE INDEX ix_planes_negocio_estado ON inteligencia.planes (negocio_id, estado);
+CREATE UNIQUE INDEX ux_planes_analisis ON inteligencia.planes (analisis_id);                  -- un plan por análisis
+CREATE INDEX ix_planes_usuario_fecha ON inteligencia.planes (usuario_id, created_at DESC);     -- «plan actual»
 
 CREATE TABLE inteligencia.versiones_plan (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -305,6 +310,7 @@ CREATE TABLE inteligencia.acciones (
   descripcion    text NOT NULL,
   semana         smallint NOT NULL CHECK (semana BETWEEN 1 AND 4),
   costo_estimado numeric(10,2) NOT NULL DEFAULT 0 CHECK (costo_estimado >= 0),
+  canal          varchar(60) NOT NULL DEFAULT 'Otros',  -- dónde se gasta; la inversión se agrupa por canal (HU-015)
   completada     boolean NOT NULL DEFAULT false
 );
 CREATE INDEX ix_acciones_version_semana ON inteligencia.acciones (version_id, semana);

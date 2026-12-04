@@ -74,3 +74,72 @@ class IAConRespuestas:
             from app.services.entidades import RespuestaIA
             return RespuestaIA(texto=x, modelo=self.modelo)
         return self.base.generar(tipo, prompt, ctx)
+
+
+class PlanRepoMem:
+    """Doble del PlanRepo (Iteración 3C)."""
+    def __init__(self):
+        self.planes, self.versiones, self.promos = {}, {}, {}
+
+    def agregar_plan(self, p):
+        self.planes[p.id] = copy.deepcopy(p)
+
+    def plan_por_id(self, pid):
+        p = self.planes.get(pid)
+        return copy.deepcopy(p) if p else None
+
+    def plan_de_analisis(self, aid):
+        xs = [p for p in self.planes.values() if p.analisis_id == aid]
+        return copy.deepcopy(xs[-1]) if xs else None
+
+    def plan_actual_de_usuario(self, uid):
+        xs = [p for p in self.planes.values() if p.usuario_id == uid and p.estado != "archivado"]
+        return copy.deepcopy(xs[-1]) if xs else None
+
+    def guardar_plan(self, p):
+        self.planes[p.id] = copy.deepcopy(p)
+
+    def archivar_otros(self, uid, excepto):
+        for p in self.planes.values():
+            if p.usuario_id == uid and p.id != excepto:
+                p.estado, p.aprobado_at = "archivado", None
+
+    def agregar_version(self, v):
+        self.versiones[(v.plan_id, v.numero)] = copy.deepcopy(v)
+
+    def version(self, pid, n):
+        v = self.versiones.get((pid, n))
+        return copy.deepcopy(v) if v else None
+
+    def contar_versiones(self, pid, desde, origenes):
+        return sum(1 for (p, _), v in self.versiones.items() if p == pid and v.origen in origenes and v.created_at >= desde)
+
+    def _v(self, vid):
+        return next(v for v in self.versiones.values() if v.id == vid)
+
+    def agregar_accion(self, vid, a):
+        self._v(vid).acciones.append(copy.deepcopy(a))
+
+    def guardar_inversion(self, vid, inv):
+        self._v(vid).inversion = copy.deepcopy(inv)
+
+    def guardar_promociones(self, aid, ps):
+        self.promos[aid] = copy.deepcopy(ps)
+
+    def promociones(self, aid):
+        return copy.deepcopy(self.promos.get(aid, []))
+
+
+class IAPlan:
+    """Envuelve otra IA y reemplaza las respuestas de «plan» o «promociones» por las dadas (en orden)."""
+    def __init__(self, base, tipo, respuestas):
+        self.base, self.tipo, self.respuestas, self.modelo = base, tipo, list(respuestas), "ia-prueba"
+
+    def generar(self, tipo, prompt, ctx):
+        if tipo == self.tipo and self.respuestas:
+            x = self.respuestas.pop(0)
+            if isinstance(x, Exception):
+                raise x
+            from app.services.entidades import RespuestaIA
+            return RespuestaIA(texto=x, modelo=self.modelo)
+        return self.base.generar(tipo, prompt, ctx)

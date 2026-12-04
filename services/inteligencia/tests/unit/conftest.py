@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime, timezone
 
 import pytest
 
@@ -9,7 +10,9 @@ from rumbo_common.bus import PublicadorMemoria
 from rumbo_common.eventos import Evento
 from rumbo_common.seguridad import Identidad
 
-from .dobles import RepoMem, UoWFalsa
+from app.services.plan_service import PlanService
+
+from .dobles import PlanRepoMem, RepoMem, UoWFalsa
 
 
 def identidad(uid=None, rol="emprendedor"):
@@ -41,6 +44,9 @@ def ctx():
     c.repo, c.uow, c.pub = RepoMem(), UoWFalsa(), PublicadorMemoria()
     c.fuente, c.ia = DatasetSemilla(), FakeAIProvider()
     c.svc = AnalisisService(c.repo, c.uow, c.pub, c.fuente, c.ia)
+    c.planes = PlanRepoMem()
+    c.reloj = [datetime(2026, 12, 4, 15, 0, tzinfo=timezone.utc)]   # 10:00 en Lima
+    c.psvc = PlanService(c.repo, c.planes, c.uow, c.pub, c.ia, reloj=lambda: c.reloj[0])
     c.yo = identidad()
     c.cid = uuid.uuid4()
 

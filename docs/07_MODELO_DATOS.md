@@ -60,8 +60,8 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 | `posicionamientos` | 1:1 con el análisis | — |
 | `diagnosticos_4p`, `hallazgos` | Puntaje por P y hallazgos con evidencia | Único `(analisis_id, p)` |
 | `promociones` | Sugerencias por análisis | — |
-| `planes`, `versiones_plan` | El plan y su historial de ajustes y regeneraciones | Único `(plan_id, numero)`; índice por fecha para contar RN-04 |
-| `estrategias`, `acciones` | Contenido de cada versión | `acciones.semana` 1–4 |
+| `planes`, `versiones_plan` | El plan y su historial de ajustes y regeneraciones. `planes.usuario_id` (anti-IDOR), `generando_desde` y `error_codigo` (generación asíncrona) desde la 3C | Un plan por análisis (`ux_planes_analisis`); único `(plan_id, numero)`; índice por fecha para contar RN-04 |
+| `estrategias`, `acciones` | Contenido de cada versión. `acciones.canal` agrupa la inversión por canal (3C) | `acciones.semana` 1–4 |
 | `recomendaciones_inversion`, `distribucion_inversion` | Monto, % del capital (≤ 20) y reparto por canal | 1:1 con la versión |
 | `exportaciones_megaprompt`, `exportacion_secciones` | Megaprompts generados (HU-017/018) | Índice `(usuario_id, created_at DESC)` |
 | `llamadas_ia` | Costo, latencia y fallos de IA (A-10, A-12, RN-04) | Índice por fecha |

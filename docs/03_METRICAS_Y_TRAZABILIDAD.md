@@ -1,6 +1,6 @@
 # 03 · Matriz de Métricas Dual y Matriz de Trazabilidad
 
-Proyecto **Rumbo** · Iteración 1A · Actualizado: 01/12/2026 · Estado: **pendiente de VISTO BUENO**
+Proyecto **Rumbo** · Iteración 1A · Actualizado: 04/12/2026 · Estado: **pendiente de VISTO BUENO**
 
 > Todas las metas están **pendientes de validación por el PO**. Cada meta indica su sustento entre corchetes: **[S#]** es una fuente externa (sección 1.1) y **[H]** es una hipótesis del equipo, sin benchmark público confiable para este tipo de producto, que se recalibra con la línea base real de las Iteraciones 2 a 4.
 
@@ -101,7 +101,7 @@ Endpoints tomados de `contracts/openapi/gateway-v1.yaml` y eventos de `contracts
 | EP-03 | HU-010 | 10_radar_competencia, 24_estado_vacio_sin_plan | inteligencia.competidores | svc-inteligencia: `GET /analisis/actual`, `GET /analisis/{id}/competidores` · eventos: AnalisisCompletado, LlamadaIARealizada | QA-010-1, QA-010-2, QA-010-3 | — |
 | EP-03 | HU-011 | 11_mapa_posicionamiento | inteligencia.posicionamientos | svc-inteligencia: `GET /analisis/{id}/posicionamiento` · eventos: AnalisisCompletado, LlamadaIARealizada | QA-011-1, QA-011-2, QA-011-3 | — |
 | EP-03 | HU-012 | 12_analisis_4p, 25_estado_error | inteligencia.diagnosticos_4p, inteligencia.hallazgos | svc-inteligencia: `GET /analisis/{id}/diagnostico-4p` · eventos: AnalisisCompletado, LlamadaIARealizada | QA-012-1, QA-012-2, QA-012-3 | A-10, A-12 |
-| EP-04 | HU-013 | 13_plan_estrategico | inteligencia.planes, inteligencia.versiones_plan, inteligencia.estrategias, inteligencia.acciones | svc-inteligencia: `GET /planes/actual` · eventos: LlamadaIARealizada, PlanGenerado | QA-013-1, QA-013-2, QA-013-3 | A-02, A-10 |
+| EP-04 | HU-013 | 13_plan_estrategico | inteligencia.planes, inteligencia.versiones_plan, inteligencia.estrategias, inteligencia.acciones | svc-inteligencia: `GET /planes/actual`, `POST /planes` · eventos: LlamadaIARealizada, PlanGenerado | QA-013-1, QA-013-2, QA-013-3 | A-02, A-10 |
 | EP-04 | HU-014 | 13_plan_estrategico, 14_ajuste_plan | inteligencia.planes, inteligencia.versiones_plan | svc-inteligencia: `POST /planes/{id}/aprobar`, `POST /planes/{id}/ajustar`, `POST /planes/{id}/regenerar` · eventos: LlamadaIARealizada, PlanAprobado, PlanGenerado | QA-014-1, QA-014-2, QA-014-3 | A-03, A-04 |
 | EP-04 | HU-015 | 15_recomendacion_inversion | inteligencia.recomendaciones_inversion, inteligencia.distribucion_inversion | svc-inteligencia: `GET /planes/{id}/inversion` · eventos: LlamadaIARealizada | QA-015-1, QA-015-2, QA-015-3 | — |
 | EP-04 | HU-016 | 16_promociones_sugeridas | inteligencia.promociones, inteligencia.acciones | svc-inteligencia: `GET /analisis/{id}/promociones`, `POST /planes/{id}/acciones` · eventos: LlamadaIARealizada | QA-016-1, QA-016-2, QA-016-3 | — |

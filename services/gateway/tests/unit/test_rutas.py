@@ -26,7 +26,11 @@ def test_rutas_de_ia_se_excluyen_de_A09():
     assert rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/regenerar")
     assert rutas.es_ruta_ia("/negocio/onboarding/completar")
     assert rutas.es_ruta_ia("/analisis/2b1e6c1a-1111-4222-8333-444455556666/ampliar")
+    assert rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/ajustar")
+    assert rutas.es_ruta_ia("/planes")                      # POST /planes genera el plan con IA (Iteración 3C)
+    assert not rutas.es_ruta_ia("/planes/actual")
     assert not rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/aprobar")
+    assert not rutas.es_ruta_ia("/planes/2b1e6c1a-1111-4222-8333-444455556666/inversion")
 
 
 def test_csrf_exige_cabecera_en_metodos_que_modifican():

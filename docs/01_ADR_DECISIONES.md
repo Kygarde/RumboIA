@@ -1,6 +1,6 @@
 # 01 · Registro de Decisiones de Arquitectura y Producto (ADR)
 
-Proyecto **Rumbo** · Actualizado: 01/12/2026
+Proyecto **Rumbo** · Actualizado: 04/12/2026
 
 ## Decisiones aprobadas por el PO
 | ID | Fecha | Decisión | Opción elegida | Motivo | Trade-offs aceptados |
@@ -23,6 +23,9 @@ Proyecto **Rumbo** · Actualizado: 01/12/2026
 | ADR-016 | 01/12/2026 | D-08 · Autenticación | Propia: JWT en cookie httpOnly + Argon2id + RBAC en FastAPI | Recomendación aprobada por el PO | Hay que implementar bien expiración, revocación y rate limit (incluido en HU-002 a HU-004). |
 | ADR-017 | 01/12/2026 | D-09 · Telemetría y analítica (Bloque A) | Tabla `events` propia en Postgres + middleware de latencia + panel admin | Recomendación aprobada por el PO | Los gráficos y agregaciones hay que construirlos (ya están en el backlog). |
 | ADR-018 | 01/12/2026 | D-10 · Broker de eventos (consecuencia de D-01) | Redis Streams en Upstash (plan Free) | Recomendación aprobada por el PO | Hay que vigilar la cuota de comandos: los consumidores esperan con `XREADGROUP BLOCK` de 30 s o más para no gastar comandos en sondeos. Si se excede, se pasa a pago por uso (USD 0.20 por 100 mil comandos). |
+| ADR-019 | 04/12/2026 | Momento de generar el plan (HU-013) | Automático al terminar el análisis (mismo worker) + `POST /planes` de respaldo para análisis sin plan | Reduce A-02 (tiempo al primer plan) y el usuario no espera un clic más | El worker tarda unos 3 s más por análisis. Aprobada con el VISTO BUENO de la 3C |
+| ADR-020 | 04/12/2026 | Cálculo de la inversión (HU-015, RN-03) | Por reglas, no por IA: monto = suma de las acciones del plan ≤ mínimo(presupuesto, 20% del capital); 15% del tope queda para promociones; retorno ×2,3 a ×3,2 | Explicable en la sustentación y verificable con pruebas; la IA no puede romper el tope | Los factores de retorno son supuestos: se calibran con el piloto (B-xx). Aprobada con el VISTO BUENO de la 3C |
+| ADR-021 | 04/12/2026 | Conteo de RN-04 | 5 cambios (ajustes + regeneraciones) por plan y por día calendario de Lima; la primera versión y los intentos fallidos no cuentan | Coincide con el texto «límite diario de regeneraciones» y no castiga fallas de la IA | Un usuario puede crear otro plan ampliando el radio (nuevo análisis). Aprobada con el VISTO BUENO de la 3C |
 
 
 ## Decisiones pendientes (Iteración 1A)

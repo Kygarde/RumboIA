@@ -1,9 +1,9 @@
-"""Worker de svc-inteligencia: consume OnboardingCompletado y corre el análisis (python -m app.consumidor).
+"""Worker de svc-inteligencia: consume OnboardingCompletado, corre el análisis y genera el plan inicial (python -m app.consumidor).
 Escucha solo el stream de svc-negocio. Idempotente por event_id (tabla inteligencia.eventos_procesados)."""
 import redis
 
 from app.core.config import config
-from app.core.dependencias import _fabrica, servicio
+from app.core.dependencias import _fabrica, analizar_y_planificar, servicio
 from rumbo_common import logs
 from rumbo_common.bus import Consumidor
 from rumbo_common.eventos import STREAMS, Evento
@@ -17,7 +17,7 @@ def manejar(ev: Evento) -> None:
         svc = servicio(s)
         analisis_id = svc.recibir_onboarding(ev)
         if analisis_id is not None:
-            svc.ejecutar(analisis_id, ev.correlation_id)
+            analizar_y_planificar(s, analisis_id, ev.correlation_id)   # 4 etapas + plan inicial (HU-013)
     finally:
         s.close()
 

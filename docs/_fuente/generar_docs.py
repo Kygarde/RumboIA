@@ -8,7 +8,8 @@ import decisiones
 import doc_1b
 
 DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FECHA = "01/12/2026"
+FECHA = "04/12/2026"
+FECHA_ADR = "01/12/2026"   # fecha de las decisiones de 0 a 3B (no cambia al actualizar los documentos)
 
 def w(nombre, txt):
     with open(os.path.join(DOCS, nombre), "w", encoding="utf-8") as f:
@@ -281,15 +282,18 @@ Proyecto **Rumbo** · Actualizado: {FECHA}
 ## Decisiones aprobadas por el PO
 | ID | Fecha | Decisión | Opción elegida | Motivo | Trade-offs aceptados |
 |---|---|---|---|---|---|
-| ADR-001 | {FECHA} | Enfoque del producto | Plan estratégico de marketing automatizado (posicionamiento + 4P + inversión) | Feedback del profesor en la exposición | Se deja la generación de reels a otro equipo |
-| ADR-002 | {FECHA} | Rubro del MVP | Repostería en Lima | Acotar la validación | Otros rubros quedan fuera del MVP |
-| ADR-003 | {FECHA} | Tipo de aplicación | Web responsive, primero escritorio | Sugerencia del profesor: trabajo desde la computadora | La experiencia móvil es secundaria |
-| ADR-004 | {FECHA} | Monetización | Comisión sobre servicios de aliados + anuncios patrocinados | Decisión del PO | El % de comisión y la tarifa de anuncios siguen pendientes |
-| ADR-005 | {FECHA} | Identidad visual | Guía de estilo v1 (índigo, terracota, crema; Plus Jakarta Sans + Inter) | Aprobada con las 26 pantallas | — |
-| ADR-006 | {FECHA} | Exportación | Exportar el plan aprobado como megaprompt de 8 secciones, sin datos personales | Pedido del PO; sirve de insumo a otra IA | Se mantiene una plantilla de prompt adicional |
-| ADR-007 | {FECHA} | Uso de GCP | GCP solo para la capa de IA, con capa gratuita y créditos de estudiante | Decisión del PO | El resto del stack va fuera de GCP |
-| ADR-008 | {FECHA} | Arquitectura monolítica | **Descartada** | El profesor la considera la peor opción para el curso | Se reemplaza por D-01 (servicios + REST + eventos) |
-""" + "\n".join(f"| {a} | {FECHA} | {n} | {o} | Recomendación aprobada por el PO | {c} |" for a, n, o, c in decisiones.aprobadas()) + """
+| ADR-001 | {FECHA_ADR} | Enfoque del producto | Plan estratégico de marketing automatizado (posicionamiento + 4P + inversión) | Feedback del profesor en la exposición | Se deja la generación de reels a otro equipo |
+| ADR-002 | {FECHA_ADR} | Rubro del MVP | Repostería en Lima | Acotar la validación | Otros rubros quedan fuera del MVP |
+| ADR-003 | {FECHA_ADR} | Tipo de aplicación | Web responsive, primero escritorio | Sugerencia del profesor: trabajo desde la computadora | La experiencia móvil es secundaria |
+| ADR-004 | {FECHA_ADR} | Monetización | Comisión sobre servicios de aliados + anuncios patrocinados | Decisión del PO | El % de comisión y la tarifa de anuncios siguen pendientes |
+| ADR-005 | {FECHA_ADR} | Identidad visual | Guía de estilo v1 (índigo, terracota, crema; Plus Jakarta Sans + Inter) | Aprobada con las 26 pantallas | — |
+| ADR-006 | {FECHA_ADR} | Exportación | Exportar el plan aprobado como megaprompt de 8 secciones, sin datos personales | Pedido del PO; sirve de insumo a otra IA | Se mantiene una plantilla de prompt adicional |
+| ADR-007 | {FECHA_ADR} | Uso de GCP | GCP solo para la capa de IA, con capa gratuita y créditos de estudiante | Decisión del PO | El resto del stack va fuera de GCP |
+| ADR-008 | {FECHA_ADR} | Arquitectura monolítica | **Descartada** | El profesor la considera la peor opción para el curso | Se reemplaza por D-01 (servicios + REST + eventos) |
+""" + "\n".join(f"| {a} | {FECHA_ADR} | {n} | {o} | Recomendación aprobada por el PO | {c} |" for a, n, o, c in decisiones.aprobadas()) + """
+| ADR-019 | 04/12/2026 | Momento de generar el plan (HU-013) | Automático al terminar el análisis (mismo worker) + `POST /planes` de respaldo para análisis sin plan | Reduce A-02 (tiempo al primer plan) y el usuario no espera un clic más | El worker tarda unos 3 s más por análisis. Aprobada con el VISTO BUENO de la 3C |
+| ADR-020 | 04/12/2026 | Cálculo de la inversión (HU-015, RN-03) | Por reglas, no por IA: monto = suma de las acciones del plan ≤ mínimo(presupuesto, 20% del capital); 15% del tope queda para promociones; retorno ×2,3 a ×3,2 | Explicable en la sustentación y verificable con pruebas; la IA no puede romper el tope | Los factores de retorno son supuestos: se calibran con el piloto (B-xx). Aprobada con el VISTO BUENO de la 3C |
+| ADR-021 | 04/12/2026 | Conteo de RN-04 | 5 cambios (ajustes + regeneraciones) por plan y por día calendario de Lima; la primera versión y los intentos fallidos no cuentan | Coincide con el texto «límite diario de regeneraciones» y no castiga fallas de la IA | Un usuario puede crear otro plan ampliando el radio (nuevo análisis). Aprobada con el VISTO BUENO de la 3C |
 
 """ + "\n" + decisiones.md() + "\nTodas las decisiones de la Iteración 1A están aprobadas.\n"
 
@@ -305,12 +309,12 @@ Actualizado: {FECHA}
 
 | Campo | Valor |
 |---|---|
-| Iteración actual | **3C · Plan** (por iniciar) |
-| Último VISTO BUENO | Iteración 3B · Análisis ({FECHA}). Antes: 3A · Onboarding y 2 · Base, autenticación y telemetría |
-| Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI. **Código (Iteración 3A):** svc-negocio (perfil, catálogo, finanzas, zona y cierre del onboarding con eventos), web (pantallas 04 a 07 e inicio con estado del onboarding). **Código (Iteración 3B):** svc-inteligencia (API + worker que consume `OnboardingCompletado`; escaneo con dataset semilla, amenaza, posicionamiento y diagnóstico 4P con `FakeAIProvider`), web (pantallas 08, 10, 11, 12, 25 e inicio con resumen) |
-| Pruebas | Iteración 2: 39 unitarias y QA de punta a punta 15/15 (A-09 = 234 ms, A-11 = 0%). Iteración 3A: 35 unitarias de svc-negocio y pruebas de reglas de la web; QA de punta a punta en la PC del PO: 17/17 casos de la 3A y 15/15 de regresión. Iteración 3B: 27 unitarias de svc-inteligencia y 1 nueva de telemetría (A-10, A-12); QA de punta a punta en la PC del PO: 17/17 de la 3B y regresión 15/15 y 17/17 (A-10 = 1,5 s) |
+| Iteración actual | **4 · Megaprompt, ventas y marketplace** (por iniciar) |
+| Último VISTO BUENO | Iteración 3C · Plan ({FECHA}). Antes: 3B · Análisis, 3A · Onboarding y 2 · Base, autenticación y telemetría |
+| Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI. **Código (Iteración 3A):** svc-negocio (perfil, catálogo, finanzas, zona y cierre del onboarding con eventos), web (pantallas 04 a 07 e inicio con estado del onboarding). **Código (Iteración 3B):** svc-inteligencia (API + worker que consume `OnboardingCompletado`; escaneo con dataset semilla, amenaza, posicionamiento y diagnóstico 4P con `FakeAIProvider`), web (pantallas 08, 10, 11, 12, 25 e inicio con resumen). **Código (Iteración 3C):** svc-inteligencia genera el plan al terminar el análisis (objetivo, 3 estrategias, cronograma de 4 semanas), «¿Te parece este plan?» con aprobar, ajustar y regenerar (RN-04), inversión por reglas (RN-03) y promociones; web (pantallas 13 a 16 e inicio con acciones del plan) |
+| Pruebas | Iteración 2: 39 unitarias y QA de punta a punta 15/15 (A-09 = 234 ms, A-11 = 0%). Iteración 3A: 35 unitarias de svc-negocio y pruebas de reglas de la web; QA de punta a punta en la PC del PO: 17/17 casos de la 3A y 15/15 de regresión. Iteración 3B: 27 unitarias de svc-inteligencia y 1 nueva de telemetría (A-10, A-12); QA de punta a punta en la PC del PO: 17/17 de la 3B y regresión 15/15 y 17/17 (A-10 = 1,5 s). Iteración 3C: 38 unitarias nuevas de svc-inteligencia (65 en total), 1 de telemetría (A-04), 5 aserciones nuevas del gateway (POST /planes como ruta de IA) y 7 de la web; migración 0002 probada subir → bajar → subir con el rol del servicio. QA de punta a punta en la PC del PO: 16/16 de la 3C y regresión 15/15, 17/17 y 17/17 (plan listo 10,9 s después del onboarding) |
 | Backlog | {len(HU)} HU · {total} SP (ver `02_BACKLOG_HU.md`) |
-| Bugs abiertos | Ninguno. Corregidos en QA: BUG-001 migración sin permiso CREATE sobre la BD (503 en registro); BUG-002 script de QA sin UTF-8 en consola Windows; actualización de seguridad de Next.js 15.5.4 → 15.5.29 |
+| Bugs abiertos | Ninguno. Corregidos: BUG-003 (`iniciar.ps1` reutilizaba `$i` del bucle de espera para la respuesta de inteligencia). Corregidos en QA: BUG-001 migración sin permiso CREATE sobre la BD (503 en registro); BUG-002 script de QA sin UTF-8 en consola Windows; actualización de seguridad de Next.js 15.5.4 → 15.5.29 |
 
 ## Reconciliación UX/UI (delta v1.2)
 - Todas las HU Must y Should tienen pantalla. **No hacen falta pantallas nuevas.**
@@ -343,11 +347,23 @@ Actualizado: {FECHA}
 | Servicio nuevo | svc-inteligencia: API (8003) + worker. Consume `OnboardingCompletado`; publica `AnalisisCompletado`, `AnalisisFallido` y `LlamadaIARealizada` |
 | IA | `FakeAIProvider` y dataset semilla (30 reposterías ficticias, deterministas). Vertex AI + grounding con Maps se conecta cuando exista el proyecto de GCP (TT-06) sin cambiar la capa de servicios |
 | Métricas nuevas | A-10 (latencia p95 de la IA) y A-12 (tasa de fallo de la IA) en el panel admin; embudo «Análisis completado» |
-| Cambios al modelo de datos | `analisis`: `usuario_id` (anti-IDOR), `etapa` e `intentos`. `posicionamientos`: `puntos` (jsonb). Contrato: `POST /analisis/{id}/ampliar` y campos `radio_km`, `fuente`, `centro_lat`, `centro_lng` |
+| Cambios al modelo de datos | `analisis`: `usuario_id` (anti-IDOR), `etapa` e `intentos`. `posicionamientos`: `puntos` (jsonb). Contrato: `POST /analisis/{{id}}/ampliar` y campos `radio_km`, `fuente`, `centro_lat`, `centro_lng` |
+
+## Reporte de avance · Iteración 3C
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-013, HU-014, HU-015, HU-016 (21 SP). Acumulado: 17 HU, 74 SP (66%). Velocidad: 17, 13, 23 y 21 SP |
+| Flujo | Al terminar el análisis, el worker genera las promociones y la versión 1 del plan. Ajustar y regenerar responden 202 y la web hace polling. Aprobar publica `PlanAprobado` |
+| Reglas | RN-03: inversión ≤ mínimo(presupuesto, 20% del capital), 15% reservado para promociones. RN-04: 5 cambios por plan y por día (hora de Lima). El ajuste «sin delivery» se verifica: si la IA lo ignora, se reintenta |
+| Métricas nuevas | A-02 (tiempo al primer plan) y A-03 (aprobación) ya tienen datos; A-04 (ajustes por plan aprobado) se calcula desde esta iteración. Embudo «Plan generado» y «Plan aprobado» |
+| Cambios al modelo de datos | Migración `0002_plan`: `planes.usuario_id`, `generando_desde`, `error_codigo`, un plan por análisis y `acciones.canal`. Contrato: `POST /planes` y campos nuevos en `Plan`, `Inversion` y `Promocion` (51 endpoints) |
+| Decisiones | ADR-019, ADR-020 y ADR-021 (aprobadas con el VISTO BUENO del 04/12/2026) |
+| Fuera de alcance | Exportar megaprompt (HU-017, Iteración 4): el botón se habilita al aprobar y avisa que llega en la 4. La meta en svc-negocio llega con la HU-019 |
 
 ## Próximo paso exacto
-1. El PO publica con `PUBLICAR_ITERACION_3B.bat` (rama `iteracion-3b`).
-2. **Iteración 3C · Plan:** plan estratégico, ajuste, inversión y promociones (pantallas 13 a 16).
+1. El PO publica con `PUBLICAR_ITERACION_3C.bat` (rama `iteracion-3c`).
+2. **Iteración 4 (33 SP):** megaprompt de 8 secciones y su historial (HU-017, HU-018), ventas contra meta (HU-019, consume `PlanAprobado` en svc-negocio) y svc-marketplace con aliados, cotizaciones, comisión, anuncios y moderación (HU-020 a HU-024). Pantallas 17 a 22 y 26.
+3. Antes de la entrega final: pull request de `iteracion-3c` hacia `develop` y revisar el CI en GitHub Actions.
 """
 
 if __name__ == "__main__":

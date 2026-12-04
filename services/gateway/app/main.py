@@ -85,11 +85,11 @@ async def proxy(ruta: str, request: Request) -> Response:
         try:
             r = await request.app.state.http.request(metodo, cfg.url(servicio) + ruta, params=request.query_params,
                                                      content=await request.body(), headers=cabeceras)
-        except httpx.TimeoutException:
-            raise ErrorDominio(504, "GW-504", "Tiempo de espera agotado", "El servicio tardó demasiado. Intenta de nuevo.")
-        except httpx.HTTPError:
+        except httpx.TimeoutException as e:
+            raise ErrorDominio(504, "GW-504", "Tiempo de espera agotado", "El servicio tardó demasiado. Intenta de nuevo.") from e
+        except httpx.HTTPError as e:
             # Servicio caído o despertando (cold start, RNF-04): el frontend reintenta
-            raise ErrorDominio(503, "GW-503", "Servicio no disponible", "Estamos despertando el servicio. Intenta en unos segundos.")
+            raise ErrorDominio(503, "GW-503", "Servicio no disponible", "Estamos despertando el servicio. Intenta en unos segundos.") from e
         status = r.status_code
         salida = Response(content=r.content, status_code=r.status_code, media_type=r.headers.get("content-type"))
         for k, v in r.headers.multi_items():

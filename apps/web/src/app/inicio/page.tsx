@@ -1,13 +1,14 @@
 "use client";
 
 // 24_estado_vacio_sin_plan + 09_dashboard_emprendedor · HU-005 (entrada al onboarding) y HU-009 a HU-012 (resumen del análisis)
-// Las acciones del plan llegan en la Iteración 3C.
+// y HU-013 (acciones del plan y aviso de «plan listo» si se pidió en la pantalla 13).
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppShell, useUsuario } from "@/components/app/AppShell";
 import { api, ErrorApi } from "@/lib/api";
 import { CUADRANTE, EN_CURSO, type EstadoAnalisis, type Posicionamiento } from "@/lib/analisis";
 import { OBJETIVOS, soles, type Negocio } from "@/lib/onboarding";
+import { CLAVE_AVISO, type Plan } from "@/lib/plan";
 import { Aviso } from "@/components/ui/Controles";
 import { Icono, type NombreIcono } from "@/components/ui/Icono";
 import { ErrorAnalisis, SinCompetidores } from "@/components/analisis/Estados";
@@ -52,16 +53,42 @@ function Kpi({ titulo, valor, icono, color = "text-indigo", nota }: { titulo: st
   );
 }
 
+function AvisoPlanListo({ plan }: { plan: Plan | null }) {
+  const [ver, setVer] = useState(false);
+  useEffect(() => {
+    try {
+      if (plan && plan.version > 0 && !plan.generando && localStorage.getItem(CLAVE_AVISO) === plan.id) {
+        setVer(true);
+        localStorage.removeItem(CLAVE_AVISO);
+      }
+    } catch { /* sin almacenamiento */ }
+  }, [plan]);
+  if (!ver) return null;
+  return (
+    <section role="status" className="flex flex-wrap items-center gap-4 rounded-tarjeta border border-menta bg-menta-fondo p-5">
+      <Icono nombre="campana" tam={22} className="text-menta-texto" />
+      <p className="mr-auto font-semibold text-menta-texto">Tu plan estratégico está listo.</p>
+      <Link href="/plan" className="font-semibold text-indigo hover:underline">Ver mi plan</Link>
+    </section>
+  );
+}
+
 function Panel({ n, a }: { n: Negocio; a: EstadoAnalisis }) {
   const [p, setP] = useState<Posicionamiento | null>(null);
+  const [plan, setPlan] = useState<Plan | null>(null);
   useEffect(() => { api<Posicionamiento>(`/analisis/${a.id}/posicionamiento`).then(setP).catch(() => undefined); }, [a.id]);
+  useEffect(() => { api<Plan>("/planes/actual").then(setPlan).catch(() => undefined); }, [a.id]);
+  const conPlan = plan && plan.version > 0;
   const objetivo = OBJETIVOS.find(([v]) => v === n.finanzas?.objetivo)?.[1] ?? "—";
   return (
     <div className="space-y-6">
+      <AvisoPlanListo plan={plan} />
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi titulo="Posición en tu zona" valor={p ? CUADRANTE[p.cuadrante].gama : "…"} icono="radar" />
         <Kpi titulo="Competidores cercanos" valor={`${a.competidores_encontrados}`} icono="usuarios" nota={`En ${String(a.radio_km).replace(".", ",")} km`} />
-        <Kpi titulo="Acciones del plan" valor="—" icono="documento" color="text-tinta-suave" nota="Llegan en la Iteración 3C" />
+        <Kpi titulo="Acciones del plan" valor={conPlan ? `${plan.acciones.length}` : "—"} icono="documento"
+          color={conPlan ? "text-indigo" : "text-tinta-suave"}
+          nota={conPlan ? `En 4 semanas · plan ${plan.estado === "aprobado" ? "aprobado" : "en borrador"}` : "Tu plan se está generando"} />
         <Kpi titulo="Tu presupuesto mensual" valor={n.finanzas ? `${soles(n.finanzas.presupuesto_mensual)}/mes` : "—"} icono="billetera" nota={`Meta: ${objetivo}`} />
       </div>
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
@@ -72,7 +99,8 @@ function Panel({ n, a }: { n: Negocio; a: EstadoAnalisis }) {
         <section className="rounded-tarjeta border border-arena bg-white p-7 shadow-tarjeta">
           <h3 className="text-[24px] font-bold">Revisa tu análisis</h3>
           <ul className="mt-4 divide-y divide-arena">
-            {([["radar", "Radar de competencia", "/radar", "Quién compite contigo y qué tan cerca está"],
+            {([["documento", "Plan estratégico", "/plan", "Qué hacer cada semana y cuánto invertir"],
+              ["radar", "Radar de competencia", "/radar", "Quién compite contigo y qué tan cerca está"],
               ["grafico", "Posicionamiento", "/posicionamiento", "Tu precio y calidad frente a la zona"],
               ["rejilla", "Análisis 4P", "/analisis-4p", "Qué mejorar primero, con evidencia"]] as [NombreIcono, string, string, string][]).map(([i, t, h, d]) => (
               <li key={h}>

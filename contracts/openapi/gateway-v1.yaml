@@ -918,6 +918,44 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+  /planes:
+    post:
+      tags:
+      - inteligencia
+      summary: Generar el plan de un análisis que no tiene (asíncrono)
+      operationId: post_planes
+      description: '**Servicio:** svc-inteligencia · **HU:** HU-013 · **Roles:** emprendedor'
+      x-servicio: svc-inteligencia
+      x-hu: HU-013
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoPlanIn'
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
   /planes/{id}/aprobar:
     post:
       tags:
@@ -958,7 +996,7 @@ paths:
     post:
       tags:
       - inteligencia
-      summary: Ajustar plan con comentario (asíncrono)
+      summary: Ajustar plan con comentario (asíncrono, RN-04)
       operationId: post_planes_id_ajustar
       description: '**Servicio:** svc-inteligencia · **HU:** HU-014 · **Roles:** emprendedor'
       x-servicio: svc-inteligencia
@@ -994,6 +1032,8 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
         '429':
@@ -1032,6 +1072,8 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
         '429':
           $ref: '#/components/responses/E429'
   /planes/{id}/inversion:
@@ -1117,6 +1159,8 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
   /planes/{id}/megaprompt:
@@ -2248,6 +2292,7 @@ components:
       type: object
       properties:
         id: *id001
+        analisis_id: *id001
         estado:
           type: string
           enum:
@@ -2256,10 +2301,14 @@ components:
           - archivado
         version:
           type: integer
+          minimum: 0
+          description: 0 = la primera versión se está generando o falló
         objetivo:
           type: string
         pedidos_meta:
-          type: integer
+          type:
+          - integer
+          - 'null'
         estrategias:
           type: array
           items:
@@ -2267,9 +2316,17 @@ components:
             properties:
               p:
                 type: string
+                enum:
+                - producto
+                - precio
+                - plaza
+                - promocion
               descripcion:
                 type: string
             additionalProperties: false
+            required:
+            - p
+            - descripcion
         acciones:
           type: array
           items:
@@ -2283,9 +2340,53 @@ components:
                 minimum: 1
                 maximum: 4
               costo_estimado: *id002
+              canal:
+                type: string
+              p:
+                type: string
+                enum:
+                - producto
+                - precio
+                - plaza
+                - promocion
+              promocion_id:
+                type:
+                - string
+                - 'null'
+                format: uuid
               completada:
                 type: boolean
             additionalProperties: false
+            required:
+            - id
+            - descripcion
+            - semana
+            - costo_estimado
+            - canal
+            - p
+        origen:
+          type:
+          - string
+          - 'null'
+          enum:
+          - generado
+          - ajustado
+          - regenerado
+          - null
+        motivo_ajuste:
+          type:
+          - string
+          - 'null'
+        generado_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        aprobado_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
         regeneraciones_restantes_hoy:
           type: integer
           minimum: 0
@@ -2293,14 +2394,38 @@ components:
           description: RN-04
         puede_exportar:
           type: boolean
+        generando:
+          type: boolean
+          description: Hay una versión en generación (202 + polling)
+        demorado:
+          type: boolean
+          description: 'HU-013 esc. 3: la generación lleva más de 60 s'
+        error_codigo:
+          type:
+          - string
+          - 'null'
+          example: PLN-IA
+        presupuesto_mensual: *id002
+        inversion_total: *id002
       additionalProperties: false
       required:
       - id
+      - analisis_id
       - estado
       - version
       - objetivo
       - estrategias
       - acciones
+      - regeneraciones_restantes_hoy
+      - puede_exportar
+      - generando
+      - demorado
+    NuevoPlanIn:
+      type: object
+      properties:
+        analisis_id: *id001
+      additionalProperties: false
+      description: 'Opcional: por defecto, el último análisis del usuario.'
     AjustePlanIn:
       type: object
       properties:
@@ -2326,6 +2451,12 @@ components:
           type: number
           maximum: 20
           description: RN-03
+        tope:
+          type: number
+          minimum: 0
+          multipleOf: 0.01
+          description: 'RN-03: mínimo entre el presupuesto declarado y el 20% del capital'
+        capital: *id002
         distribucion:
           type: array
           items:
@@ -2337,12 +2468,19 @@ components:
             additionalProperties: false
         retorno_min: *id002
         retorno_max: *id002
+        retorno_por_semana:
+          type: array
+          items: *id002
+          minItems: 4
+          maxItems: 4
         aviso:
           type: string
+          const: Estimación referencial. Ajusta según tus resultados reales.
       additionalProperties: false
       required:
       - monto_total
       - pct_capital
+      - tope
       - distribucion
       - retorno_min
       - retorno_max
@@ -2364,6 +2502,9 @@ components:
         costo_estimado: *id002
         basada_en_resenas:
           type: boolean
+          description: false = la zona no tiene reseñas (HU-016 esc. 3)
+        en_plan:
+          type: boolean
       additionalProperties: false
       required:
       - id
@@ -2371,6 +2512,7 @@ components:
       - justificacion
       - tipo
       - costo_estimado
+      - basada_en_resenas
     MegapromptIn:
       type: object
       properties:

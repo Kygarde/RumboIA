@@ -20,7 +20,7 @@ git add -A
 $prohibidos = git diff --cached --name-only | Select-String -Pattern '(^|/)\.env$|\.pem$|-gcp\.json$|(^|/)logs/'
 if ($prohibidos) { git reset -q; Write-Host "Se detectaron archivos sensibles en el commit: $prohibidos. Cancelado." -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
 git status --short
-git commit -m $Mensaje -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01MfwsovG4qigBoECv5ELywy"
+git commit -m $Mensaje -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01MfwsovTj4mWFabBhQkwzc8"
 git push -u origin $Rama
 if ($LASTEXITCODE -eq 0) { Write-Host "`nPublicado en la rama $Rama." -ForegroundColor Green } else { Write-Host "`nEl push falló. Si pidió credenciales, inicia sesión en la ventana de GitHub y vuelve a ejecutar." -ForegroundColor Red }
 git log --oneline -3

@@ -27,6 +27,7 @@ NOMBRES = (
 )
 DENSIDAD_KM2 = 1.12
 MARCA_FALLA = "#falla-fuente"  # solo para QA: hace fallar el primer intento (HU-009 esc. 3)
+MARCA_SIN_RESENAS = "#sin-resenas"  # solo para QA: la zona no tiene reseñas publicadas (HU-016 esc. 3)
 
 
 class DatasetSemilla:
@@ -46,6 +47,7 @@ class DatasetSemilla:
         rng = random.Random(semilla)
         # Nivel de precios de la zona respecto al negocio: entre 15% más barata y 20% más cara
         base = (precio_referencia or 45.0) * rng.uniform(0.85, 1.20)
+        sin_resenas = MARCA_SIN_RESENAS in (contexto.get("nombre") or "")
         out: list[Competidor] = []
         # El k-ésimo competidor cae justo en el borde del círculo donde «caben» k negocios con la densidad dada: así un radio r
         # siempre trae floor(densidad·π·r²) competidores y ampliar el radio conserva a los más cercanos.
@@ -62,6 +64,7 @@ class DatasetSemilla:
             lo = lng + (d / (111.32 * math.cos(math.radians(lat)))) * math.sin(ang)
             out.append(Competidor(nombre=NOMBRES[(k - 1 + int(semilla[:4], 16)) % len(NOMBRES)], lat=round(la, 6),
                                   lng=round(lo, 6), distancia_km=round(distancia_km((lat, lng), (la, lo)), 2),
-                                  precio_promedio=precio, calificacion=calif, num_resenas=resenas,
+                                  precio_promedio=precio, calificacion=None if sin_resenas else calif,
+                                  num_resenas=None if sin_resenas else resenas,
                                   fuente_ref="dataset_semilla"))
         return out

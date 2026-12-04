@@ -45,7 +45,7 @@ def test_percentil_rango_mas_cercano():
 
 def test_QA_025_2_exportar_csv():
     csv = a_csv(calcular([], []))
-    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 10  # cabecera + 9 KPI (A-10 y A-12 desde la 3B)
+    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 11  # cabecera + 10 KPI (A-10 y A-12 desde la 3B, A-04 desde la 3C)
 
 
 def test_ingesta_separa_requests_y_eventos():
@@ -71,3 +71,15 @@ def test_a10_y_a12_desde_llamadas_ia():
     r = {k["id"]: k for k in calcular(ev, [])["kpis"]}
     assert r["A-10"]["valor"] == 40.0 and r["A-10"]["cumple"] is True
     assert r["A-12"]["valor"] == 25.0 and r["A-12"]["cumple"] is False
+
+
+def test_A04_ajustes_promedio_por_plan_aprobado():
+    eventos = [
+        ev("PlanGenerado", "a", 1, plan_id="p1", origen="generado"), ev("PlanGenerado", "a", 2, plan_id="p1", origen="ajustado"),
+        ev("PlanGenerado", "a", 3, plan_id="p1", origen="ajustado"), ev("PlanGenerado", "a", 4, plan_id="p1", origen="regenerado"),
+        ev("PlanAprobado", "a", 5, plan_id="p1"),
+        ev("PlanGenerado", "b", 1, plan_id="p2", origen="generado"), ev("PlanAprobado", "b", 2, plan_id="p2"),
+        ev("PlanGenerado", "c", 1, plan_id="p3", origen="ajustado"),   # no aprobado: no cuenta
+    ]
+    r = {k["id"]: k for k in calcular(eventos, [])["kpis"]}
+    assert r["A-04"]["valor"] == 1.0 and r["A-04"]["cumple"] is True     # 2 ajustes / 2 planes aprobados

@@ -1,6 +1,6 @@
 # 02 · Backlog de Historias de Usuario y RNF
 
-Proyecto **Rumbo** · Iteración 1A · Actualizado: 01/12/2026 · Estado: **pendiente de VISTO BUENO**
+Proyecto **Rumbo** · Iteración 1A · Actualizado: 04/12/2026 · Estado: **pendiente de VISTO BUENO**
 
 ## 1. Stakeholders
 | Stakeholder | Tipo | Interés principal | Influencia | Cómo participa |
@@ -63,10 +63,10 @@ flowchart LR
 | HU-010 | EP-03 | Como emprendedor, quiero ver un radar de competidores clasificados por nivel de amenaza | Must | 5 | 3B | César Dionicio | Aprobada |
 | HU-011 | EP-03 | Como emprendedor, quiero ver mi posición en una matriz de precio contra calidad percibida | Must | 5 | 3B | Ernesto Salazar | Aprobada |
 | HU-012 | EP-03 | Como emprendedor, quiero recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos | Must | 5 | 3B | Ernesto Salazar | Aprobada |
-| HU-013 | EP-04 | Como emprendedor, quiero obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas | Must | 8 | 3C | Ernesto Salazar | Pendiente |
-| HU-014 | EP-04 | Como emprendedor, quiero aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?» | Must | 5 | 3C | Ernesto Salazar | Pendiente |
-| HU-015 | EP-04 | Como emprendedor, quiero ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado | Must | 3 | 3C | Ernesto Salazar | Pendiente |
-| HU-016 | EP-04 | Como emprendedor, quiero recibir promociones concretas basadas en la competencia y en reseñas públicas | Should | 5 | 3C | Ernesto Salazar | Pendiente |
+| HU-013 | EP-04 | Como emprendedor, quiero obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas | Must | 8 | 3C | Ernesto Salazar | Aprobada |
+| HU-014 | EP-04 | Como emprendedor, quiero aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?» | Must | 5 | 3C | Ernesto Salazar | Aprobada |
+| HU-015 | EP-04 | Como emprendedor, quiero ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado | Must | 3 | 3C | Ernesto Salazar | Aprobada |
+| HU-016 | EP-04 | Como emprendedor, quiero recibir promociones concretas basadas en la competencia y en reseñas públicas | Should | 5 | 3C | Ernesto Salazar | Aprobada |
 | HU-017 | EP-05 | Como emprendedor, quiero exportar mi plan aprobado como un megaprompt estructurado en 8 secciones | Must | 5 | 4 | Ernesto Salazar | Pendiente |
 | HU-018 | EP-05 | Como emprendedor, quiero ver mis exportaciones anteriores | Could | 2 | 4 | Ernesto Salazar | Pendiente |
 | HU-019 | EP-06 | Como emprendedor, quiero registrar mis ventas y compararlas con la meta del plan | Should | 5 | 4 | César Dionicio | Pendiente |
@@ -395,7 +395,7 @@ Característica: Recibir un diagnóstico de Producto, Precio, Plaza y Promoción
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 8 | 3C | Ernesto Salazar | `13_plan_estrategico` | A-02, A-10 | Pendiente |
+| Must | 8 | 3C | Ernesto Salazar | `13_plan_estrategico` | A-02, A-10 | Aprobada |
 
 ```gherkin
 Característica: Obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas
@@ -417,7 +417,7 @@ Característica: Obtener un plan estratégico con objetivo, estrategias por P y 
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3C | Ernesto Salazar | `13_plan_estrategico`, `14_ajuste_plan` | A-03, A-04 | Pendiente |
+| Must | 5 | 3C | Ernesto Salazar | `13_plan_estrategico`, `14_ajuste_plan` | A-03, A-04 | Aprobada |
 
 ```gherkin
 Característica: Aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?»
@@ -439,7 +439,7 @@ Característica: Aprobar, ajustar o regenerar el plan respondiendo «¿Te parece
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 3C | Ernesto Salazar | `15_recomendacion_inversion` | — | Pendiente |
+| Must | 3 | 3C | Ernesto Salazar | `15_recomendacion_inversion` | — | Aprobada |
 
 ```gherkin
 Característica: Ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado
@@ -461,7 +461,7 @@ Característica: Ver cuánto invertir este mes, cómo repartirlo por canal y el 
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 3C | Ernesto Salazar | `16_promociones_sugeridas` | — | Pendiente |
+| Should | 5 | 3C | Ernesto Salazar | `16_promociones_sugeridas` | — | Aprobada |
 
 ```gherkin
 Característica: Recibir promociones concretas basadas en la competencia y en reseñas públicas

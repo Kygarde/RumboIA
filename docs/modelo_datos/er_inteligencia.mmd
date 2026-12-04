@@ -8,6 +8,7 @@ erDiagram
     smallint semana
     numeric costo_estimado
     boolean completada
+    varchar canal
   }
   analisis {
     uuid id PK
@@ -101,6 +102,9 @@ erDiagram
     timestamptz aprobado_at
     timestamptz created_at
     timestamptz updated_at
+    uuid usuario_id
+    timestamptz generando_desde
+    varchar error_codigo
   }
   posicionamientos {
     uuid analisis_id PK,FK
