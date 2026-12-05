@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import hmac
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -67,3 +68,11 @@ def exigir_dueno(recurso_usuario_id: uuid.UUID | None, identidad: Identidad) -> 
     para no revelar que existe."""
     if recurso_usuario_id is None or recurso_usuario_id != identidad.usuario_id:
         raise ErrorDominio(404, "REC-404", "No encontrado", "El recurso no existe.")
+
+
+def borde_permitido(ruta: str, cabecera: str | None, secreto: str) -> bool:
+    """Iteración 6: en Render las URLs de los servicios son públicas. Con RUMBO_SECRETO_BORDE configurado, solo
+    responden a quien envía el secreto (el gateway). /health queda abierto para Render y para despertar."""
+    if not secreto or ruta.rstrip("/").endswith("/health"):
+        return True
+    return bool(cabecera) and hmac.compare_digest(cabecera.encode(), secreto.encode())

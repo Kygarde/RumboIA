@@ -55,8 +55,16 @@ Ejecuta `ESTADO_NUBE.bat` cada 2 o 3 minutos hasta que los 6 digan `live` (de 5 
 ## 6. `QA_NUBE.bat`
 Despierta los servicios y corre el QA de las iteraciones 2 y 5 a través de Vercel, con la IA real (Gemini). Log en `logs/nube_qa.log`.
 
+## 7. Borde y límites (ADR-026)
+Hazlo en este orden para no cortar la web:
+1. `COPIAR_SECRETO_VERCEL.bat`: copia el secreto sin mostrarlo. En Vercel: *Settings → Environment Variables → Add*, `RUMBO_SECRETO_BORDE` = Ctrl+V, en los tres entornos. Luego *Deployments → ⋯ → Redeploy*.
+2. `CONFIGURAR_RENDER.bat`: carga el mismo secreto en los 6 servicios y los vuelve a desplegar.
+3. `QA_NUBE.bat`: además del QA 2 y 5, comprueba que el gateway y los servicios rechazan llamadas directas (QA-SEG).
+
+Desde aquí, solo la web de Vercel puede usar Rumbo. Límites: 10 cuentas nuevas por IP por hora, 3 análisis con IA por usuario por día y 60 solicitudes por minuto.
+
 ## Antes de cada demo
-1. `DESPERTAR_NUBE.bat` 2 minutos antes. Render Free duerme cada servicio tras 15 minutos sin tráfico y tarda hasta 1 minuto en despertarlo.
+1. Abre la página de inicio de sesión 1 o 2 minutos antes: despierta los servicios sola y avisa con «Preparando Rumbo…». `DESPERTAR_NUBE.bat` sigue sirviendo. Render Free duerme cada servicio tras 15 minutos sin tráfico y tarda hasta 1 minuto en despertarlo.
 2. Entra con `emprendedor@rumbo.pe`, `aliado@rumbo.pe` o `admin@rumbo.pe` y la contraseña de `RUMBO_NUBE_SEED_PASSWORD`.
 
 ## Límites del plan gratuito

@@ -297,6 +297,7 @@ Proyecto **Rumbo** · Actualizado: {FECHA}
 | ADR-023 | 05/12/2026 | Datos que el marketplace necesita de otros servicios (HU-020, HU-023, HU-024) | svc-marketplace guarda una copia mínima del negocio (`clientes`: nombre, distrito, rubro) desde `OnboardingCompletado`, crea el perfil del aliado desde `UsuarioRegistrado` y se entera de la desactivación por el evento nuevo `UsuarioEstadoCambiado`. La solicitud sigue pendiente → respondida → aceptada → cerrada | Ningún servicio lee la BD de otro; la zona de los anuncios sale del negocio del token y no de un parámetro manipulable; el % de comisión se copia al cerrar | Los datos llegan con unos segundos de retraso (el QA espera hasta 40 s). El aliado nuevo empieza con categoría «Otros servicios» hasta que exista la edición de perfil. Aprobada con el VISTO BUENO de la 4B (05/12/2026) |
 | ADR-024 | 05/12/2026 | Eliminación de cuenta (HU-027, Ley N.° 29733) | identidad hace borrado lógico del usuario (`estado = eliminado`, `deleted_at`), revoca sus sesiones y publica `UsuarioEliminado` (solo el `usuario_id`). negocio da de baja lógica al negocio, productos y ventas; inteligencia borra físicamente sus análisis, planes y megaprompts; marketplace oculta al aliado y borra la copia del cliente | Ningún servicio lee la BD de otro; los textos generados por la IA no se necesitan para auditoría y son los datos más sensibles del negocio | Hasta que vence, un token copiado sigue firmado: los servicios responden 404 y negocio no vuelve a crear el negocio (lápida). El correo queda reservado. Aprobada con el VISTO BUENO de la 5 (05/12/2026) |
 | ADR-025 | 05/12/2026 | Despliegue gratuito (Iteración 6) | Render Free para los 6 servicios (región Virginia, rama `develop`, `render.yaml`), Neon Free (un proyecto, un rol y un esquema por servicio), Upstash Free (Redis Streams) y Vercel Hobby para la web. Los consumidores de eventos corren en un hilo dentro de cada API (`CONSUMIDOR_EN_PROCESO`). El gateway llama a las URLs públicas `*.onrender.com`. Los secretos los carga `CONFIGURAR_RENDER.bat` por la API de Render desde variables de usuario de Windows | Render ya no da background workers gratis y sus servicios gratis no reciben tráfico por la red privada. Costo S/ 0 | Un evento se procesa cuando su servicio despierta (hasta ~1 min). Las APIs internas quedan públicas pero exigen el JWT. Hay que despertar los servicios antes de la demo (`DESPERTAR_NUBE.bat`). Aprobada con el VISTO BUENO de la 6 (05/12/2026) |
+| ADR-026 | 05/12/2026 | Borde y límites de uso en la nube | Un secreto compartido (`RUMBO_SECRETO_BORDE`) viaja de Vercel al gateway y del gateway a los servicios: sin él responden 403 (salvo `/health`). La IP del cliente la pone el middleware de Vercel. Límites: 10 cuentas creadas por IP por hora y 3 análisis con IA por usuario por día, además de los 60 por minuto. El login y el registro despiertan los 5 servicios a la vez (`/sistema/despertar`) | Las URLs de Render son públicas y permitían saltarse los límites inventando `X-Forwarded-For`. Proteger la cuota gratuita de Gemini, Neon, Upstash y Render antes de compartir el link | Los límites viven en memoria del gateway: se reinician si Render lo duerme. No hay tope global de Gemini; al agotarse la cuota gratuita, Gemini rechaza y la pantalla muestra el error. Pendiente de VISTO BUENO |
 | ADR-021 | 04/12/2026 | Conteo de RN-04 | 5 cambios (ajustes + regeneraciones) por plan y por día calendario de Lima; la primera versión y los intentos fallidos no cuentan | Coincide con el texto «límite diario de regeneraciones» y no castiga fallas de la IA | Un usuario puede crear otro plan ampliando el radio (nuevo análisis). Aprobada con el VISTO BUENO de la 3C |
 
 """ + "\n" + decisiones.md() + "\nTodas las decisiones de la Iteración 1A están aprobadas.\n"
@@ -421,9 +422,18 @@ Actualizado: {FECHA}
 | Resultado en la nube | QA a través de Vercel con Gemini real: 15/15 (Iteración 2) y 10/10 (Iteración 5). Regenerar análisis: 10,3 s. Eliminación de cuenta propagada en 8,1 s. Arranque en frío: hasta ~1 min por servicio; con `DESPERTAR_NUBE.bat` los 6 despiertan a la vez en menos de 40 s |
 
 ## Próximo paso exacto
-1. El PO publica el cierre con `PUBLICAR_CIERRE_6.bat` y se mezcla el PR a `develop`.
-2. Presentación final: `DESPERTAR_NUBE.bat` 2 minutos antes de la demo; las cuentas de demo usan la contraseña de `RUMBO_NUBE_SEED_PASSWORD`.
-3. Opcional: PR de `develop` a `main` para la entrega, solo si el PO lo pide.
+## Ajuste de seguridad · antes de compartir el link (ADR-026, en QA)
+| Indicador | Valor |
+|---|---|
+| Borde | `RUMBO_SECRETO_BORDE` en Vercel y en los 6 servicios de Render. Sin él: 403 `GW-BORDE` en el gateway y `SRV-BORDE` en los servicios |
+| Límites | 10 cuentas por IP por hora (`GW-REGISTROS`), 3 análisis con IA por usuario por día (`GW-ANALISIS`), 60 solicitudes por minuto (`GW-429`). Solo cuentan lo que se creó. En local los dos primeros se suben a 1000 para el QA |
+| Arranque en frío | El login y el registro llaman a `/sistema/despertar` y muestran «Preparando Rumbo…» si tarda |
+| Herramientas | `COPIAR_SECRETO_VERCEL.bat`; `QA_NUBE.bat` agrega QA-SEG-1 a QA-SEG-3 |
+
+## Próximo paso exacto
+1. Regresión local, publicación del ajuste y PR a `develop`.
+2. `COPIAR_SECRETO_VERCEL.bat` → variable en Vercel y Redeploy; luego `CONFIGURAR_RENDER.bat`; luego `QA_NUBE.bat`.
+3. VISTO BUENO del ajuste y compartir `https://rumbo-ia-seven.vercel.app` con el profesor.
 """
 
 if __name__ == "__main__":
