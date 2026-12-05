@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rumbo.pe/contracts/eventos/UsuarioEstadoCambiado.v1.json",
+  "title": "UsuarioEstadoCambiado",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "type": {
+      "const": "UsuarioEstadoCambiado"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "const": "identidad"
+    },
+    "correlation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "usuario_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "rol": {
+          "type": "string",
+          "enum": [
+            "emprendedor",
+            "aliado"
+          ]
+        },
+        "estado": {
+          "type": "string",
+          "enum": [
+            "activo",
+            "bloqueado"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "usuario_id",
+        "rol",
+        "estado"
+      ],
+      "description": "El admin activó o desactivó una cuenta. svc-marketplace oculta al aliado desactivado."
+    }
+  },
+  "required": [
+    "event_id",
+    "type",
+    "version",
+    "occurred_at",
+    "producer",
+    "correlation_id",
+    "data"
+  ]
+}

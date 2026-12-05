@@ -22,6 +22,7 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 | Dónde | Qué | Por qué |
 |---|---|---|
 | `inteligencia.analisis.snapshot_negocio` (jsonb) | Copia de los datos del negocio al momento del análisis | Llega en el evento `OnboardingCompletado`. Hace el análisis reproducible aunque el negocio cambie y evita consultar a otro servicio |
+| `inteligencia.posicionamientos.puntos` (jsonb) | Coordenadas de los competidores en la matriz | Se derivan de `competidores` al terminar el análisis. Guardarlas evita recalcular percentiles en cada vista y congela la matriz que vio el emprendedor (Iteración 3B) |
 | `negocio.productos.margen_pct` | Columna generada almacenada | Depende solo de la misma fila (no rompe 3FN) y evita recalcular en cada lista |
 | `marketplace.comisiones.porcentaje` | Copia del % vigente al cerrar el trabajo | Si RN-01 cambia, el histórico de comisiones no se altera |
 | `telemetria.eventos.payload` (jsonb) | Contenido variable por tipo de evento | Las métricas filtran por `tipo` y `ocurrido_at` (indexados). El payload solo se lee al detallar |
@@ -46,8 +47,8 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 | `canales_venta`, `negocio_canales` | ¿Dónde vende? (N:M normalizado) | PK compuesta |
 | `productos` | Catálogo con margen generado | Índice parcial por negocio (solo vivos) |
 | `finanzas`, `zonas` | 1:1 con el negocio (pasos 3 y 4) | `CHECK` presupuesto ≤ capital; radio 0.5–10; coordenadas o distrito de respaldo |
-| `metas_plan` | Meta del plan aprobado (llega por `PlanAprobado`) | PK = `plan_id` |
-| `ventas` | Registro de ventas para el seguimiento | Índice `(negocio_id, fecha DESC)` |
+| `metas_plan`, `metas_semana` | Meta del plan aprobado (llega por `PlanAprobado`; la consume `negocio-worker` desde la 4A) y la inversión del cronograma por semana | PK = `plan_id`; la vigente es la de `aprobado_at` más reciente |
+| `ventas` | Registro de ventas para el seguimiento (cada venta es un pedido del plan) | Índices `(negocio_id, fecha DESC)` y `(plan_id, fecha)` |
 
 ### 3.3 svc-inteligencia
 ![ER inteligencia](modelo_datos/er_inteligencia.png)
@@ -59,8 +60,8 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 | `posicionamientos` | 1:1 con el análisis | — |
 | `diagnosticos_4p`, `hallazgos` | Puntaje por P y hallazgos con evidencia | Único `(analisis_id, p)` |
 | `promociones` | Sugerencias por análisis | — |
-| `planes`, `versiones_plan` | El plan y su historial de ajustes y regeneraciones | Único `(plan_id, numero)`; índice por fecha para contar RN-04 |
-| `estrategias`, `acciones` | Contenido de cada versión | `acciones.semana` 1–4 |
+| `planes`, `versiones_plan` | El plan y su historial de ajustes y regeneraciones. `planes.usuario_id` (anti-IDOR), `generando_desde` y `error_codigo` (generación asíncrona) desde la 3C | Un plan por análisis (`ux_planes_analisis`); único `(plan_id, numero)`; índice por fecha para contar RN-04 |
+| `estrategias`, `acciones` | Contenido de cada versión. `acciones.canal` agrupa la inversión por canal (3C) | `acciones.semana` 1–4 |
 | `recomendaciones_inversion`, `distribucion_inversion` | Monto, % del capital (≤ 20) y reparto por canal | 1:1 con la versión |
 | `exportaciones_megaprompt`, `exportacion_secciones` | Megaprompts generados (HU-017/018) | Índice `(usuario_id, created_at DESC)` |
 | `llamadas_ia` | Costo, latencia y fallos de IA (A-10, A-12, RN-04) | Índice por fecha |
@@ -70,11 +71,12 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 
 | Tabla | Propósito | Clave e índices relevantes |
 |---|---|---|
-| `categorias`, `aliados`, `servicios` | Oferta del marketplace | Índice parcial por categoría y distrito (solo activos) |
+| `categorias`, `aliados`, `servicios` | Oferta del marketplace. El aliado nuevo nace de `UsuarioRegistrado`; `activo` cambia con `UsuarioEstadoCambiado` (HU-024) | Índice parcial por categoría y distrito (solo activos) |
+| `clientes` | Copia mínima del negocio del emprendedor (nombre, distrito, rubro) desde `OnboardingCompletado` (ADR-023) | PK `usuario_id`: un negocio por emprendedor |
 | `solicitudes`, `respuestas` | Cotizaciones (HU-020/021) | Índices por aliado+estado y por emprendedor |
 | `trabajos`, `comisiones` | Cierre y comisión (RN-01) | Un trabajo por solicitud y una comisión por trabajo (`UNIQUE`) |
 | `reglas_negocio` | Valores vigentes de RN-01 y RN-02 con historial | PK `(clave, vigente_desde)` |
-| `anuncios`, `anuncio_interacciones` | Anuncios y su CTR (A-08) | Índice parcial de activos por categoría y distrito |
+| `anuncios`, `anuncio_interacciones` | Anuncios, revisión del admin (`revisado_at`) y CTR (A-08) | Índice parcial de activos por categoría y distrito; `CHECK` de RN-02 y del motivo de rechazo |
 
 ### 3.5 svc-telemetria
 ![ER telemetría](modelo_datos/er_telemetria.png)

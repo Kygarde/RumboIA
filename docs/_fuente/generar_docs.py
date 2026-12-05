@@ -3,12 +3,13 @@
 Uso: python generar_docs.py   (escribe en ../)"""
 import os
 from collections import OrderedDict
-from datos_backlog import EPICAS, HU, HU_FUERA
+from datos_backlog import EPICAS, ESTADO, HU, HU_FUERA
 import decisiones
 import doc_1b
 
 DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FECHA = "01/12/2026"
+FECHA = "05/12/2026"
+FECHA_ADR = "01/12/2026"   # fecha de las decisiones de 0 a 3B (no cambia al actualizar los documentos)
 
 def w(nombre, txt):
     with open(os.path.join(DOCS, nombre), "w", encoding="utf-8") as f:
@@ -22,7 +23,7 @@ def backlog():
     por_it = OrderedDict()
     for h in HU:
         por_it.setdefault(h["it"], []).append(h)
-    orden_it = ["2", "3A", "3B", "3C", "4", "5"]
+    orden_it = ["2", "3A", "3B", "3C", "4A", "4B", "5"]
     resumen_it = "\n".join(
         f"| {it} | {', '.join(h['id'] for h in por_it.get(it, []))} | {sum(h['sp'] for h in por_it.get(it, []))} |"
         for it in orden_it)
@@ -34,7 +35,7 @@ def backlog():
     for h in HU:
         por_resp.setdefault(h["resp"], [[], 0]); por_resp[h["resp"]][0].append(h["id"]); por_resp[h["resp"]][1] += h["sp"]
 
-    tabla = "\n".join(f"| {h['id']} | {h['ep']} | Como {h['rol']}, quiero {h['accion']} | {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | Pendiente |" for h in HU)
+    tabla = "\n".join(f"| {h['id']} | {h['ep']} | Como {h['rol']}, quiero {h['accion']} | {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {ESTADO.get(h['id'], 'Pendiente')} |" for h in HU)
 
     detalle = []
     for ep, nombre in EPICAS.items():
@@ -48,7 +49,7 @@ def backlog():
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {', '.join('`'+p+'`' for p in h['pantallas'])} | {', '.join(h['metricas']) or '—'} | Pendiente |
+| {h['moscow']} | {h['sp']} | {h['it']} | {h['resp']} | {', '.join('`'+p+'`' for p in h['pantallas'])} | {', '.join(h['metricas']) or '—'} | {ESTADO.get(h['id'], 'Pendiente')} |
 
 ```gherkin
 Característica: {h['accion'][0].upper() + h['accion'][1:]}
@@ -72,8 +73,8 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: {FECHA} · Estado: **pendien
 | Profesor del curso | Evaluador / sponsor académico | Valor de negocio, aplicación de ágil, métricas | Muy alta | Revisión de entregables y exposición |
 | Equipo de generación de contenido (otro grupo del curso) | Consumidor del megaprompt | Recibir un insumo estructurado para crear contenido | Media | Usa el megaprompt exportado (EP-05) |
 | Clientes finales del emprendedor | Indirecto | Mejores productos, promociones y canales | Baja | Su comportamiento se refleja en las reseñas y las ventas |
-| Google Cloud (Vertex AI / Gemini) | Proveedor tecnológico | — | Media | Motor de IA, sujeto a cuotas y créditos |
-| Equipo de desarrollo (Giancarlo, César y Ernesto) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
+| Google (Gemini API en AI Studio) | Proveedor tecnológico | — | Media | Motor de IA, sujeto a los límites del nivel gratuito |
+| Equipo de desarrollo (Giancarlo Aguirre, César Dionicio y Ernesto Salazar) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
 
 ## 2. Proceso de negocio principal: asesoría estratégica virtual automatizada
 ```mermaid
@@ -121,10 +122,10 @@ flowchart LR
 |---|---|---|
 {resp}
 
-- **Giancarlo · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
-- **César · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
-- **Ernesto · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
-- **Roles Scrum:** Product Owner: Giancarlo. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
+- **Giancarlo Aguirre · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
+- **César Dionicio · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
+- **Ernesto Salazar · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
+- **Roles Scrum:** Product Owner: Giancarlo Aguirre. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
 
 ## 7. Definición de Terminado (DoD), común a todas las HU
 - [ ] Código revisado por otro integrante (pull request aprobado).
@@ -148,7 +149,7 @@ flowchart LR
 | RNF-06 | Seguridad | Sesión con token en cookie httpOnly, Secure y SameSite. Expira a las 24 h | Inspección del navegador y prueba de la HU-004 |
 | RNF-07 | Seguridad | RBAC verificado en el servidor en el 100% de los endpoints protegidos. Sin IDOR | Tests de integración por rol (HU-003) |
 | RNF-08 | Seguridad | Mitigación OWASP Top 10: validación de entradas, consultas parametrizadas (ORM), cabeceras de seguridad, rate limit en login e IA | Checklist OWASP en la Iteración 5 |
-| RNF-09 | Seguridad / Privacidad | Credenciales de GCP solo en el servidor (`.env` o secret manager). El megaprompt excluye datos personales | Revisión de código y prueba de la HU-017 |
+| RNF-09 | Seguridad / Privacidad | La API key de Gemini solo en el servidor, por variable de entorno (nunca en el repo ni en el frontend). A la IA no se envía el nombre del negocio ni datos personales. El megaprompt excluye datos personales | Revisión de código y prueba de la HU-017 |
 | RNF-10 | Privacidad (legal) | Tratamiento de datos alineado a la Ley N.° 29733 de protección de datos personales del Perú: consentimiento en el registro y eliminación de cuenta | HU-001 y HU-027 |
 | RNF-11 | Usabilidad | Un usuario nuevo completa el onboarding en ≤ 5 min | Piloto (métrica B-03) |
 | RNF-12 | Usabilidad | SUS promedio del piloto ≥ meta aprobada en la métrica B-01 | Cuestionario SUS |
@@ -160,7 +161,7 @@ flowchart LR
 | RNF-18 | Mantenibilidad | Servicios independientes con capas internas (controlador, servicio, repositorio), tipado estricto, linter y formateador en CI, Conventional Commits | Pipeline de CI y revisión de PR |
 | RNF-21 | Resiliencia | Si un servicio o la IA falla, los demás siguen operando y los eventos pendientes se reprocesan (reintento + cola de mensajes fallidos) | Prueba: apagar `svc-inteligencia` y verificar que login y marketplace siguen funcionando |
 | RNF-19 | Mantenibilidad | API documentada con OpenAPI al 100% de los endpoints | `/docs` de la API |
-| RNF-20 | Costo | El consumo de IA queda dentro de la capa gratuita o de los créditos de estudiante de GCP. Hay un límite diario por usuario | Panel de facturación de GCP y límite de la HU-014 |
+| RNF-20 | Costo | El consumo de IA queda dentro del nivel gratuito de la Gemini API (costo S/ 0). Hay un límite diario por usuario | Panel de uso de Google AI Studio y límite de la HU-014 |
 """
 
 # =====================================================================
@@ -177,7 +178,7 @@ METRICAS = [
  ("A-07","A-Código","Negocio","Ingreso por comisiones (S/)","Σ (monto del trabajo cerrado × % de comisión)","Tabla de trabajos cerrados","Escenario base: S/ 225/mes con 100 emprendedores activos [RN-01][H]","HU-021"),
  ("A-08","A-Código","Marketing","CTR de anuncios patrocinados","Clics / impresiones × 100","Eventos `ad_impression`, `ad_click`","≥ 1% [S5]","HU-022, HU-023"),
  ("A-09","A-Código","Técnica","Latencia p95 de la API sin IA","Percentil 95 de la duración por request (excluye rutas de IA)","Middleware de logs","< 800 ms [S4]","HU-002, HU-025"),
- ("A-10","A-Código","Técnica","Latencia p95 de generación con IA","Percentil 95 de la duración de las llamadas a Vertex AI","Log del servicio de IA","< 60 s con progreso visible [S4]","HU-009, HU-012, HU-013"),
+ ("A-10","A-Código","Técnica","Latencia p95 de generación con IA","Percentil 95 de la duración de las llamadas a la IA (Gemini API)","Log del servicio de IA","< 60 s con progreso visible [S4]","HU-009, HU-012, HU-013"),
  ("A-11","A-Código","Técnica","Tasa de errores 5xx","Respuestas 5xx / total de respuestas × 100","Middleware de logs","< 1% [S7]","HU-002, HU-003, HU-026"),
  ("A-12","A-Código","Técnica","Tasa de fallo de la IA","Llamadas fallidas o con JSON inválido / llamadas totales × 100","Log del servicio de IA","< 5% [H]","HU-009, HU-012"),
  ("A-13","A-Código","Calidad / proceso","Cobertura de pruebas","Líneas cubiertas / líneas totales de la capa de servicios × 100","Reporte de cobertura en CI","≥ 75% [S3]","Todas"),
@@ -219,7 +220,7 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: {FECHA} · Estado: **pendien
 | S7 | Práctica SRE común | < 1% de errores equivale a ≥ 99% de requests exitosos | Meta 5xx < 1% |
 
 ### Eventos de telemetría mínimos (Bloque A)
-`user_registered`, `login_success`, `login_failed`, `onboarding_step_completed`, `onboarding_completed`, `scan_started`, `scan_completed`, `scan_failed`, `analysis_generated`, `plan_generated`, `plan_adjusted`, `plan_regenerated`, `plan_approved`, `megaprompt_exported`, `sale_registered`, `quote_requested`, `job_closed`, `ad_impression`, `ad_click`, `ai_call` (con duración, modelo, tokens y éxito).
+Los 19 eventos del catálogo `contracts/eventos/catalogo.md`. Por ejemplo: `UsuarioRegistrado`, `SesionIniciada`, `LoginFallido`, `OnboardingCompletado`, `AnalisisCompletado`, `PlanGenerado`, `PlanAprobado`, `MegapromptExportado`, `VentaRegistrada`, `CotizacionSolicitada`, `TrabajoCerrado`, `AnuncioInteraccion`, `LlamadaIARealizada` y `RequestCompletado` (latencia y status de cada request).
 
 Cada evento guarda: `user_id`, `role`, `event`, `payload` (JSON, sin datos personales), `duration_ms` y `created_at`.
 
@@ -281,15 +282,21 @@ Proyecto **Rumbo** · Actualizado: {FECHA}
 ## Decisiones aprobadas por el PO
 | ID | Fecha | Decisión | Opción elegida | Motivo | Trade-offs aceptados |
 |---|---|---|---|---|---|
-| ADR-001 | {FECHA} | Enfoque del producto | Plan estratégico de marketing automatizado (posicionamiento + 4P + inversión) | Feedback del profesor en la exposición | Se deja la generación de reels a otro equipo |
-| ADR-002 | {FECHA} | Rubro del MVP | Repostería en Lima | Acotar la validación | Otros rubros quedan fuera del MVP |
-| ADR-003 | {FECHA} | Tipo de aplicación | Web responsive, primero escritorio | Sugerencia del profesor: trabajo desde la computadora | La experiencia móvil es secundaria |
-| ADR-004 | {FECHA} | Monetización | Comisión sobre servicios de aliados + anuncios patrocinados | Decisión del PO | El % de comisión y la tarifa de anuncios siguen pendientes |
-| ADR-005 | {FECHA} | Identidad visual | Guía de estilo v1 (índigo, terracota, crema; Plus Jakarta Sans + Inter) | Aprobada con las 26 pantallas | — |
-| ADR-006 | {FECHA} | Exportación | Exportar el plan aprobado como megaprompt de 8 secciones, sin datos personales | Pedido del PO; sirve de insumo a otra IA | Se mantiene una plantilla de prompt adicional |
-| ADR-007 | {FECHA} | Uso de GCP | GCP solo para la capa de IA, con capa gratuita y créditos de estudiante | Decisión del PO | El resto del stack va fuera de GCP |
-| ADR-008 | {FECHA} | Arquitectura monolítica | **Descartada** | El profesor la considera la peor opción para el curso | Se reemplaza por D-01 (servicios + REST + eventos) |
-""" + "\n".join(f"| {a} | {FECHA} | {n} | {o} | Recomendación aprobada por el PO | {c} |" for a, n, o, c in decisiones.aprobadas()) + """
+| ADR-001 | {FECHA_ADR} | Enfoque del producto | Plan estratégico de marketing automatizado (posicionamiento + 4P + inversión) | Feedback del profesor en la exposición | Se deja la generación de reels a otro equipo |
+| ADR-002 | {FECHA_ADR} | Rubro del MVP | Repostería en Lima | Acotar la validación | Otros rubros quedan fuera del MVP |
+| ADR-003 | {FECHA_ADR} | Tipo de aplicación | Web responsive, primero escritorio | Sugerencia del profesor: trabajo desde la computadora | La experiencia móvil es secundaria |
+| ADR-004 | {FECHA_ADR} | Monetización | Comisión sobre servicios de aliados + anuncios patrocinados | Decisión del PO | El % de comisión y la tarifa de anuncios siguen pendientes |
+| ADR-005 | {FECHA_ADR} | Identidad visual | Guía de estilo v1 (índigo, terracota, crema; Plus Jakarta Sans + Inter) | Aprobada con las 26 pantallas | — |
+| ADR-006 | {FECHA_ADR} | Exportación | Exportar el plan aprobado como megaprompt de 8 secciones, sin datos personales | Pedido del PO; sirve de insumo a otra IA | Se mantiene una plantilla de prompt adicional |
+| ADR-007 | {FECHA_ADR} (revisada el 04/12/2026) | Uso de Google | Google solo para la capa de IA: Gemini API de AI Studio en nivel gratuito, con API key en una variable de entorno. Sin créditos ni facturación | Decisión del PO: no hay créditos educativos y la prueba de Google Cloud pide un prepago | El resto del stack va fuera de Google. Costo de la IA: S/ 0 |
+| ADR-008 | {FECHA_ADR} | Arquitectura monolítica | **Descartada** | El profesor la considera la peor opción para el curso | Se reemplaza por D-01 (servicios + REST + eventos) |
+""" + "\n".join(f"| {a} | {FECHA_ADR} | {n} | {o} | Recomendación aprobada por el PO | {c} |" for a, n, o, c in decisiones.aprobadas()) + """
+| ADR-019 | 04/12/2026 | Momento de generar el plan (HU-013) | Automático al terminar el análisis (mismo worker) + `POST /planes` de respaldo para análisis sin plan | Reduce A-02 (tiempo al primer plan) y el usuario no espera un clic más | El worker tarda unos 3 s más por análisis. Aprobada con el VISTO BUENO de la 3C |
+| ADR-020 | 04/12/2026 | Cálculo de la inversión (HU-015, RN-03) | Por reglas, no por IA: monto = suma de las acciones del plan ≤ mínimo(presupuesto, 20% del capital); 15% del tope queda para promociones; retorno ×2,3 a ×3,2 | Explicable en la sustentación y verificable con pruebas; la IA no puede romper el tope | Los factores de retorno son supuestos: se calibran con el piloto (B-xx). Aprobada con el VISTO BUENO de la 3C |
+| ADR-022 | 04/12/2026 | Cómo se arma el megaprompt (HU-017) | Plantilla determinista con los datos guardados, sin llamar a la IA; se borran correos y teléfonos de los textos libres | No inventa cifras, no cuesta créditos de GCP, responde en milisegundos y permite probar que no lleva datos personales (RN-06) | El texto es menos «redactado» que uno escrito por la IA; la IA de destino es la que redacta. Aprobada con el VISTO BUENO de la 4A |
+| ADR-023 | 05/12/2026 | Datos que el marketplace necesita de otros servicios (HU-020, HU-023, HU-024) | svc-marketplace guarda una copia mínima del negocio (`clientes`: nombre, distrito, rubro) desde `OnboardingCompletado`, crea el perfil del aliado desde `UsuarioRegistrado` y se entera de la desactivación por el evento nuevo `UsuarioEstadoCambiado`. La solicitud sigue pendiente → respondida → aceptada → cerrada | Ningún servicio lee la BD de otro; la zona de los anuncios sale del negocio del token y no de un parámetro manipulable; el % de comisión se copia al cerrar | Los datos llegan con unos segundos de retraso (el QA espera hasta 40 s). El aliado nuevo empieza con categoría «Otros servicios» hasta que exista la edición de perfil. Aprobada con el VISTO BUENO de la 4B (05/12/2026) |
+| ADR-024 | 05/12/2026 | Eliminación de cuenta (HU-027, Ley N.° 29733) | identidad hace borrado lógico del usuario (`estado = eliminado`, `deleted_at`), revoca sus sesiones y publica `UsuarioEliminado` (solo el `usuario_id`). negocio da de baja lógica al negocio, productos y ventas; inteligencia borra físicamente sus análisis, planes y megaprompts; marketplace oculta al aliado y borra la copia del cliente | Ningún servicio lee la BD de otro; los textos generados por la IA no se necesitan para auditoría y son los datos más sensibles del negocio | Hasta que vence, un token copiado sigue firmado: los servicios responden 404 y negocio no vuelve a crear el negocio (lápida). El correo queda reservado. Aprobada con el VISTO BUENO de la 5 (05/12/2026) |
+| ADR-021 | 04/12/2026 | Conteo de RN-04 | 5 cambios (ajustes + regeneraciones) por plan y por día calendario de Lima; la primera versión y los intentos fallidos no cuentan | Coincide con el texto «límite diario de regeneraciones» y no castiga fallas de la IA | Un usuario puede crear otro plan ampliando el radio (nuevo análisis). Aprobada con el VISTO BUENO de la 3C |
 
 """ + "\n" + decisiones.md() + "\nTodas las decisiones de la Iteración 1A están aprobadas.\n"
 
@@ -305,11 +312,12 @@ Actualizado: {FECHA}
 
 | Campo | Valor |
 |---|---|
-| Iteración actual | **1B · Arquitectura y Modelado de Datos** (entregada, pendiente de VISTO BUENO) |
-| Último VISTO BUENO | Iteración 1A · HU, RNF, métricas, valor y stack ({FECHA}) |
-| Módulos terminados | Diseño UX/UI (26 pantallas) · Backlog y métricas (1A) · Arquitectura, esquema SQL probado (18/18), OpenAPI (49 operaciones) y 19 contratos de eventos (1B) |
+| Iteración actual | **5 · Calidad y cierre** (aprobada; falta publicar `iteracion-5`). Siguiente: PR a `develop` e Iteración 6 (despliegue) |
+| Último VISTO BUENO | Iteración 5 · Calidad y cierre ({FECHA}). Antes: 4B · Marketplace y moderación, ajuste de proveedor de IA, 4A · Megaprompt y ventas, 3C · Plan, 3B · Análisis, 3A · Onboarding y 2 · Base, autenticación y telemetría |
+| Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI. **Código (Iteración 3A):** svc-negocio (perfil, catálogo, finanzas, zona y cierre del onboarding con eventos), web (pantallas 04 a 07 e inicio con estado del onboarding). **Código (Iteración 3B):** svc-inteligencia (API + worker que consume `OnboardingCompletado`; escaneo con dataset semilla, amenaza, posicionamiento y diagnóstico 4P con `FakeAIProvider`), web (pantallas 08, 10, 11, 12, 25 e inicio con resumen). **Código (Iteración 3C):** svc-inteligencia genera el plan al terminar el análisis (objetivo, 3 estrategias, cronograma de 4 semanas), «¿Te parece este plan?» con aprobar, ajustar y regenerar (RN-04), inversión por reglas (RN-03) y promociones; web (pantallas 13 a 16 e inicio con acciones del plan). **Código (Iteración 4A):** svc-inteligencia arma el megaprompt de 8 secciones con plantilla e historial; svc-negocio suma un worker que consume `PlanAprobado` y el seguimiento de ventas contra la meta; web (pantallas 19 y 26). **Código (Iteración 4B):** svc-marketplace (API + worker): aliados, cotizaciones, comisiones, anuncios patrocinados y moderación; web (pantallas 17, 18, 20, 21 y 22). **Código (Iteración 5):** estados de error con código y pantalla 24 con avance; 404 amable; configuración de perfil y negocio con «Regenerar análisis y plan» y eliminación de cuenta (pantalla 23) |
+| Pruebas | Iteración 2: 39 unitarias y QA de punta a punta 15/15 (A-09 = 234 ms, A-11 = 0%). Iteración 3A: 35 unitarias de svc-negocio y pruebas de reglas de la web; QA de punta a punta en la PC del PO: 17/17 casos de la 3A y 15/15 de regresión. Iteración 3B: 27 unitarias de svc-inteligencia y 1 nueva de telemetría (A-10, A-12); QA de punta a punta en la PC del PO: 17/17 de la 3B y regresión 15/15 y 17/17 (A-10 = 1,5 s). Iteración 3C: 38 unitarias nuevas de svc-inteligencia (65 en total), 1 de telemetría (A-04), 5 aserciones nuevas del gateway (POST /planes como ruta de IA) y 7 de la web; migración 0002 probada subir → bajar → subir con el rol del servicio. QA de punta a punta en la PC del PO: 16/16 de la 3C y regresión 15/15, 17/17 y 17/17 (plan listo 10,9 s después del onboarding). Iteración 4A: 15 unitarias nuevas de svc-inteligencia (80 en total), 16 de svc-negocio (51), 1 de telemetría (A-16) y 5 de la web; migración `0002_seguimiento` de negocio probada subir → bajar → subir con su rol. QA de punta a punta en la PC del PO: 16/16 de la 4A y regresión 15/15, 17/17, 17/17 y 16/16. Iteración 4B: 27 unitarias de svc-marketplace; QA 19/19. Iteración 5: 5 unitarias nuevas de svc-negocio (56), 1 de svc-inteligencia (95), 1 aserción del gateway y 8 de la web; QA de punta a punta en la PC del PO: 10/10 de la 5 y regresión 15/15, 17/17, 17/17, 16/16, 16/16 y 19/19 |
 | Backlog | {len(HU)} HU · {total} SP (ver `02_BACKLOG_HU.md`) |
-| Bugs abiertos | Ninguno (aún no hay código) |
+| Bugs abiertos | Ninguno. Corregidos: BUG-005 (detectado por el primer CI en GitHub: una IP que no es válida en `X-Forwarded-For`, o el `testclient` de las pruebas, daba 500 en el login porque la columna es INET; ahora se guarda vacía). BUG-004 (el panel admin mostraba A-10 en % y no en segundos). BUG-003 (`iniciar.ps1` reutilizaba `$i` del bucle de espera para la respuesta de inteligencia). Corregidos en QA: BUG-001 migración sin permiso CREATE sobre la BD (503 en registro); BUG-002 script de QA sin UTF-8 en consola Windows; actualización de seguridad de Next.js 15.5.4 → 15.5.29 |
 
 ## Reconciliación UX/UI (delta v1.2)
 - Todas las HU Must y Should tienen pantalla. **No hacen falta pantallas nuevas.**
@@ -317,15 +325,93 @@ Actualizado: {FECHA}
 - La HU-018 (historial de exportaciones, Could) usa un panel dentro de la pantalla 26. Si se aprueba, se agrega en la Iteración 4 sin pantalla nueva.
 - El 404 de la HU-026 reutiliza el diseño de la pantalla 25.
 
-## Pendiente de aprobación del PO (Iteración 1B)
-1. Arquitectura de servicios, capas y estructura del monorepo (`06_ARQUITECTURA.md`).
-2. Modelo de datos, relaciones, índices y desnormalizaciones justificadas (`07_MODELO_DATOS.md`).
-3. Contratos de API y de eventos (`contracts/`).
-4. Matriz de Trazabilidad v1 (`03_METRICAS_Y_TRAZABILIDAD.md`).
-5. Plan de pruebas por sub-iteración y desglose de la Iteración 3 (`08_PLAN_ITERACIONES_Y_PRUEBAS.md`).
+## Reporte de avance · Iteración 2
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-001, HU-002, HU-003, HU-004, HU-025 (17 SP) |
+| HU pendientes del MVP | 22 (95 SP) |
+| Tareas técnicas | TT-01 a TT-05 y TT-07 hechas. **TT-06** (revisada el 04/12/2026): IA real con la Gemini API, guía en `docs/guias/GEMINI_API.md`; `FakeAIProvider` sigue en pruebas y QA |
+| Casos parciales | QA-001-1 (el onboarding llega en 3A) y QA-003-2 (IDOR con el primer recurso con dueño, en 3A) |
+| Métricas medibles hoy | A-09, A-11 y embudo «Registro» (A-01 cuando exista el onboarding). A-13: cobertura de 92% a 97% en la lógica. A-14: velocidad de 17 SP |
+
+## Reporte de avance · Iteración 3A
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-005, HU-006, HU-007, HU-008 (13 SP). Acumulado: 9 HU, 30 SP |
+| Casos que se completan | QA-001-1 (registro → onboarding) y QA-003-2 (IDOR sobre productos: 404 igual que un id inexistente) |
+| Eventos nuevos en el bus | `OnboardingPasoCompletado` (por paso) y `OnboardingCompletado` (con el resumen de los datos para svc-inteligencia) |
+| Métricas medibles hoy | A-01 (onboarding completo) y embudo «Onboarding completo» |
+| Fuera de alcance | Subir fotos (por ahora se pega un enlace; Iteración 5). El escaneo y el plan llegan en la 3B |
+
+## Reporte de avance · Iteración 3B
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-009, HU-010, HU-011, HU-012 (23 SP). Acumulado: 13 HU, 53 SP |
+| Servicio nuevo | svc-inteligencia: API (8003) + worker. Consume `OnboardingCompletado`; publica `AnalisisCompletado`, `AnalisisFallido` y `LlamadaIARealizada` |
+| IA | `FakeAIProvider` (QA) o `GeminiProvider` (Gemini API, nivel gratuito) según `IA_PROVEEDOR`. El radar usa el dataset semilla (30 reposterías ficticias, «Datos de demostración»). Cambiar de proveedor no toca la capa de servicios |
+| Métricas nuevas | A-10 (latencia p95 de la IA) y A-12 (tasa de fallo de la IA) en el panel admin; embudo «Análisis completado» |
+| Cambios al modelo de datos | `analisis`: `usuario_id` (anti-IDOR), `etapa` e `intentos`. `posicionamientos`: `puntos` (jsonb). Contrato: `POST /analisis/{{id}}/ampliar` y campos `radio_km`, `fuente`, `centro_lat`, `centro_lng` |
+
+## Reporte de avance · Iteración 3C
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-013, HU-014, HU-015, HU-016 (21 SP). Acumulado: 17 HU, 74 SP (66%). Velocidad: 17, 13, 23 y 21 SP |
+| Flujo | Al terminar el análisis, el worker genera las promociones y la versión 1 del plan. Ajustar y regenerar responden 202 y la web hace polling. Aprobar publica `PlanAprobado` |
+| Reglas | RN-03: inversión ≤ mínimo(presupuesto, 20% del capital), 15% reservado para promociones. RN-04: 5 cambios por plan y por día (hora de Lima). El ajuste «sin delivery» se verifica: si la IA lo ignora, se reintenta |
+| Métricas nuevas | A-02 (tiempo al primer plan) y A-03 (aprobación) ya tienen datos; A-04 (ajustes por plan aprobado) se calcula desde esta iteración. Embudo «Plan generado» y «Plan aprobado» |
+| Cambios al modelo de datos | Migración `0002_plan`: `planes.usuario_id`, `generando_desde`, `error_codigo`, un plan por análisis y `acciones.canal`. Contrato: `POST /planes` y campos nuevos en `Plan`, `Inversion` y `Promocion` (51 endpoints) |
+| Decisiones | ADR-019, ADR-020 y ADR-021 (aprobadas con el VISTO BUENO del 04/12/2026) |
+| Fuera de alcance | Exportar megaprompt (HU-017, Iteración 4): el botón se habilita al aprobar y avisa que llega en la 4. La meta en svc-negocio llega con la HU-019 |
+
+## Reporte de avance · Iteración 4A
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-017, HU-018, HU-019 (12 SP). Acumulado: 20 HU, 86 SP (77%). Velocidad: 17, 13, 23, 21 y 12 SP |
+| Megaprompt | 8 secciones con los datos guardados del análisis y del plan (ADR-022). Vista previa en vivo sin guardar; «Generar» guarda en el historial y publica `MegapromptExportado` (A-05). Solo para planes aprobados (409 «Aprueba tu plan para exportarlo») |
+| Seguimiento | `negocio-worker` consume `PlanAprobado` (ahora con la inversión por semana y la estrategia principal). Cada venta es un pedido; la serie real contra meta y la sugerencia de refuerzo (desde la semana 3, < 70%) salen de reglas puras |
+| Métricas nuevas | A-05 con datos, A-16 (mediana del avance por negocio, informativa) y embudo «Megaprompt exportado» |
+| Cambios al modelo de datos | Negocio: migración `0002_seguimiento` (`metas_plan.estrategia_principal`, `aprobado_at`, tabla `metas_semana`, índice de ventas por plan). Contrato: `?vista_previa=true`, `Seguimiento` y `Megaprompt` ampliados, `PlanAprobado` con 2 campos opcionales |
+| Decisiones | ADR-022 (aprobada con el VISTO BUENO del 04/12/2026) |
+
+## Ajuste · Proveedor de IA (aprobado el 05/12/2026)
+| Indicador | Valor |
+|---|---|
+| Cambio | `svc-inteligencia` usa la Gemini API de AI Studio en nivel gratuito (`GeminiProvider`) en lugar de Vertex AI. `IA_PROVEEDOR` elige `fake` (QA) o `gemini` |
+| Motivo | El PO no tiene créditos educativos; el crédito de US$300 no cubre la Gemini API de AI Studio y la prueba de Google Cloud pide un prepago de PEN 100 |
+| Seguridad | La key vive en la variable de entorno de usuario `GEMINI_API_KEY`: nunca en el repo, en `.env` ni en el compose. `publicar.ps1` bloquea commits con una API key de Google |
+| Privacidad | El nombre del negocio no viaja a la IA (RN-06); el piloto SUS usa negocios de demostración |
+| Radar | Sigue con el dataset semilla (ADR-014). Foursquare Places queda como alternativa después de la 4B |
+| Pruebas | 14 unitarias nuevas de svc-inteligencia (94 en total). Regresión con fake sin cambios. Prueba real 4/4: análisis en 12 s, plan en 6.7 s y llamadas de 2.4 a 4.9 s (A-10) |
+| Decisiones | ADR-007, ADR-013 y ADR-014 revisadas (aprobadas con el VISTO BUENO del 05/12/2026) |
+
+## Reporte de avance · Iteración 4B
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-020, HU-021, HU-022, HU-023, HU-024 (21 SP). Acumulado: 25 HU, 107 SP (96%). Velocidad: 17, 13, 23, 21, 12 y 21 SP. QA 19/19 |
+| Servicio nuevo | **svc-marketplace** (puerto 8004) + `marketplace-worker`. Seed: 6 aliados de demostración (ficticios) y un anuncio activo para «Lima Norte» |
+| Cotizaciones (HU-020, HU-021) | pendiente → respondida → aceptada → cerrada. Al cerrar se calcula la comisión con el % vigente (RN-01: 10%) y se copia al trabajo. Anti-IDOR: una solicitud ajena responde 404 |
+| Anuncios (HU-022, HU-023) | Borrador o «En revisión»; mínimo S/ 20 por semana (RN-02, también `CHECK` en la BD). Máximo 2 por pantalla, de la zona del negocio, de aliados distintos y rotando por impresiones; siempre «Patrocinado» (RN-05). Impresión y clic se registran para el CTR |
+| Moderación (HU-024) | El admin aprueba (activo por N semanas) o rechaza con motivo obligatorio; el aliado ve el resultado en su panel. El admin activa o desactiva usuarios: se cierran sus sesiones y el aliado desaparece del marketplace (`UsuarioEstadoCambiado`) |
+| Métricas nuevas | A-07 (comisiones, S/, informativa), A-08 (CTR, meta ≥ 1%) y embudo «Aliado contratado». A-06 con datos |
+| Cambios al modelo de datos | Marketplace: migración `0001_marketplace_inicial` (esquema v1 + `clientes` y `anuncios.revisado_at`). Identidad: sin migración. Contrato: 55 endpoints (+`GET /solicitudes/{{id}}`, `/aceptar`, `/anuncios/{{id}}/enviar`, `GET /admin/usuarios`) y 20 eventos (+`UsuarioEstadoCambiado`) |
+| Decisiones | ADR-023 (aprobada con el VISTO BUENO del 05/12/2026) |
+| Fuera de alcance | Edición del perfil del aliado y «Mis servicios»; pasarela de pago real del anuncio (la demo lo indica) |
+
+## Reporte de avance · Iteración 5
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-026 (Must, 2 SP) y HU-027 (Should, 3 SP). Acumulado: 27 HU, 112 SP (100% del backlog). Velocidad: 17, 13, 23, 21, 12, 21 y 5 SP. QA 10/10 |
+| Errores (HU-026) | Toda pantalla con datos muestra la pantalla 25: mensaje para la persona, «Reintentar», «Volver al inicio» y el código (`ANL-SIN`, `HTTP-503`, `RED-000`). Sin trazas internas. Límite de error global (`error.tsx`) y 404 amable. La pantalla 24 muestra el avance del onboarding («Llevas X de 4 pasos») |
+| Configuración (HU-027) | Pantalla 23 con pestañas Perfil (nombre), Mi negocio (nombre, distrito y capital; solo emprendedor) y Privacidad. Al guardar se sugiere regenerar: `POST /negocio/reanalizar` vuelve a publicar `OnboardingCompletado` y el plan anterior se archiva. Editar después del onboarding publica `NegocioActualizado` |
+| Eliminar cuenta | Confirmación escribiendo el correo («El correo no coincide» si no coincide). Ver ADR-024: baja lógica en identidad y negocio, borrado físico en inteligencia |
+| Cambios al modelo de datos | Sin migraciones. Contrato: 56 endpoints (+`POST /negocio/reanalizar`). `UsuarioEliminado` ahora lo consumen negocio e inteligencia |
+| Decisiones | ADR-024 (aprobada con el VISTO BUENO del 05/12/2026) |
+| Fuera de alcance | Cambiar el correo o la contraseña; edición del perfil del aliado |
 
 ## Próximo paso exacto
-Tras el VISTO BUENO de la 1B: **Iteración 2**. Tareas TT-01 a TT-07 (monorepo, gateway, librería común, CI, layout web, GCP y seeds) y las HU-001 a HU-004 y HU-025, en la rama `iteracion-2`.
+1. El PO publica con `PUBLICAR_ITERACION_5.bat` (rama `iteracion-5`) y escribe «listo». Se revisa `logs/publicar.log`.
+2. PR de `iteracion-5` hacia `develop` y revisión del CI en GitHub.
+3. **Iteración 6:** despliegue (Render, Vercel, Neon, Upstash) con la Gemini API.
 """
 
 if __name__ == "__main__":

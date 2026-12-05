@@ -33,6 +33,7 @@ erDiagram
     uuid aprobado_por
     timestamptz inicia_at
     timestamptz termina_at
+    timestamptz revisado_at
     timestamptz created_at
     timestamptz updated_at
   }
@@ -40,6 +41,14 @@ erDiagram
     smallint id PK
     varchar codigo
     varchar nombre
+  }
+  clientes {
+    uuid usuario_id PK
+    uuid negocio_id
+    varchar nombre
+    varchar distrito
+    varchar rubro
+    timestamptz updated_at
   }
   comisiones {
     uuid id PK

@@ -1,0 +1,149 @@
+# Rumbo · entorno local y de demo (Iteración 4B + Gemini API)
+# Uso (desde la raíz del repo):  docker compose -f infra/docker-compose.yml --env-file .env up --build
+name: rumbo
+
+x-svc-env: &svc-env
+  REDIS_URL: redis://redis:6379/0
+  JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rumbo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      IDENTIDAD_DB_PASSWORD: ${IDENTIDAD_DB_PASSWORD}
+      TELEMETRIA_DB_PASSWORD: ${TELEMETRIA_DB_PASSWORD}
+      NEGOCIO_DB_PASSWORD: ${NEGOCIO_DB_PASSWORD:-negocio_app}
+      INTELIGENCIA_DB_PASSWORD: ${INTELIGENCIA_DB_PASSWORD:-inteligencia_app}
+      MARKETPLACE_DB_PASSWORD: ${MARKETPLACE_DB_PASSWORD:-marketplace_app}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rumbo"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  identidad:
+    build: { context: .., dockerfile: services/identidad/Dockerfile }
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://identidad_app:${IDENTIDAD_DB_PASSWORD}@postgres:5432/rumbo
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
+      COOKIE_SECURE: "false"
+      SEED_PASSWORD: ${SEED_PASSWORD}
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8001:8001"]
+
+  negocio:
+    build: { context: .., dockerfile: services/negocio/Dockerfile }
+    environment: &negocio-env
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://negocio_app:${NEGOCIO_DB_PASSWORD:-negocio_app}@postgres:5432/rumbo
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8002:8002"]
+
+  # Consume PlanAprobado y guarda la meta del plan (HU-019). Espera a que la API haya corrido la migración.
+  negocio-worker:
+    build: { context: .., dockerfile: services/negocio/Dockerfile }
+    command: ["sh", "-c", "until python -c \"import urllib.request; urllib.request.urlopen('http://negocio:8002/health', timeout=3)\" 2>/dev/null; do sleep 2; done; exec python -m app.consumidor"]
+    environment:
+      <<: *negocio-env
+      CONSUMIDOR_NOMBRE: negocio-worker-1
+    depends_on: { negocio: { condition: service_started } }
+    restart: on-failure
+
+  inteligencia:
+    build: { context: .., dockerfile: services/inteligencia/Dockerfile }
+    environment: &inteligencia-env
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://inteligencia_app:${INTELIGENCIA_DB_PASSWORD:-inteligencia_app}@postgres:5432/rumbo
+      # fake (por defecto, QA) o gemini (INICIAR_RUMBO_GEMINI.bat). ADR-013
+      IA_PROVEEDOR: ${IA_PROVEEDOR:-fake}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-3.5-flash-lite}
+      # Sin valor a propósito: Docker la toma del entorno del proceso que lanza compose. Nunca se escribe aquí.
+      GEMINI_API_KEY:
+      IA_DEMORA_ETAPA_S: "1.5"
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8003:8003"]
+
+  inteligencia-worker:
+    build: { context: .., dockerfile: services/inteligencia/Dockerfile }
+    command: ["python", "-m", "app.consumidor"]
+    environment:
+      <<: *inteligencia-env
+      CONSUMIDOR_NOMBRE: inteligencia-worker-1
+    depends_on: { inteligencia: { condition: service_started } }
+    restart: on-failure
+
+  # Iteración 4B: aliados, cotizaciones, comisiones (RN-01) y anuncios (RN-02, RN-05). Seed: aliados de demostración.
+  marketplace:
+    build: { context: .., dockerfile: services/marketplace/Dockerfile }
+    environment: &marketplace-env
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://marketplace_app:${MARKETPLACE_DB_PASSWORD:-marketplace_app}@postgres:5432/rumbo
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8004:8004"]
+
+  # Consume UsuarioRegistrado, UsuarioEstadoCambiado, UsuarioEliminado y OnboardingCompletado. Espera la migración.
+  marketplace-worker:
+    build: { context: .., dockerfile: services/marketplace/Dockerfile }
+    command: ["sh", "-c", "until python -c \"import urllib.request; urllib.request.urlopen('http://marketplace:8004/health', timeout=3)\" 2>/dev/null; do sleep 2; done; exec python -m app.consumidor"]
+    environment:
+      <<: *marketplace-env
+      CONSUMIDOR_NOMBRE: marketplace-worker-1
+    depends_on: { marketplace: { condition: service_started } }
+    restart: on-failure
+
+  telemetria:
+    build: { context: .., dockerfile: services/telemetria/Dockerfile }
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://telemetria_app:${TELEMETRIA_DB_PASSWORD}@postgres:5432/rumbo
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8006:8006"]
+
+  telemetria-worker:
+    build: { context: .., dockerfile: services/telemetria/Dockerfile }
+    command: ["python", "-m", "app.consumidor"]
+    environment:
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://telemetria_app:${TELEMETRIA_DB_PASSWORD}@postgres:5432/rumbo
+      CONSUMIDOR_NOMBRE: telemetria-worker-1
+    depends_on: { telemetria: { condition: service_started } }
+    restart: on-failure
+
+  gateway:
+    build: { context: .., dockerfile: services/gateway/Dockerfile }
+    environment:
+      <<: *svc-env
+      IDENTIDAD_URL: http://identidad:8001
+      TELEMETRIA_URL: http://telemetria:8006
+      NEGOCIO_URL: http://negocio:8002
+      INTELIGENCIA_URL: http://inteligencia:8003
+      MARKETPLACE_URL: http://marketplace:8004
+      CORS_ORIGENES: http://localhost:3000
+    depends_on: [identidad, negocio, inteligencia, marketplace, telemetria]
+    ports: ["8000:8000"]
+
+  web:
+    build: { context: ../apps/web, args: { GATEWAY_URL: "http://gateway:8000" } }
+    environment:
+      GATEWAY_URL: http://gateway:8000
+    depends_on: [gateway]
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:

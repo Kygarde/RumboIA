@@ -123,6 +123,12 @@
                 "radio_km": {
                   "type": "number"
                 },
+                "centro_lat": {
+                  "type": "number"
+                },
+                "centro_lng": {
+                  "type": "number"
+                },
                 "distrito_respaldo": {
                   "type": [
                     "string",

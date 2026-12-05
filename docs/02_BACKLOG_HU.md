@@ -1,6 +1,6 @@
 # 02 · Backlog de Historias de Usuario y RNF
 
-Proyecto **Rumbo** · Iteración 1A · Actualizado: 01/12/2026 · Estado: **pendiente de VISTO BUENO**
+Proyecto **Rumbo** · Iteración 1A · Actualizado: 05/12/2026 · Estado: **pendiente de VISTO BUENO**
 
 ## 1. Stakeholders
 | Stakeholder | Tipo | Interés principal | Influencia | Cómo participa |
@@ -11,8 +11,8 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: 01/12/2026 · Estado: **pend
 | Profesor del curso | Evaluador / sponsor académico | Valor de negocio, aplicación de ágil, métricas | Muy alta | Revisión de entregables y exposición |
 | Equipo de generación de contenido (otro grupo del curso) | Consumidor del megaprompt | Recibir un insumo estructurado para crear contenido | Media | Usa el megaprompt exportado (EP-05) |
 | Clientes finales del emprendedor | Indirecto | Mejores productos, promociones y canales | Baja | Su comportamiento se refleja en las reseñas y las ventas |
-| Google Cloud (Vertex AI / Gemini) | Proveedor tecnológico | — | Media | Motor de IA, sujeto a cuotas y créditos |
-| Equipo de desarrollo (Giancarlo, César y Ernesto) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
+| Google (Gemini API en AI Studio) | Proveedor tecnológico | — | Media | Motor de IA, sujeto a los límites del nivel gratuito |
+| Equipo de desarrollo (Giancarlo Aguirre, César Dionicio y Ernesto Salazar) | Equipo Scrum | Entregar el MVP a tiempo con calidad | Alta | Desarrollo, QA y documentación |
 
 ## 2. Proceso de negocio principal: asesoría estratégica virtual automatizada
 ```mermaid
@@ -51,33 +51,33 @@ flowchart LR
 
 | ID | Épica | Narrativa (resumen) | MoSCoW | SP | Iter. | Responsable | Estado |
 |---|---|---|---|---|---|---|---|
-| HU-001 | EP-01 | Como visitante, quiero registrarme eligiendo si soy emprendedor o aliado | Must | 3 | 2 | Giancarlo | Pendiente |
-| HU-002 | EP-01 | Como usuario registrado, quiero iniciar sesión con correo y contraseña | Must | 3 | 2 | Giancarlo | Pendiente |
-| HU-003 | EP-01 | Como usuario, quiero que el sistema restrinja cada pantalla y endpoint según mi rol | Must | 5 | 2 | Giancarlo | Pendiente |
-| HU-004 | EP-01 | Como usuario, quiero cerrar sesión | Should | 1 | 2 | Giancarlo | Pendiente |
-| HU-005 | EP-02 | Como emprendedor, quiero registrar el perfil de mi negocio (nombre, rubro, distrito, antigüedad y canales de venta) | Must | 3 | 3A | César | Pendiente |
-| HU-006 | EP-02 | Como emprendedor, quiero cargar mi catálogo con costo, precio y foto de cada producto | Must | 5 | 3A | César | Pendiente |
-| HU-007 | EP-02 | Como emprendedor, quiero declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo | Must | 2 | 3A | César | Pendiente |
-| HU-008 | EP-02 | Como emprendedor, quiero definir en un mapa mi zona y el radio de búsqueda de competencia | Must | 3 | 3A | César | Pendiente |
-| HU-009 | EP-03 | Como emprendedor, quiero que el sistema escanee la competencia cercana y me muestre el progreso por etapas | Must | 8 | 3B | Giancarlo | Pendiente |
-| HU-010 | EP-03 | Como emprendedor, quiero ver un radar de competidores clasificados por nivel de amenaza | Must | 5 | 3B | César | Pendiente |
-| HU-011 | EP-03 | Como emprendedor, quiero ver mi posición en una matriz de precio contra calidad percibida | Must | 5 | 3B | Ernesto | Pendiente |
-| HU-012 | EP-03 | Como emprendedor, quiero recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos | Must | 5 | 3B | Ernesto | Pendiente |
-| HU-013 | EP-04 | Como emprendedor, quiero obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas | Must | 8 | 3C | Ernesto | Pendiente |
-| HU-014 | EP-04 | Como emprendedor, quiero aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?» | Must | 5 | 3C | Ernesto | Pendiente |
-| HU-015 | EP-04 | Como emprendedor, quiero ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado | Must | 3 | 3C | Ernesto | Pendiente |
-| HU-016 | EP-04 | Como emprendedor, quiero recibir promociones concretas basadas en la competencia y en reseñas públicas | Should | 5 | 3C | Ernesto | Pendiente |
-| HU-017 | EP-05 | Como emprendedor, quiero exportar mi plan aprobado como un megaprompt estructurado en 8 secciones | Must | 5 | 4 | Ernesto | Pendiente |
-| HU-018 | EP-05 | Como emprendedor, quiero ver mis exportaciones anteriores | Could | 2 | 4 | Ernesto | Pendiente |
-| HU-019 | EP-06 | Como emprendedor, quiero registrar mis ventas y compararlas con la meta del plan | Should | 5 | 4 | César | Pendiente |
-| HU-020 | EP-07 | Como emprendedor, quiero buscar aliados por categoría y pedirles una cotización | Should | 5 | 4 | César | Pendiente |
-| HU-021 | EP-07 | Como aliado, quiero gestionar mis solicitudes y marcar trabajos cerrados con su monto | Should | 5 | 4 | Giancarlo | Pendiente |
-| HU-022 | EP-07 | Como aliado, quiero crear un anuncio patrocinado con público, duración y presupuesto | Could | 5 | 4 | Giancarlo | Pendiente |
-| HU-023 | EP-07 | Como emprendedor, quiero ver anuncios patrocinados relevantes, claramente etiquetados | Could | 3 | 4 | César | Pendiente |
-| HU-024 | EP-08 | Como administrador, quiero aprobar o rechazar anuncios y activar o desactivar usuarios | Should | 3 | 4 | Giancarlo | Pendiente |
-| HU-025 | EP-08 | Como administrador, quiero ver un panel de métricas de producto y técnicas con datos reales | Must | 5 | 2 | Giancarlo | Pendiente |
-| HU-026 | EP-09 | Como usuario, quiero ver estados vacíos y de error claros, con una salida en cada caso | Must | 2 | 5 | César | Pendiente |
-| HU-027 | EP-09 | Como usuario, quiero editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta | Should | 3 | 5 | César | Pendiente |
+| HU-001 | EP-01 | Como visitante, quiero registrarme eligiendo si soy emprendedor o aliado | Must | 3 | 2 | Giancarlo Aguirre | Aprobada |
+| HU-002 | EP-01 | Como usuario registrado, quiero iniciar sesión con correo y contraseña | Must | 3 | 2 | Giancarlo Aguirre | Aprobada |
+| HU-003 | EP-01 | Como usuario, quiero que el sistema restrinja cada pantalla y endpoint según mi rol | Must | 5 | 2 | Giancarlo Aguirre | Aprobada |
+| HU-004 | EP-01 | Como usuario, quiero cerrar sesión | Should | 1 | 2 | Giancarlo Aguirre | Aprobada |
+| HU-005 | EP-02 | Como emprendedor, quiero registrar el perfil de mi negocio (nombre, rubro, distrito, antigüedad y canales de venta) | Must | 3 | 3A | César Dionicio | Aprobada |
+| HU-006 | EP-02 | Como emprendedor, quiero cargar mi catálogo con costo, precio y foto de cada producto | Must | 5 | 3A | César Dionicio | Aprobada |
+| HU-007 | EP-02 | Como emprendedor, quiero declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo | Must | 2 | 3A | César Dionicio | Aprobada |
+| HU-008 | EP-02 | Como emprendedor, quiero definir en un mapa mi zona y el radio de búsqueda de competencia | Must | 3 | 3A | César Dionicio | Aprobada |
+| HU-009 | EP-03 | Como emprendedor, quiero que el sistema escanee la competencia cercana y me muestre el progreso por etapas | Must | 8 | 3B | Giancarlo Aguirre | Aprobada |
+| HU-010 | EP-03 | Como emprendedor, quiero ver un radar de competidores clasificados por nivel de amenaza | Must | 5 | 3B | César Dionicio | Aprobada |
+| HU-011 | EP-03 | Como emprendedor, quiero ver mi posición en una matriz de precio contra calidad percibida | Must | 5 | 3B | Ernesto Salazar | Aprobada |
+| HU-012 | EP-03 | Como emprendedor, quiero recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos | Must | 5 | 3B | Ernesto Salazar | Aprobada |
+| HU-013 | EP-04 | Como emprendedor, quiero obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas | Must | 8 | 3C | Ernesto Salazar | Aprobada |
+| HU-014 | EP-04 | Como emprendedor, quiero aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?» | Must | 5 | 3C | Ernesto Salazar | Aprobada |
+| HU-015 | EP-04 | Como emprendedor, quiero ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado | Must | 3 | 3C | Ernesto Salazar | Aprobada |
+| HU-016 | EP-04 | Como emprendedor, quiero recibir promociones concretas basadas en la competencia y en reseñas públicas | Should | 5 | 3C | Ernesto Salazar | Aprobada |
+| HU-017 | EP-05 | Como emprendedor, quiero exportar mi plan aprobado como un megaprompt estructurado en 8 secciones | Must | 5 | 4A | Ernesto Salazar | Aprobada |
+| HU-018 | EP-05 | Como emprendedor, quiero ver mis exportaciones anteriores | Could | 2 | 4A | Ernesto Salazar | Aprobada |
+| HU-019 | EP-06 | Como emprendedor, quiero registrar mis ventas y compararlas con la meta del plan | Should | 5 | 4A | César Dionicio | Aprobada |
+| HU-020 | EP-07 | Como emprendedor, quiero buscar aliados por categoría y pedirles una cotización | Should | 5 | 4B | César Dionicio | Aprobada |
+| HU-021 | EP-07 | Como aliado, quiero gestionar mis solicitudes y marcar trabajos cerrados con su monto | Should | 5 | 4B | Giancarlo Aguirre | Aprobada |
+| HU-022 | EP-07 | Como aliado, quiero crear un anuncio patrocinado con público, duración y presupuesto | Could | 5 | 4B | Giancarlo Aguirre | Aprobada |
+| HU-023 | EP-07 | Como emprendedor, quiero ver anuncios patrocinados relevantes, claramente etiquetados | Could | 3 | 4B | César Dionicio | Aprobada |
+| HU-024 | EP-08 | Como administrador, quiero aprobar o rechazar anuncios y activar o desactivar usuarios | Should | 3 | 4B | Giancarlo Aguirre | Aprobada |
+| HU-025 | EP-08 | Como administrador, quiero ver un panel de métricas de producto y técnicas con datos reales | Must | 5 | 2 | Giancarlo Aguirre | Aprobada |
+| HU-026 | EP-09 | Como usuario, quiero ver estados vacíos y de error claros, con una salida en cada caso | Must | 2 | 5 | César Dionicio | Aprobada |
+| HU-027 | EP-09 | Como usuario, quiero editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta | Should | 3 | 5 | César Dionicio | Aprobada |
 
 ### Fuera del alcance del MVP
 | Funcionalidad | Prioridad | Motivo |
@@ -94,20 +94,21 @@ flowchart LR
 | 3A | HU-005, HU-006, HU-007, HU-008 | 13 |
 | 3B | HU-009, HU-010, HU-011, HU-012 | 23 |
 | 3C | HU-013, HU-014, HU-015, HU-016 | 21 |
-| 4 | HU-017, HU-018, HU-019, HU-020, HU-021, HU-022, HU-023, HU-024 | 33 |
+| 4A | HU-017, HU-018, HU-019 | 12 |
+| 4B | HU-020, HU-021, HU-022, HU-023, HU-024 | 21 |
 | 5 | HU-026, HU-027 | 5 |
 
 ## 6. División de tareas del equipo (propuesta)
 | Integrante | HU asignadas | SP |
 |---|---|---|
-| César | HU-005, HU-006, HU-007, HU-008, HU-010, HU-019, HU-020, HU-023, HU-026, HU-027 | 36 |
-| Ernesto | HU-011, HU-012, HU-013, HU-014, HU-015, HU-016, HU-017, HU-018 | 38 |
-| Giancarlo | HU-001, HU-002, HU-003, HU-004, HU-009, HU-021, HU-022, HU-024, HU-025 | 38 |
+| César Dionicio | HU-005, HU-006, HU-007, HU-008, HU-010, HU-019, HU-020, HU-023, HU-026, HU-027 | 36 |
+| Ernesto Salazar | HU-011, HU-012, HU-013, HU-014, HU-015, HU-016, HU-017, HU-018 | 38 |
+| Giancarlo Aguirre | HU-001, HU-002, HU-003, HU-004, HU-009, HU-021, HU-022, HU-024, HU-025 | 38 |
 
-- **Giancarlo · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
-- **César · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
-- **Ernesto · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
-- **Roles Scrum:** Product Owner: Giancarlo. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
+- **Giancarlo Aguirre · Backend y seguridad:** autenticación, RBAC, telemetría base, escaneo de competencia, panel de aliados y anuncios.
+- **César Dionicio · Frontend y UX:** onboarding, radar, marketplace, seguimiento y estados transversales.
+- **Ernesto Salazar · IA, métricas y documentación:** prompts y servicio de IA, posicionamiento, 4P, plan, exportación del megaprompt, `/docs` y protocolo piloto.
+- **Roles Scrum:** Product Owner: Giancarlo Aguirre. Scrum Master: rotativo por iteración. Todos hacen QA cruzado: ningún integrante aprueba su propia HU.
 
 ## 7. Definición de Terminado (DoD), común a todas las HU
 - [ ] Código revisado por otro integrante (pull request aprobado).
@@ -125,7 +126,7 @@ flowchart LR
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 2 | Giancarlo | `02_registro` | A-01, A-15 | Pendiente |
+| Must | 3 | 2 | Giancarlo Aguirre | `02_registro` | A-01, A-15 | Aprobada |
 
 ```gherkin
 Característica: Registrarme eligiendo si soy emprendedor o aliado
@@ -147,7 +148,7 @@ Característica: Registrarme eligiendo si soy emprendedor o aliado
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 2 | Giancarlo | `03_login` | A-09, A-11 | Pendiente |
+| Must | 3 | 2 | Giancarlo Aguirre | `03_login` | A-09, A-11 | Aprobada |
 
 ```gherkin
 Característica: Iniciar sesión con correo y contraseña
@@ -169,7 +170,7 @@ Característica: Iniciar sesión con correo y contraseña
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 2 | Giancarlo | `09_dashboard_emprendedor`, `20_panel_aliado`, `22_panel_admin` | A-11 | Pendiente |
+| Must | 5 | 2 | Giancarlo Aguirre | `09_dashboard_emprendedor`, `20_panel_aliado`, `22_panel_admin` | A-11 | Aprobada |
 
 ```gherkin
 Característica: Que el sistema restrinja cada pantalla y endpoint según mi rol
@@ -191,7 +192,7 @@ Característica: Que el sistema restrinja cada pantalla y endpoint según mi rol
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 1 | 2 | Giancarlo | `09_dashboard_emprendedor`, `03_login` | — | Pendiente |
+| Should | 1 | 2 | Giancarlo Aguirre | `09_dashboard_emprendedor`, `03_login` | — | Aprobada |
 
 ```gherkin
 Característica: Cerrar sesión
@@ -215,7 +216,7 @@ Característica: Cerrar sesión
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 3A | César | `04_onboarding_perfil_negocio`, `24_estado_vacio_sin_plan` | A-01, A-02 | Pendiente |
+| Must | 3 | 3A | César Dionicio | `04_onboarding_perfil_negocio`, `24_estado_vacio_sin_plan` | A-01, A-02 | Aprobada |
 
 ```gherkin
 Característica: Registrar el perfil de mi negocio (nombre, rubro, distrito, antigüedad y canales de venta)
@@ -237,7 +238,7 @@ Característica: Registrar el perfil de mi negocio (nombre, rubro, distrito, ant
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3A | César | `05_onboarding_catalogo` | A-01 | Pendiente |
+| Must | 5 | 3A | César Dionicio | `05_onboarding_catalogo` | A-01 | Aprobada |
 
 ```gherkin
 Característica: Cargar mi catálogo con costo, precio y foto de cada producto
@@ -259,7 +260,7 @@ Característica: Cargar mi catálogo con costo, precio y foto de cada producto
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 2 | 3A | César | `06_onboarding_capital_metas` | A-01 | Pendiente |
+| Must | 2 | 3A | César Dionicio | `06_onboarding_capital_metas` | A-01 | Aprobada |
 
 ```gherkin
 Característica: Declarar mi capital disponible, mi presupuesto mensual de marketing y mi objetivo
@@ -281,7 +282,7 @@ Característica: Declarar mi capital disponible, mi presupuesto mensual de marke
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 3A | César | `07_onboarding_competencia_zona` | A-01, A-02 | Pendiente |
+| Must | 3 | 3A | César Dionicio | `07_onboarding_competencia_zona` | A-01, A-02 | Aprobada |
 
 ```gherkin
 Característica: Definir en un mapa mi zona y el radio de búsqueda de competencia
@@ -305,7 +306,7 @@ Característica: Definir en un mapa mi zona y el radio de búsqueda de competenc
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 8 | 3B | Giancarlo | `08_analisis_en_progreso`, `25_estado_error` | A-02, A-10, A-12 | Pendiente |
+| Must | 8 | 3B | Giancarlo Aguirre | `08_analisis_en_progreso`, `25_estado_error` | A-02, A-10, A-12 | Aprobada |
 
 ```gherkin
 Característica: Que el sistema escanee la competencia cercana y me muestre el progreso por etapas
@@ -327,7 +328,7 @@ Característica: Que el sistema escanee la competencia cercana y me muestre el p
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3B | César | `10_radar_competencia`, `24_estado_vacio_sin_plan` | — | Pendiente |
+| Must | 5 | 3B | César Dionicio | `10_radar_competencia`, `24_estado_vacio_sin_plan` | — | Aprobada |
 
 ```gherkin
 Característica: Ver un radar de competidores clasificados por nivel de amenaza
@@ -349,7 +350,7 @@ Característica: Ver un radar de competidores clasificados por nivel de amenaza
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3B | Ernesto | `11_mapa_posicionamiento` | — | Pendiente |
+| Must | 5 | 3B | Ernesto Salazar | `11_mapa_posicionamiento` | — | Aprobada |
 
 ```gherkin
 Característica: Ver mi posición en una matriz de precio contra calidad percibida
@@ -371,7 +372,7 @@ Característica: Ver mi posición en una matriz de precio contra calidad percibi
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3B | Ernesto | `12_analisis_4p`, `25_estado_error` | A-10, A-12 | Pendiente |
+| Must | 5 | 3B | Ernesto Salazar | `12_analisis_4p`, `25_estado_error` | A-10, A-12 | Aprobada |
 
 ```gherkin
 Característica: Recibir un diagnóstico de Producto, Precio, Plaza y Promoción con puntaje y hallazgos
@@ -395,7 +396,7 @@ Característica: Recibir un diagnóstico de Producto, Precio, Plaza y Promoción
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 8 | 3C | Ernesto | `13_plan_estrategico` | A-02, A-10 | Pendiente |
+| Must | 8 | 3C | Ernesto Salazar | `13_plan_estrategico` | A-02, A-10 | Aprobada |
 
 ```gherkin
 Característica: Obtener un plan estratégico con objetivo, estrategias por P y cronograma de 4 semanas
@@ -417,7 +418,7 @@ Característica: Obtener un plan estratégico con objetivo, estrategias por P y 
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 3C | Ernesto | `13_plan_estrategico`, `14_ajuste_plan` | A-03, A-04 | Pendiente |
+| Must | 5 | 3C | Ernesto Salazar | `13_plan_estrategico`, `14_ajuste_plan` | A-03, A-04 | Aprobada |
 
 ```gherkin
 Característica: Aprobar, ajustar o regenerar el plan respondiendo «¿Te parece este plan?»
@@ -439,7 +440,7 @@ Característica: Aprobar, ajustar o regenerar el plan respondiendo «¿Te parece
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 3 | 3C | Ernesto | `15_recomendacion_inversion` | — | Pendiente |
+| Must | 3 | 3C | Ernesto Salazar | `15_recomendacion_inversion` | — | Aprobada |
 
 ```gherkin
 Característica: Ver cuánto invertir este mes, cómo repartirlo por canal y el retorno estimado
@@ -461,7 +462,7 @@ Característica: Ver cuánto invertir este mes, cómo repartirlo por canal y el 
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 3C | Ernesto | `16_promociones_sugeridas` | — | Pendiente |
+| Should | 5 | 3C | Ernesto Salazar | `16_promociones_sugeridas` | — | Aprobada |
 
 ```gherkin
 Característica: Recibir promociones concretas basadas en la competencia y en reseñas públicas
@@ -485,7 +486,7 @@ Característica: Recibir promociones concretas basadas en la competencia y en re
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 4 | Ernesto | `13_plan_estrategico`, `26_exportar_plan_megaprompt` | A-05 | Pendiente |
+| Must | 5 | 4A | Ernesto Salazar | `13_plan_estrategico`, `26_exportar_plan_megaprompt` | A-05 | Aprobada |
 
 ```gherkin
 Característica: Exportar mi plan aprobado como un megaprompt estructurado en 8 secciones
@@ -507,7 +508,7 @@ Característica: Exportar mi plan aprobado como un megaprompt estructurado en 8 
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Could | 2 | 4 | Ernesto | `26_exportar_plan_megaprompt` | A-05 | Pendiente |
+| Could | 2 | 4A | Ernesto Salazar | `26_exportar_plan_megaprompt` | A-05 | Aprobada |
 
 ```gherkin
 Característica: Ver mis exportaciones anteriores
@@ -531,7 +532,7 @@ Característica: Ver mis exportaciones anteriores
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 4 | César | `19_seguimiento_metricas` | A-16 | Pendiente |
+| Should | 5 | 4A | César Dionicio | `19_seguimiento_metricas` | A-16 | Aprobada |
 
 ```gherkin
 Característica: Registrar mis ventas y compararlas con la meta del plan
@@ -555,7 +556,7 @@ Característica: Registrar mis ventas y compararlas con la meta del plan
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 4 | César | `17_marketplace_aliados`, `18_solicitud_cotizacion` | A-06 | Pendiente |
+| Should | 5 | 4B | César Dionicio | `17_marketplace_aliados`, `18_solicitud_cotizacion` | A-06 | Aprobada |
 
 ```gherkin
 Característica: Buscar aliados por categoría y pedirles una cotización
@@ -577,7 +578,7 @@ Característica: Buscar aliados por categoría y pedirles una cotización
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 4 | Giancarlo | `20_panel_aliado` | A-07 | Pendiente |
+| Should | 5 | 4B | Giancarlo Aguirre | `20_panel_aliado` | A-07 | Aprobada |
 
 ```gherkin
 Característica: Gestionar mis solicitudes y marcar trabajos cerrados con su monto
@@ -599,7 +600,7 @@ Característica: Gestionar mis solicitudes y marcar trabajos cerrados con su mon
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Could | 5 | 4 | Giancarlo | `21_crear_anuncio` | A-08 | Pendiente |
+| Could | 5 | 4B | Giancarlo Aguirre | `21_crear_anuncio` | A-08 | Aprobada |
 
 ```gherkin
 Característica: Crear un anuncio patrocinado con público, duración y presupuesto
@@ -621,7 +622,7 @@ Característica: Crear un anuncio patrocinado con público, duración y presupue
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Could | 3 | 4 | César | `09_dashboard_emprendedor`, `17_marketplace_aliados` | A-08 | Pendiente |
+| Could | 3 | 4B | César Dionicio | `09_dashboard_emprendedor`, `17_marketplace_aliados` | A-08 | Aprobada |
 
 ```gherkin
 Característica: Ver anuncios patrocinados relevantes, claramente etiquetados
@@ -645,7 +646,7 @@ Característica: Ver anuncios patrocinados relevantes, claramente etiquetados
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 3 | 4 | Giancarlo | `22_panel_admin` | — | Pendiente |
+| Should | 3 | 4B | Giancarlo Aguirre | `22_panel_admin` | — | Aprobada |
 
 ```gherkin
 Característica: Aprobar o rechazar anuncios y activar o desactivar usuarios
@@ -667,7 +668,7 @@ Característica: Aprobar o rechazar anuncios y activar o desactivar usuarios
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 5 | 2 | Giancarlo | `22_panel_admin` | A-01, A-02, A-03, A-05, A-09, A-11 | Pendiente |
+| Must | 5 | 2 | Giancarlo Aguirre | `22_panel_admin` | A-01, A-02, A-03, A-05, A-09, A-11 | Aprobada |
 
 ```gherkin
 Característica: Ver un panel de métricas de producto y técnicas con datos reales
@@ -691,7 +692,7 @@ Característica: Ver un panel de métricas de producto y técnicas con datos rea
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 2 | 5 | César | `24_estado_vacio_sin_plan`, `25_estado_error` | A-11 | Pendiente |
+| Must | 2 | 5 | César Dionicio | `24_estado_vacio_sin_plan`, `25_estado_error` | A-11 | Aprobada |
 
 ```gherkin
 Característica: Ver estados vacíos y de error claros, con una salida en cada caso
@@ -713,7 +714,7 @@ Característica: Ver estados vacíos y de error claros, con una salida en cada c
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 3 | 5 | César | `23_configuracion_cuenta` | — | Pendiente |
+| Should | 3 | 5 | César Dionicio | `23_configuracion_cuenta` | — | Aprobada |
 
 ```gherkin
 Característica: Editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta
@@ -743,7 +744,7 @@ Característica: Editar los datos de mi cuenta y de mi negocio y poder eliminar 
 | RNF-06 | Seguridad | Sesión con token en cookie httpOnly, Secure y SameSite. Expira a las 24 h | Inspección del navegador y prueba de la HU-004 |
 | RNF-07 | Seguridad | RBAC verificado en el servidor en el 100% de los endpoints protegidos. Sin IDOR | Tests de integración por rol (HU-003) |
 | RNF-08 | Seguridad | Mitigación OWASP Top 10: validación de entradas, consultas parametrizadas (ORM), cabeceras de seguridad, rate limit en login e IA | Checklist OWASP en la Iteración 5 |
-| RNF-09 | Seguridad / Privacidad | Credenciales de GCP solo en el servidor (`.env` o secret manager). El megaprompt excluye datos personales | Revisión de código y prueba de la HU-017 |
+| RNF-09 | Seguridad / Privacidad | La API key de Gemini solo en el servidor, por variable de entorno (nunca en el repo ni en el frontend). A la IA no se envía el nombre del negocio ni datos personales. El megaprompt excluye datos personales | Revisión de código y prueba de la HU-017 |
 | RNF-10 | Privacidad (legal) | Tratamiento de datos alineado a la Ley N.° 29733 de protección de datos personales del Perú: consentimiento en el registro y eliminación de cuenta | HU-001 y HU-027 |
 | RNF-11 | Usabilidad | Un usuario nuevo completa el onboarding en ≤ 5 min | Piloto (métrica B-03) |
 | RNF-12 | Usabilidad | SUS promedio del piloto ≥ meta aprobada en la métrica B-01 | Cuestionario SUS |
@@ -755,4 +756,4 @@ Característica: Editar los datos de mi cuenta y de mi negocio y poder eliminar 
 | RNF-18 | Mantenibilidad | Servicios independientes con capas internas (controlador, servicio, repositorio), tipado estricto, linter y formateador en CI, Conventional Commits | Pipeline de CI y revisión de PR |
 | RNF-21 | Resiliencia | Si un servicio o la IA falla, los demás siguen operando y los eventos pendientes se reprocesan (reintento + cola de mensajes fallidos) | Prueba: apagar `svc-inteligencia` y verificar que login y marketplace siguen funcionando |
 | RNF-19 | Mantenibilidad | API documentada con OpenAPI al 100% de los endpoints | `/docs` de la API |
-| RNF-20 | Costo | El consumo de IA queda dentro de la capa gratuita o de los créditos de estudiante de GCP. Hay un límite diario por usuario | Panel de facturación de GCP y límite de la HU-014 |
+| RNF-20 | Costo | El consumo de IA queda dentro del nivel gratuito de la Gemini API (costo S/ 0). Hay un límite diario por usuario | Panel de uso de Google AI Studio y límite de la HU-014 |

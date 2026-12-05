@@ -22,6 +22,13 @@ erDiagram
     date inicio
     date fin
     numeric inversion_total
+    varchar estrategia_principal
+    timestamptz aprobado_at
+  }
+  metas_semana {
+    uuid plan_id PK,FK
+    smallint semana PK
+    numeric inversion
   }
   negocio_canales {
     uuid negocio_id PK,FK
@@ -73,6 +80,7 @@ erDiagram
   }
   negocios ||--o| finanzas : "CASCADE"
   negocios ||--o{ metas_plan : "CASCADE"
+  metas_plan ||--o{ metas_semana : "CASCADE"
   canales_venta ||--o{ negocio_canales : "RESTRICT"
   negocios ||--o{ negocio_canales : "CASCADE"
   negocios ||--o{ productos : "CASCADE"

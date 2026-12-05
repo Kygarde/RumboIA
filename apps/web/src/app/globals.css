@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { @apply bg-crema text-tinta font-cuerpo antialiased; font-feature-settings: "tnum"; }
+h1, h2, h3 { @apply font-titulo; }
+:focus-visible { outline: 2px solid #C2410C; outline-offset: 2px; }  /* RNF-13: navegación por teclado */

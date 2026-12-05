@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rumbo · Prototipo navegable (avance)</title>
+<style>
+:root{--ind:#2D2A6E;--ind-s:#ECEBFA;--ter:#C2410C;--men:#1F8A70;--men-t:#17705B;--men-f:#E3F3EE;--amb:#F5A524;--rojo:#D93A3F;--crema:#F7F6F2;--arena:#E4E2DA;--tinta:#1C1B29;--ts:#5E5C6E;--r:14px;--rc:10px;--sh:0 1px 2px rgba(28,27,41,.05),0 4px 16px rgba(28,27,41,.06)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tinta);background:var(--crema);font-size:16px;line-height:1.45}
+h1,h2,h3,.tit{font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.demo{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:6px;align-items:center;background:var(--tinta);color:#fff;padding:7px 8px 7px 14px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px;max-width:96vw;overflow-x:auto;white-space:nowrap}
+.demo b{margin-right:4px;color:#FFB48A}
+.demo button{background:rgba(255,255,255,.1);border:0;color:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px}
+.demo button.on{background:var(--ter)}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Plus Jakarta Sans","Segoe UI",sans-serif;font-weight:800;font-size:26px;color:var(--ind)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:var(--rc);border:0;font-weight:600;font-size:16px;background:var(--ter);color:#fff}
+.btn.sec{background:#fff;color:var(--ind);border:1.5px solid var(--ind)}
+.btn.ind{background:var(--ind)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:#fff;border:1px solid var(--arena);border-radius:var(--r);box-shadow:var(--sh)}
+.chip{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;border:1px solid transparent;background:rgba(236,235,250,.6);color:var(--ts);font-size:15px}
+.chip.on{border-color:var(--ind);background:var(--ind-s);color:var(--ind)}
+.badge{display:inline-flex;padding:4px 12px;border-radius:999px;font-size:13px}
+.campo label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.campo input,.campo select{width:100%;height:56px;border:1px solid var(--arena);border-radius:var(--rc);padding:0 16px;font:inherit;background:#fff;color:var(--tinta)}
+.campo input:focus,.campo select:focus{outline:0;border-color:var(--ind)}
+.err{color:var(--rojo);font-size:13px;margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.muted{color:var(--ts)}
+.aviso{display:flex;gap:12px;align-items:center;background:var(--ind-s);color:var(--ind);border-radius:var(--rc);padding:16px 20px}
+/* Shell */
+.shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--ind);color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:4px}
+.side .logo{color:#fff;margin:0 10px 26px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--rc);color:rgba(255,255,255,.8);font-size:15.5px}
+.nav.on{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.nav.off{opacity:.4;cursor:default}
+.nav small{margin-left:auto;font-size:11px;background:rgba(255,255,255,.14);padding:2px 7px;border-radius:999px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;border-bottom:1px solid var(--arena);background:#fff}
+.main{padding:32px 40px 110px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--ter);color:#fff;display:grid;place-items:center;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.kpi{padding:24px}
+.kpi .v{font-family:"Plus Jakarta Sans",sans-serif;font-size:30px;font-weight:800;color:var(--ind);margin-top:8px}
+.ico{width:46px;height:46px;border-radius:var(--rc);background:var(--ind-s);color:var(--ind);display:grid;place-items:center;flex-shrink:0}
+/* Onboarding */
+.barras{display:flex;justify-content:center;gap:8px;margin-top:18px}
+.barras span{height:6px;width:100px;border-radius:9px;background:var(--arena)}
+.barras .ok{background:var(--men)} .barras .act{background:var(--ter)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--crema);color:var(--ts);font-size:14px;text-align:left;padding:14px 16px}
+td{padding:14px 16px;border-bottom:1px solid var(--arena)}
+.mini{width:72px;height:52px;border-radius:var(--rc);display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--ter);background:rgba(194,65,12,.1)}
+.obj{border:1.5px solid var(--arena);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;font-weight:600}
+.obj.on{border-color:var(--ter);background:rgba(194,65,12,.04)}
+input[type=range]{width:100%;accent-color:var(--ind)}
+/* Radar */
+.lista{max-height:640px;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.comp{border:1px solid var(--arena);border-radius:var(--r);padding:16px 18px}
+.comp.sel{border-color:var(--ind);box-shadow:0 0 0 3px rgba(45,42,110,.12)}
+.leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ts)}
+.punto{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.prog{height:10px;border-radius:9px;background:var(--ind-s);overflow:hidden}
+.prog div{height:100%;background:var(--ind);transition:width .7s}
+.etapas li{display:flex;align-items:center;gap:14px;padding:9px 0;font-size:17px;list-style:none}
+.hide{display:none!important}
+.roadmap td,.roadmap th{font-size:14.5px}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.main{padding:20px 16px 110px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="demo" aria-label="Navegación del presentador" id="demo"></nav>
+<script>
+const D = __DATA__;
+const $ = (s) => document.querySelector(s);
+const soles = (n) => "S/ " + Math.round(n).toLocaleString("en-US");
+const km = (n) => String(n).replace(".", ",") + " km";
+const COLOR = { alta: "#D93A3F", media: "#F5A524", baja: "#1F8A70" };
+const ETQ = { alta: ["Amenaza alta", "background:rgba(217,58,63,.1);color:#D93A3F"], media: ["Media", "background:rgba(245,165,36,.15);color:#9A5B00"], baja: ["Baja", "background:#E3F3EE;color:#17705B"] };
+const P = { producto: ["Producto", "#1F8A70", "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"], precio: ["Precio", "#2D2A6E", "M3 12l9-9h8v8l-9 9zM15.5 8.5h.01"], plaza: ["Plaza", "#B86E00", "M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"], promocion: ["Promoción", "#C2410C", "M3 11l15-6v14L3 13zM7 13v5h3"] };
+const ICON = {
+  inicio: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", radar: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 12l6-6",
+  grafico: "M4 20V4M4 20h16M8 16l4-5 3 3 5-6", rejilla: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", documento: "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
+  billetera: "M4 7h16v12H4zM4 7l12-4v4M16 13h.01", etiqueta: "M3 12l9-9h8v8l-9 9zM15.5 8.5h.01", usuarios: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a5 5 0 0 0-5-5",
+  barras: "M5 20V10M12 20V4M19 20v-7", check: "M5 12l5 5 9-10", info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16v-5M12 8h.01", pin: "M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  tendencia: "M3 17l6-6 4 4 8-8M15 7h6v6", lapiz: "M4 20h4L19 9l-4-4L4 16z", basura: "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3",
+};
+const ic = (n, t = 22) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+const LOGO = (claro) => `<span class="logo" style="${claro ? "color:#fff" : ""}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#E0562A" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg>Rumbo</span>`;
+const brujula = (t = 300, err = false) => `<svg width="${t}" height="${t * .58}" viewBox="0 0 300 175"><ellipse cx="150" cy="160" rx="135" ry="12" fill="#E4E2DA"/><path d="M10 40 92 18l58 18 58-18 82 22v108l-82-22-58 18-58-18-82 22z" fill="#ECEBFA" stroke="#C9C6EE" stroke-width="2"/><path d="M92 18v108M208 18v108" stroke="#fff" stroke-width="8"/><path d="M45 120c15-25 30-40 50-48M205 70c25-5 45-15 60-28" stroke="#1F8A70" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/><circle cx="150" cy="72" r="58" fill="#fff" stroke="#C2410C" stroke-width="12"/>${err ? '<path d="M138 64l10 12 22-24" stroke="#C2410C" stroke-width="4" fill="none" stroke-linecap="round"/>' : '<path d="M150 72l26-28-12 36z" fill="#C2410C"/><path d="M150 72l-26 28 12-36z" fill="#2D2A6E"/><circle cx="150" cy="72" r="5" fill="#fff"/>'}</svg>`;
+
+const estado = { onb: { nombre: "Dulce Mía Repostería", distrito: "Los Olivos", antig: "menos_1_anio", canales: ["instagram", "whatsapp"], capital: 1500, presupuesto: 300, objetivo: "primeras_ventas", radio: 2 },
+  productos: [["Torta de chocolate", 38, 65], ["Cheesecake de maracuyá", 30, 55], ["Alfajores x12", 9, 18]], filtro: null, sel: null };
+
+// ---------------------------------------------------------------- pantallas sin menú
+function landing() {
+  return `<header style="display:flex;justify-content:space-between;align-items:center;padding:24px 64px">${LOGO()}<div style="display:flex;gap:12px"><a class="btn sec" href="#login">Iniciar sesión</a><a class="btn" href="#registro">Crear cuenta gratis</a></div></header>
+  <section style="display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding:48px 64px">
+   <div><span class="badge" style="background:var(--men-f);color:var(--men-t)">Para emprendedores de repostería en Lima</span>
+   <h1 style="font-size:52px;line-height:1.08;margin:18px 0">Tu plan de marketing, listo en minutos</h1>
+   <p class="muted" style="font-size:19px;max-width:520px">Rumbo analiza a tu competencia cercana, te dice dónde estás parado, qué cambiar primero y cuánto invertir este mes. Gratis.</p>
+   <div style="display:flex;gap:12px;margin-top:28px"><a class="btn" href="#registro">Empezar gratis</a><a class="btn sec" href="#radar">Ver un ejemplo</a></div></div>
+   <div class="card" style="padding:28px">${brujula(420)}</div></section>
+  <section style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:12px 64px 120px">
+   ${[["radar", "Radar de competencia", "Quién compite contigo y qué tan cerca"], ["grafico", "Posicionamiento", "Tu precio y calidad frente a la zona"], ["documento", "Plan estratégico", "4 semanas de acciones, aprobado por ti"], ["billetera", "Cuánto invertir", "Tope de 20% de tu capital"]].map(([i, t, d]) => `<div class="card" style="padding:24px"><div class="ico">${ic(i)}</div><h3 style="margin:14px 0 6px">${t}</h3><p class="muted">${d}</p></div>`).join("")}</section>`;
+}
+function login() {
+  return `<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="card" style="width:100%;max-width:440px;padding:40px">
+   <div style="display:flex;justify-content:center">${LOGO()}</div><h1 style="text-align:center;font-size:30px;margin:22px 0 6px">Hola de nuevo</h1><p class="muted" style="text-align:center;margin-bottom:26px">Entra para ver tu plan</p>
+   <div class="campo" style="margin-bottom:16px"><label>Correo</label><input value="emprendedor@rumbo.pe"></div>
+   <div class="campo" style="margin-bottom:24px"><label>Contraseña</label><input type="password" value="Rumbo2026!"></div>
+   <a class="btn" style="width:100%" href="#inicio">Iniciar sesión</a>
+   <p class="muted" style="text-align:center;margin-top:18px;font-size:14px">¿No tienes cuenta? <a href="#registro" style="color:var(--ind);font-weight:600">Regístrate</a></p></div></div>`;
+}
+function registro() {
+  return `<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><div class="card" style="width:100%;max-width:520px;padding:40px">
+   <div style="display:flex;justify-content:center">${LOGO()}</div><h1 style="text-align:center;font-size:30px;margin:22px 0 22px">Crea tu cuenta</h1>
+   <p style="font-weight:600;margin-bottom:10px">Soy…</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+   <div class="obj on">${ic("inicio", 28)}Emprendedor</div><div class="obj">${ic("usuarios", 28)}Aliado</div></div>
+   <div class="campo" style="margin-bottom:14px"><label>Nombre</label><input value="Ana Pérez"></div>
+   <div class="campo" style="margin-bottom:14px"><label>Correo</label><input value="ana@ejemplo.pe"></div>
+   <div class="campo" style="margin-bottom:18px"><label>Contraseña</label><input type="password" value="clave1234"></div>
+   <label style="display:flex;gap:10px;margin-bottom:22px;font-size:14px"><input type="checkbox" checked> Acepto los términos y la política de privacidad (Ley 29733)</label>
+   <a class="btn" style="width:100%" href="#onb1">Crear cuenta</a></div></div>`;
+}
+const PASOS = ["Tu negocio", "Tus productos", "Tu capital y tu meta", "Tu zona de competencia"];
+function onbMarco(n, cuerpo, ancho = 700) {
+  return `<header style="height:96px;display:flex;align-items:center;padding:0 64px;background:#fff;border-bottom:1px solid var(--arena)">${LOGO()}</header>
+   <main style="padding:48px 16px 120px"><h1 style="text-align:center;font-size:38px">Paso ${n} de 4 · ${PASOS[n - 1]}</h1>
+   <div class="barras">${[1, 2, 3, 4].map((i) => `<span class="${i < n ? "ok" : i === n ? "act" : ""}"></span>`).join("")}</div>
+   <div class="card" style="max-width:${ancho}px;margin:36px auto 0;padding:36px">${cuerpo}</div></main>`;
+}
+const pie = (atras, sig, txt = "Continuar") => `<div style="display:flex;justify-content:space-between;margin-top:28px"><a class="btn sec" href="${atras}">Atrás</a><a class="btn" href="${sig}" id="sig">${txt}</a></div>`;
+function onb1() {
+  const o = estado.onb;
+  return onbMarco(1, `<div class="campo" style="margin-bottom:22px"><label>¿Cómo se llama tu negocio?</label><input value="${o.nombre}"></div>
+   <p style="font-weight:600;margin-bottom:10px">Rubro</p><span class="badge" style="background:rgba(194,65,12,.1);color:var(--ter);font-weight:600;padding:8px 16px;font-size:14px">Repostería</span>
+   <div class="grid2" style="margin-top:22px"><div class="campo"><label>Distrito</label><select><option>Los Olivos</option></select></div><div class="campo"><label>¿Desde cuándo vendes?</label><select><option>Menos de 1 año</option></select></div></div>
+   <p style="font-weight:600;margin:22px 0 12px">¿Dónde vendes hoy?</p><div style="display:flex;flex-wrap:wrap;gap:10px">${["Instagram", "WhatsApp", "Ferias", "Tienda física", "Apps de delivery"].map((c, i) => `<button class="chip ${i < 2 ? "on" : ""}" onclick="this.classList.toggle('on')">${c}</button>`).join("")}</div>
+   ${pie("#inicio", "#onb2")}`);
+}
+function onb2() {
+  const filas = estado.productos.map(([n, c, p]) => { const m = Math.round((p - c) / p * 100); return `<tr><td><span style="display:flex;gap:18px;align-items:center"><span class="mini">${n[0]}</span>${n}</span></td><td>${soles(c)}</td><td>${soles(p)}</td><td><span class="badge" style="background:var(--men-f);color:var(--men-t);font-size:14px;padding:6px 14px">${m}%</span></td><td style="text-align:right;color:var(--ts)">${ic("lapiz", 18)} ${ic("basura", 18)}</td></tr>`; }).join("");
+  return onbMarco(2, `<table><thead><tr><th style="border-radius:10px 0 0 10px">Producto</th><th>Costo</th><th>Precio</th><th>Margen</th><th style="border-radius:0 10px 10px 0"></th></tr></thead><tbody>${filas}</tbody></table>
+   <div class="card" style="margin-top:20px;padding:18px;background:rgba(236,235,250,.35);border-color:rgba(45,42,110,.3);box-shadow:none"><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px">
+   <div class="campo"><label>Producto</label><input value="Alfajor de maicena" style="height:46px"></div><div class="campo"><label>Costo (S/)</label><input value="20" style="height:46px"></div><div class="campo"><label>Precio (S/)</label><input value="15" style="height:46px"></div></div>
+   <p style="margin-top:12px;display:flex;gap:10px;align-items:center">Margen: <span class="badge" style="background:rgba(217,58,63,.1);color:var(--rojo);font-size:14px">−33%</span><strong style="color:var(--rojo)">Estás vendiendo a pérdida</strong></p></div>
+   <p class="muted" style="margin-top:16px;font-size:14px;display:flex;gap:8px;align-items:center">${ic("info", 18)}El margen se calcula solo: (precio − costo) ÷ precio.</p>${pie("#onb1", "#onb3")}`, 1060);
+}
+function onb3() {
+  const o = estado.onb;
+  return onbMarco(3, `<div class="campo"><label>Capital disponible para invertir</label><input value="S/ 1,500"></div>
+   <div style="margin-top:26px"><div style="display:flex;justify-content:space-between"><label style="font-weight:600">Presupuesto mensual para marketing</label><strong style="color:var(--ind);font-size:18px" id="pv">S/ 300</strong></div>
+   <input type="range" min="0" max="1500" step="10" value="300" oninput="document.getElementById('pv').textContent='S/ '+this.value;document.getElementById('perr').classList.toggle('hide',this.value<=1500)"><p class="err hide" id="perr">El presupuesto no puede superar tu capital</p></div>
+   <h3 style="margin:26px 0 14px;font-size:20px">¿Qué quieres lograr primero?</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+   ${[["inicio", "Mis primeras ventas"], ["usuarios", "Más clientes frecuentes"], ["tendencia", "Subir mi precio"]].map(([i, t], k) => `<button class="obj ${k === 0 ? "on" : ""}" onclick="document.querySelectorAll('.obj').forEach(x=>x.classList.remove('on'));this.classList.add('on')"><span style="color:${k === 0 ? "var(--ter)" : "var(--ind)"}">${ic(i, 32)}</span>${t}</button>`).join("")}</div>
+   <div class="aviso" style="margin-top:24px">${ic("info")}Usamos estos datos solo para calcular cuánto te conviene invertir.</div>${pie("#onb2", "#onb4")}`, 900);
+}
+function mapa(alto, conCompetidores) {
+  // Proyección local simple: 1 km ≈ 0.009° · centro = pin del negocio en Los Olivos
+  const W = 800, H = alto, c = [-11.991, -77.072], esc = H / 2 / 2.4;  // 2.4 km de borde a centro
+  const xy = (la, lo) => [W / 2 + (lo - c[1]) * 111.32 * Math.cos(c[0] * Math.PI / 180) * esc, H / 2 - (la - c[0]) * 111.32 * esc];
+  const calles = Array.from({ length: 9 }, (_, i) => `<path d="M0 ${40 + i * 55} L${W} ${10 + i * 62}" stroke="#fff" stroke-width="${i % 3 ? 5 : 10}"/><path d="M${60 + i * 95} 0 L${20 + i * 100} ${H}" stroke="#fff" stroke-width="${i % 3 ? 5 : 10}"/>`).join("");
+  const cs = conCompetidores ? D.competidores.filter((x) => !estado.filtro || x.amenaza === estado.filtro) : [];
+  const pin = (x, y, col, t, id) => `<g ${id != null ? `onclick="elegir(${id})" style="cursor:pointer"` : ""} transform="translate(${x - 14} ${y - 35})"><title>${t}</title><path d="M14 34s11-11 11-20A11 11 0 0 0 3 14c0 9 11 20 11 20z" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="14" cy="14" r="4" fill="#fff"/></g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;border-radius:12px;display:block" role="img" aria-label="Mapa de la zona">
+   <rect width="${W}" height="${H}" fill="#EEF0E8"/><path d="M0 ${H * .7} C ${W * .3} ${H * .55}, ${W * .6} ${H * .9}, ${W} ${H * .75} L ${W} ${H} L 0 ${H}z" fill="#DDE8D2"/>${calles}
+   <circle cx="${W / 2}" cy="${H / 2}" r="${2 * esc * estado.onb.radio / 2}" fill="rgba(45,42,110,.12)" stroke="#2D2A6E" stroke-width="2" stroke-dasharray="8 7"/>
+   ${cs.map((x) => { const [px, py] = xy(x.lat, x.lng); return pin(px, py, COLOR[x.amenaza], `${x.nombre} · ${km(x.d)}`, D.competidores.indexOf(x)); }).join("")}
+   ${pin(W / 2, H / 2, "#C2410C", "Tu negocio")}
+   <text x="${W / 2 + 18}" y="${H / 2 - 30}" font-size="14" font-weight="700" fill="#C2410C">Tu negocio</text>
+   <text x="${W - 10}" y="${H - 10}" font-size="11" text-anchor="end" fill="#5E5C6E">Mapa ilustrativo · datos de demostración</text></svg>`;
+}
+function onb4() {
+  return `<header style="height:96px;display:flex;align-items:center;padding:0 64px;background:#fff;border-bottom:1px solid var(--arena)">${LOGO()}</header>
+   <main style="padding:48px 16px 120px;max-width:1140px;margin:0 auto"><h1 style="text-align:center;font-size:38px">Paso 4 de 4 · ${PASOS[3]}</h1><div class="barras">${[1, 2, 3, 4].map((i) => `<span class="${i < 4 ? "ok" : "act"}"></span>`).join("")}</div>
+   <div style="display:grid;grid-template-columns:1fr 300px;gap:24px;margin-top:36px"><div class="card" style="padding:14px">${mapa(460, false)}<p class="muted" style="font-size:14px;margin:10px 4px 0;display:flex;gap:6px;align-items:center">${ic("pin", 16)}Toca el mapa para ubicar tu negocio · <span style="color:var(--ind);font-weight:600">Prefiero escribir mi distrito</span></p></div>
+   <aside class="card" style="padding:24px;height:fit-content"><h2 style="font-size:24px">¿Qué analizamos?</h2><p style="font-weight:700;margin:18px 0 6px" id="rk">2 km</p>
+   <input type="range" min="0.5" max="10" step="0.5" value="2" style="accent-color:var(--ter)" oninput="document.getElementById('rk').textContent=String(this.value).replace('.',',')+' km'"><div style="display:flex;justify-content:space-between;font-size:12px" class="muted"><span>0,5 km</span><span>10 km</span></div>
+   <ul style="margin-top:18px;padding-top:16px;border-top:1px solid var(--arena)">${["Negocios en mapas", "Reseñas públicas", "Precios publicados"].map((t, i) => `<li style="list-style:none;display:flex;gap:12px;align-items:center;margin-bottom:12px"><span style="width:24px;height:24px;border-radius:6px;background:${i < 2 ? "var(--ter)" : "var(--ind)"};color:#fff;display:grid;place-items:center">${ic("check", 16)}</span>${t}</li>`).join("")}</ul></aside></div>
+   <div style="display:flex;justify-content:space-between;border-top:1px solid var(--arena);margin-top:24px;padding-top:20px"><a class="btn sec" href="#onb3">Atrás</a><a class="btn" href="#analisis">Generar mi plan</a></div></main>`;
+}
+function analisis() {
+  setTimeout(animar, 50);
+  return `<header style="padding:30px 64px">${LOGO()}</header><main style="max-width:640px;margin:0 auto;padding:0 16px 120px;text-align:center">
+   <div style="display:flex;justify-content:center">${brujula(320)}</div><h1 style="font-size:38px;margin-top:28px" id="atit">Estamos armando tu plan</h1>
+   <div style="text-align:right;font-weight:800;color:var(--ind);font-size:18px;margin-top:20px" id="apct">0%</div><div class="prog" style="margin-top:6px"><div id="abar" style="width:0%"></div></div>
+   <ul class="etapas card" style="padding:22px 28px;margin-top:22px;text-align:left" id="aet"></ul><p class="muted" style="margin-top:18px;font-size:14px" id="anota">Puede tardar hasta 1 minuto. Puedes cerrar esta pestaña: tu análisis sigue en curso.</p></main>`;
+}
+function animar() {
+  const nombres = ["Buscando competencia", "Analizando reseñas y precios", "Calculando tu posicionamiento", "Armando tu diagnóstico 4P"];
+  const detalle = ["Competencia encontrada: 14 negocios", "Reseñas y precios analizados", "Posicionamiento calculado", "Diagnóstico 4P listo"];
+  const iconos = ["radar", "usuarios", "grafico", "rejilla"];
+  let k = 0;
+  const pintar = () => {
+    if (!$("#aet")) return;
+    $("#aet").innerHTML = nombres.map((n, i) => `<li style="color:${i < k ? "var(--tinta)" : i === k ? "var(--ind)" : "rgba(94,92,110,.6)"}"><span style="color:${i < k ? "var(--men)" : "inherit"}">${ic(i < k ? "check" : iconos[i])}</span>${i < k ? detalle[i] : i === k ? n + "…" : n}</li>`).join("");
+    const pct = k >= 4 ? 100 : k * 25 + 10; $("#apct").textContent = pct + "%"; $("#abar").style.width = pct + "%";
+    if (k >= 4) { $("#atit").textContent = "¡Tu análisis está listo!"; $("#anota").textContent = "Te llevamos a tu inicio…"; setTimeout(() => { if (location.hash === "#analisis") location.hash = "#inicio"; }, 1600); return; }
+    k++; setTimeout(pintar, 1300);
+  };
+  pintar();
+}
+function errorPant() {
+  return `<header style="padding:30px 64px">${LOGO()}</header><main style="text-align:center;padding:20px 16px 120px"><div style="display:flex;justify-content:center">${brujula(290, true)}</div>
+   <h1 style="font-size:36px;margin-top:28px">No pudimos terminar tu análisis</h1><p class="muted" style="font-size:17px;margin-top:10px">El servicio de búsqueda no respondió. Tus datos están guardados.</p>
+   <div style="display:flex;gap:14px;justify-content:center;margin-top:24px"><a class="btn" href="#analisis">Reintentar</a><a class="btn sec" href="#inicio">Volver al inicio</a></div><p class="muted" style="margin-top:22px;font-size:14px">Código de error: ANL-504</p></main>`;
+}
+// ---------------------------------------------------------------- pantallas con menú
+const MENU = [["inicio", "Inicio", "#inicio"], ["radar", "Radar", "#radar"], ["grafico", "Posicionamiento", "#posicionamiento"], ["rejilla", "Análisis 4P", "#4p"],
+  ["documento", "Plan estratégico", "#hoja"], ["billetera", "Inversión", "#hoja"], ["etiqueta", "Promociones", "#hoja"], ["usuarios", "Aliados", "#hoja"], ["barras", "Métricas", "#hoja"]];
+function shell(activo, titulo, cuerpo) {
+  return `<div class="shell"><aside class="side">${LOGO(true)}${MENU.map(([i, t, h], k) => `<a class="nav ${t === activo ? "on" : ""} ${k > 3 ? "off" : ""}" href="${h}">${ic(i)}${t}${k > 3 ? `<small>${k < 7 ? "3C" : "4"}</small>` : ""}</a>`).join("")}</aside>
+   <div><div class="top"><strong style="font-size:18px">${titulo}</strong><div style="display:flex;gap:12px;align-items:center"><span class="muted" style="font-size:14px">Ana Pérez</span><span class="av">A</span></div></div><div class="main">${cuerpo}</div></div></div>`;
+}
+const demoTag = `<span class="badge" style="background:var(--ind-s);color:var(--ind)">Datos de demostración</span>`;
+function matriz(compacta) {
+  const p = D.pos, W = 560, H = 400, X0 = 50, Y0 = 10, AW = 490, AH = 340, px = (x) => X0 + x / 100 * AW, py = (y) => Y0 + AH - y / 100 * AH;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><rect x="${X0}" y="${Y0}" width="${AW / 2}" height="${AH / 2}" fill="#E3F3EE"/><rect x="${X0 + AW / 2}" y="${Y0}" width="${AW / 2}" height="${AH / 2}" fill="#ECEBFA"/><rect x="${X0}" y="${Y0 + AH / 2}" width="${AW / 2}" height="${AH / 2}" fill="#F7F6F2"/><rect x="${X0 + AW / 2}" y="${Y0 + AH / 2}" width="${AW / 2}" height="${AH / 2}" fill="#FBEBE3"/>
+   <path d="M${X0 + AW / 2} ${Y0}v${AH}M${X0} ${Y0 + AH / 2}h${AW}" stroke="#B9B7C4" stroke-dasharray="4 4"/><path d="M${X0} ${Y0}v${AH}h${AW}" stroke="#5E5C6E" stroke-width="2" fill="none"/>
+   <g fill="#5E5C6E" font-size="17"><text x="${X0 + 12}" y="${Y0 + 26}">Valor</text><text x="${X0 + AW - 12}" y="${Y0 + 26}" text-anchor="end">Premium</text><text x="${X0 + 12}" y="${Y0 + AH - 12}">Económico</text><text x="${X0 + AW - 12}" y="${Y0 + AH - 12}" text-anchor="end">Riesgo</text><text x="${X0 + AW / 2}" y="${H - 12}" text-anchor="middle">Precio</text><text transform="translate(20 ${Y0 + AH / 2}) rotate(-90)" text-anchor="middle">Calidad percibida</text></g>
+   ${p.puntos.map(([x, y]) => `<circle cx="${px(x)}" cy="${py(y)}" r="7" fill="#A9A7B4"/>`).join("")}
+   <circle cx="${px(p.x)}" cy="${py(p.y)}" r="18" fill="#C2410C" opacity=".18"/><circle cx="${px(p.x)}" cy="${py(p.y)}" r="10" fill="#C2410C" stroke="#fff" stroke-width="2.5"/><text x="${px(p.x) + 16}" y="${py(p.y) - 12}" fill="#C2410C" font-weight="700" font-size="22">Tú</text></svg>`;
+}
+function inicio() {
+  const c = D.competidores.length;
+  return shell("Inicio", "Inicio", `<h2 style="font-size:32px">Hola, Ana</h2><p class="muted" style="margin:4px 0 24px">Dulce Mía Repostería · Los Olivos</p>
+   <div class="kpis">${[["Posición en tu zona", "Gama alta", "radar", ""], ["Competidores cercanos", String(c), "usuarios", "En 2 km"], ["Acciones del plan", "—", "documento", "Llegan en la Iteración 3C"], ["Tu presupuesto mensual", "S/ 300/mes", "billetera", "Meta: Mis primeras ventas"]].map(([t, v, i, n]) => `<div class="card kpi"><div style="display:flex;justify-content:space-between"><span class="muted" style="font-size:16px">${t}</span><span class="ico">${ic(i)}</span></div><div class="v" style="${v === "—" ? "color:var(--ts)" : ""}">${v}</div>${n ? `<p class="muted" style="font-size:13px">${n}</p>` : ""}</div>`).join("")}</div>
+   <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-top:24px"><section class="card" style="padding:26px"><h3 style="font-size:22px">Tu posicionamiento</h3><div style="max-width:540px;margin:12px auto 0">${matriz(true)}</div></section>
+   <section class="card" style="padding:26px"><h3 style="font-size:22px">Revisa tu análisis</h3>${[["radar", "Radar de competencia", "#radar", "Quién compite contigo y qué tan cerca está"], ["grafico", "Posicionamiento", "#posicionamiento", "Tu precio y calidad frente a la zona"], ["rejilla", "Análisis 4P", "#4p", "Qué mejorar primero, con evidencia"], ["documento", "Plan estratégico", "#hoja", "Siguiente iteración (3C)"]].map(([i, t, h, d]) => `<a href="${h}" style="display:flex;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--arena)"><span style="color:var(--ind)">${ic(i)}</span><span style="flex:1"><strong style="display:block">${t}</strong><span class="muted" style="font-size:14px">${d}</span></span>›</a>`).join("")}</section></div>`);
+}
+function elegir(i) { estado.sel = i; render(); setTimeout(() => document.getElementById("c" + i)?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 30); }
+function filtrar(f) { estado.filtro = f; estado.sel = null; render(); }
+function radar() {
+  const cs = D.competidores.filter((x) => !estado.filtro || x.amenaza === estado.filtro);
+  return shell("Radar", "Radar", `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="font-size:36px;margin-right:auto">Radar de competencia</h2>${demoTag}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;align-items:center">${[[null, "Todos"], ["alta", "Amenaza alta"], ["media", "Media"], ["baja", "Baja"]].map(([f, t]) => `<button class="chip ${estado.filtro === f ? "on" : ""}" onclick="filtrar(${f ? `'${f}'` : "null"})">${t}</button>`).join("")}<button class="btn sec" style="margin-left:auto">Radio: 2 km</button></div>
+   <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:24px"><section class="card" style="padding:16px">${mapa(520, true)}<div class="aviso" style="margin-top:14px;font-size:15px">${ic("info", 20)}Rojo: compite directo contigo en precio y cercanía · Ámbar: competencia media · Verde: baja</div></section>
+   <section class="card lista"><p class="muted" style="font-size:14px">${cs.length} competidores</p>${cs.map((x) => { const i = D.competidores.indexOf(x); return `<article id="c${i}" class="comp ${estado.sel === i ? "sel" : ""}" onclick="elegir(${i})"><div style="display:flex;justify-content:space-between;gap:10px"><strong style="font-size:17px">${x.nombre}</strong><span class="badge" style="${ETQ[x.amenaza][1]}">${ETQ[x.amenaza][0]}</span></div><p class="muted" style="margin-top:8px;font-size:15px;display:flex;gap:16px;flex-wrap:wrap"><span>${km(x.d)}</span><span>${x.precio ? soles(x.precio) + " prom." : "Sin precio publicado"}</span><span>${x.cal.toFixed(1)} ★ (${x.res})</span></p></article>`; }).join("")}</section></div>`);
+}
+function posicionamiento() {
+  return shell("Posicionamiento", "Posicionamiento", `<div style="display:flex;align-items:center;gap:12px"><h2 style="font-size:36px;margin-right:auto">Mapa de posicionamiento</h2>${demoTag}</div>
+   <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin-top:22px"><section class="card" style="padding:34px">${matriz(false)}</section>
+   <aside style="background:var(--ind-s);border:1px solid rgba(45,42,110,.2);border-radius:var(--r);padding:30px;height:fit-content"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2D2A6E" stroke-width="1.4"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/></svg>
+   <h3 style="font-size:26px;margin:14px 0">Lectura de tu posición</h3><span class="badge" style="background:#fff;color:var(--ind);font-weight:600">Cuadrante Premium · Gama alta</span><p style="font-size:18px;margin-top:16px">${D.pos.lectura}</p>
+   <p class="muted" style="font-size:13px;margin:16px 0">Precio: dónde está tu precio promedio frente a la zona. Calidad percibida: calificaciones públicas; sin reseñas propias, la tuya se estima en el promedio.</p><a class="btn sec" href="#4p">Ver mi diagnóstico 4P</a></aside></div>`);
+}
+function cuatroP() {
+  return shell("Análisis 4P", "Análisis 4P", `<div style="display:flex;align-items:flex-end;gap:12px"><div style="margin-right:auto"><h2 style="font-size:36px">Análisis 4P</h2><p class="muted" style="font-size:17px">Basado en ${D.competidores.length} competidores y tu catálogo</p></div>${demoTag}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px">${D.diag.map((x) => { const [n, col, path] = P[x.p]; return `<section class="card" style="padding:28px"><div style="display:flex;align-items:center;gap:14px"><span class="ico" style="color:${col}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${path}"/></svg></span><h3 style="font-size:24px;flex:1">${n}</h3><span class="tit" style="font-size:30px;font-weight:800;color:${col}">${x.puntaje}/10</span></div>
+     <div class="prog" style="margin-top:22px;height:8px"><div style="width:${x.puntaje * 10}%;background:${col === "#B86E00" ? "#F5A524" : col}"></div></div>
+     <ul style="margin-top:20px">${x.hallazgos.map((h) => `<li style="list-style:none;display:flex;gap:12px;margin-bottom:14px"><span style="width:12px;height:12px;border-radius:50%;background:${col};margin-top:7px;flex-shrink:0"></span><div><p style="font-size:17px">${h.texto}</p><p class="muted" style="font-size:14px">${h.evidencia}</p></div></li>`).join("")}</ul></section>`; }).join("")}</div>
+   <div style="display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:22px"><span class="muted" style="font-size:14px">El plan estratégico llega en la Iteración 3C</span><button class="btn" disabled>Ver mi plan estratégico</button></div>`);
+}
+function hoja() {
+  const filas = [["2", "Base: registro, login, roles, cierre de sesión y panel de métricas", "HU-001 a 004, HU-025", "17", "Aprobada"], ["3A", "Onboarding en 4 pasos", "HU-005 a 008", "13", "Aprobada"], ["3B", "Análisis: escaneo, radar, posicionamiento y 4P", "HU-009 a 012", "23", "Aprobada"],
+    ["3C", "Plan estratégico, «¿Te parece?», inversión y promociones", "HU-013 a 016", "21", "Siguiente"], ["4", "Megaprompt, ventas vs. meta, marketplace, anuncios y moderación", "HU-017 a 024", "33", "Pendiente"], ["5", "Estados vacíos y de error, cuenta y pulido; piloto SUS", "HU-026, HU-027", "5", "Pendiente"], ["6", "Despliegue en la nube (Render, Vercel, Neon) y Vertex AI real", "—", "—", "Pendiente"]];
+  return shell("", "Hoja de ruta", `<h2 style="font-size:36px">Hoja de ruta del MVP</h2><p class="muted" style="margin:6px 0 22px">53 de 112 Story Points aprobados (47%) · 13 de 27 historias</p>
+   <div class="prog" style="height:12px;margin-bottom:24px"><div style="width:47%;background:var(--men)"></div></div>
+   <section class="card roadmap" style="overflow:hidden"><table><thead><tr><th>Iteración</th><th>Qué entrega</th><th>Historias</th><th>SP</th><th>Estado</th></tr></thead><tbody>${filas.map((f) => `<tr><td><strong>${f[0]}</strong></td><td>${f[1]}</td><td>${f[2]}</td><td>${f[3]}</td><td><span class="badge" style="${f[4] === "Aprobada" ? "background:var(--men-f);color:var(--men-t)" : f[4] === "Siguiente" ? "background:rgba(194,65,12,.1);color:var(--ter)" : "background:var(--crema);color:var(--ts)"}">${f[4]}</span></td></tr>`).join("")}</tbody></table></section>`);
+}
+const RUTAS = { landing: ["01 Landing", landing], registro: ["02 Registro", registro], login: ["03 Login", login], onb1: ["04 Perfil", onb1], onb2: ["05 Catálogo", onb2], onb3: ["06 Capital", onb3], onb4: ["07 Zona", onb4],
+  analisis: ["08 Progreso", analisis], inicio: ["09 Inicio", inicio], radar: ["10 Radar", radar], posicionamiento: ["11 Posición", posicionamiento], "4p": ["12 4P", cuatroP], error: ["25 Error", errorPant], hoja: ["Hoja de ruta", hoja] };
+function render() {
+  const r = location.hash.slice(1) || "landing";
+  $("#app").innerHTML = (RUTAS[r] || RUTAS.landing)[1]();
+  $("#demo").innerHTML = `<b>Demo</b>` + Object.entries(RUTAS).map(([k, [t]]) => `<button class="${k === r ? "on" : ""}" onclick="location.hash='${k}'">${t}</button>`).join("")
+    + `<button title="Ocultar (tecla H)" onclick="document.getElementById('demo').classList.add('hide')">×</button>`;
+}
+let ultimo = null;
+window.addEventListener("hashchange", () => { if (location.hash !== ultimo) { ultimo = location.hash; window.scrollTo(0, 0); } render(); });
+// Tecla H: mostrar u ocultar la barra del presentador · flechas: pantalla anterior o siguiente
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  const ks = Object.keys(RUTAS), i = ks.indexOf(location.hash.slice(1) || "landing");
+  if (e.key === "h" || e.key === "H") $("#demo").classList.toggle("hide");
+  if (e.key === "ArrowRight" && i < ks.length - 1) location.hash = ks[i + 1];
+  if (e.key === "ArrowLeft" && i > 0) location.hash = ks[i - 1];
+});
+render();
+</script>
+</body>
+</html>

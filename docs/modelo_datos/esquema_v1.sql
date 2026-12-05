@@ -151,9 +151,20 @@ CREATE TABLE negocio.metas_plan (
   inicio          date NOT NULL,
   fin             date NOT NULL,
   inversion_total numeric(12,2) NOT NULL CHECK (inversion_total >= 0),
+  estrategia_principal varchar(160),                -- Iteración 4A: texto de la sugerencia de refuerzo (HU-019 esc. 2)
+  aprobado_at     timestamptz NOT NULL DEFAULT now(),  -- Iteración 4A: la meta vigente es la última aprobada
   CHECK (fin > inicio)
 );
 CREATE INDEX ix_metas_negocio ON negocio.metas_plan (negocio_id);
+CREATE INDEX ix_metas_negocio_aprobado ON negocio.metas_plan (negocio_id, aprobado_at DESC);
+
+-- Iteración 4A: inversión del cronograma por semana (KPI «Inversión a la fecha»). Tabla aparte en lugar de un arreglo
+CREATE TABLE negocio.metas_semana (
+  plan_id   uuid     NOT NULL REFERENCES negocio.metas_plan(plan_id) ON DELETE CASCADE,
+  semana    smallint NOT NULL CHECK (semana BETWEEN 1 AND 4),
+  inversion numeric(12,2) NOT NULL CHECK (inversion >= 0),
+  PRIMARY KEY (plan_id, semana)
+);
 
 CREATE TABLE negocio.ventas (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -166,6 +177,7 @@ CREATE TABLE negocio.ventas (
   deleted_at  timestamptz
 );
 CREATE INDEX ix_ventas_negocio_fecha ON negocio.ventas (negocio_id, fecha DESC);
+CREATE INDEX ix_ventas_plan ON negocio.ventas (plan_id, fecha) WHERE deleted_at IS NULL;   -- Iteración 4A: avance del plan
 
 CREATE TABLE negocio.eventos_procesados (
   event_id     uuid PRIMARY KEY,
@@ -192,7 +204,10 @@ CREATE TYPE inteligencia.tipo_llamada_ia AS ENUM ('escaneo', 'posicionamiento', 
 CREATE TABLE inteligencia.analisis (
   id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   negocio_id       uuid NOT NULL,                    -- ref. lógica
+  usuario_id       uuid NOT NULL,                    -- ref. lógica: dueño (anti-IDOR sin consultar a svc-negocio)
   estado           inteligencia.estado_analisis NOT NULL DEFAULT 'pendiente',
+  etapa            smallint NOT NULL DEFAULT 0 CHECK (etapa BETWEEN 0 AND 4),   -- etapas terminadas (pantalla 08)
+  intentos         smallint NOT NULL DEFAULT 0 CHECK (intentos >= 0),
   fuente           inteligencia.fuente_datos,
   radio_km         numeric(4,1) NOT NULL,
   -- Desnormalización justificada: copia inmutable de los datos de entrada que llegaron
@@ -205,6 +220,7 @@ CREATE TABLE inteligencia.analisis (
   created_at       timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX ix_analisis_negocio_fecha ON inteligencia.analisis (negocio_id, created_at DESC);
+CREATE INDEX ix_analisis_usuario_fecha ON inteligencia.analisis (usuario_id, created_at DESC);   -- «análisis actual»
 
 CREATE TABLE inteligencia.competidores (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -227,7 +243,8 @@ CREATE TABLE inteligencia.posicionamientos (
   y_calidad      numeric(5,2) NOT NULL CHECK (y_calidad BETWEEN 0 AND 100),
   cuadrante      inteligencia.cuadrante NOT NULL,
   lectura        text NOT NULL,
-  es_referencial boolean NOT NULL DEFAULT false      -- HU-011 esc. 3
+  es_referencial boolean NOT NULL DEFAULT false,     -- HU-011 esc. 3
+  puntos         jsonb NOT NULL DEFAULT '[]'          -- [[x, y], ...] de los competidores: derivado, se guarda para no recalcular
 );
 
 CREATE TABLE inteligencia.diagnosticos_4p (
@@ -258,17 +275,22 @@ CREATE TABLE inteligencia.promociones (
 CREATE INDEX ix_promociones_analisis ON inteligencia.promociones (analisis_id);
 
 CREATE TABLE inteligencia.planes (
-  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  negocio_id     uuid NOT NULL,                      -- ref. lógica
-  analisis_id    uuid NOT NULL REFERENCES inteligencia.analisis(id) ON DELETE RESTRICT,
-  estado         inteligencia.estado_plan NOT NULL DEFAULT 'borrador',
-  version_actual smallint NOT NULL DEFAULT 1,
-  aprobado_at    timestamptz,
-  created_at     timestamptz NOT NULL DEFAULT now(),
-  updated_at     timestamptz NOT NULL DEFAULT now(),
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  negocio_id      uuid NOT NULL,                     -- ref. lógica
+  usuario_id      uuid NOT NULL,                     -- ref. lógica: dueño (anti-IDOR). Iteración 3C
+  analisis_id     uuid NOT NULL REFERENCES inteligencia.analisis(id) ON DELETE RESTRICT,
+  estado          inteligencia.estado_plan NOT NULL DEFAULT 'borrador',
+  version_actual  smallint NOT NULL DEFAULT 0 CHECK (version_actual >= 0),   -- 0 = la primera versión se está generando
+  generando_desde timestamptz,                       -- generación asíncrona (HU-013 esc. 3: demora > 60 s)
+  error_codigo    varchar(20),                       -- PLN-IA si la IA falla dos veces
+  aprobado_at     timestamptz,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now(),
   CHECK ((estado = 'aprobado') = (aprobado_at IS NOT NULL) OR estado = 'archivado')
 );
 CREATE INDEX ix_planes_negocio_estado ON inteligencia.planes (negocio_id, estado);
+CREATE UNIQUE INDEX ux_planes_analisis ON inteligencia.planes (analisis_id);                  -- un plan por análisis
+CREATE INDEX ix_planes_usuario_fecha ON inteligencia.planes (usuario_id, created_at DESC);     -- «plan actual»
 
 CREATE TABLE inteligencia.versiones_plan (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -300,6 +322,7 @@ CREATE TABLE inteligencia.acciones (
   descripcion    text NOT NULL,
   semana         smallint NOT NULL CHECK (semana BETWEEN 1 AND 4),
   costo_estimado numeric(10,2) NOT NULL DEFAULT 0 CHECK (costo_estimado >= 0),
+  canal          varchar(60) NOT NULL DEFAULT 'Otros',  -- dónde se gasta; la inversión se agrupa por canal (HU-015)
   completada     boolean NOT NULL DEFAULT false
 );
 CREATE INDEX ix_acciones_version_semana ON inteligencia.acciones (version_id, semana);
@@ -411,6 +434,16 @@ CREATE TABLE marketplace.servicios (
 );
 CREATE INDEX ix_servicios_aliado ON marketplace.servicios (aliado_id);
 
+-- Iteración 4B (ADR-023): copia mínima del negocio del emprendedor, armada desde OnboardingCompletado
+CREATE TABLE marketplace.clientes (
+  usuario_id uuid PRIMARY KEY,
+  negocio_id uuid NOT NULL,
+  nombre     varchar(120) NOT NULL,
+  distrito   varchar(80)  NOT NULL DEFAULT '',
+  rubro      varchar(60),
+  updated_at timestamptz  NOT NULL DEFAULT now()
+);
+
 CREATE TABLE marketplace.solicitudes (
   id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   aliado_id              uuid NOT NULL REFERENCES marketplace.aliados(id) ON DELETE RESTRICT,
@@ -467,6 +500,7 @@ CREATE TABLE marketplace.anuncios (
   aprobado_por   uuid,                               -- ref. lógica a identidad.usuarios (admin)
   inicia_at      timestamptz,
   termina_at     timestamptz,
+  revisado_at    timestamptz,                        -- 4B: aviso al aliado en su panel (HU-024 esc. 1)
   created_at     timestamptz NOT NULL DEFAULT now(),
   updated_at     timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT ck_rn02_minimo_semanal CHECK (presupuesto >= 20 * semanas),  -- RN-02: S/ 20 por semana

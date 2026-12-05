@@ -61,6 +61,25 @@
           "minimum": 0,
           "multipleOf": 0.01,
           "description": "Monto en soles (S/)"
+        },
+        "inversion_por_semana": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "description": "Monto en soles (S/)"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "Desde la Iteración 4A"
+        },
+        "estrategia_principal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Desde la Iteración 4A: texto de la sugerencia de refuerzo"
         }
       },
       "additionalProperties": false,

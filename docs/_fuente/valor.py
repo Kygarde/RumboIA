@@ -3,7 +3,7 @@
 
 # Costo estimado de una generación de plan (tokens supuestos: 6,000 de entrada y 3,000 de salida)
 TOK_IN, TOK_OUT = 6000, 3000
-PRECIOS = {  # USD por 1M tokens (Vertex AI)
+PRECIOS = {  # USD por 1M tokens (Gemini API, nivel pago: referencia para escalar; el MVP usa el nivel gratuito)
     "Gemini 2.5 Flash": (0.30, 2.50),
     "Gemini 3.x Flash (precio introductorio hasta el 31/12/2026)": (0.75, 3.75),
 }
@@ -91,7 +91,7 @@ Es un **marketplace de dos lados**. El emprendedor (lado de la demanda) usa Rumb
 | **Ingreso por comisión** | {int(comision*100)}% × {trabajos} × S/ {ticket} | **S/ {ing_com:,.0f}** |
 | **Ingreso por anuncios** | {aliados} aliados × {semanas} semanas × S/ {precio_ad} | **S/ {ing_ads:,.0f}** |
 | **Ingreso total** | | **S/ {ing_com+ing_ads:,.0f} al mes** |
-| Costo de IA | {activos} usuarios × {gen_mes} generaciones × ${peor:.4f} (peor caso de la tabla RN-04) | **≈ USD {costo_ia:,.0f} al mes**, cubierto por los créditos de GCP |
+| Costo de IA | {activos} usuarios × {gen_mes} generaciones × ${peor:.4f} (peor caso de la tabla RN-04) | **USD 0 en el MVP** (nivel gratuito de la Gemini API, ADR-013). Con el nivel pago: ≈ USD {costo_ia:,.0f} al mes |
 | Hosting y BD | Planes Free (ADR-009 a ADR-016) | USD 0 |
 
 El costo variable de IA por usuario es de centavos de dólar, frente a ingresos en soles por cada trabajo cerrado. El margen depende de la conversión al marketplace (A-06): **esa es la métrica clave del negocio.**
@@ -102,13 +102,13 @@ El costo variable de IA por usuario es de centavos de dólar, frente a ingresos 
 | RN-01 | Comisión sobre el monto de cada trabajo cerrado, cobrada al aliado. Sin trabajo cerrado no hay comisión | **10%** | Los grandes marketplaces de servicios cobran bastante más: Upwork retuvo cerca de 18.7% de su volumen en el año fiscal 2025 y Fiverr, 27.7% (comisión fija de 20% al vendedor más una tarifa al comprador). Rumbo empieza en la mitad de la comisión de Fiverr al vendedor porque en el MVP **no procesa pagos ni ofrece garantía de pago**, los tickets son pequeños y necesita atraer aliados |
 | RN-02 | Anuncio patrocinado: paquete semanal por categoría y distrito, aprobado por el admin, máximo 2 por pantalla | **Mínimo S/ 20 por 7 días** | En Meta, la referencia práctica para empezar es de alrededor de US$ 1 diario. TikTok exige más de US$ 20 diarios por grupo de anuncios, lo que es inalcanzable para un microproveedor. Rumbo se ubica en la franja baja, comparable a Meta, con audiencia ya segmentada |
 | RN-03 | Inversión mensual recomendada = **el menor entre el presupuesto declarado y el 20% del capital disponible**. Si hay ventas registradas, se muestra como referencia el 7% al 10% de las ventas | **Tope 20% del capital** | La SBA de EE. UU. recomienda 7% a 8% de los ingresos brutos para pequeñas empresas (con margen neto de 10% a 12%), y en etapas de construcción de marca el comercio minorista llega a 20% de las ventas. Como el emprendedor recién empieza y no tiene historial de ventas, el tope se aplica sobre el capital. El ejemplo de las pantallas (S/ 280 de S/ 1,500 = 19%) ya cumple la regla |
-| RN-04 | Generaciones y regeneraciones del plan por usuario al día | **5** | Costo estimado por generación ({TOK_IN:,} tokens de entrada y {TOK_OUT:,} de salida) en Vertex AI: ver la tabla de abajo. 5 generaciones al día cuestan menos de USD 0.10 por usuario en el peor caso. El límite evita abuso y protege los créditos |
+| RN-04 | Generaciones y regeneraciones del plan por usuario al día | **5** | Costo estimado por generación ({TOK_IN:,} tokens de entrada y {TOK_OUT:,} de salida) en el nivel pago de la Gemini API: ver la tabla de abajo. 5 generaciones al día cuestan menos de USD 0.10 por usuario en el peor caso. En el MVP el costo es 0 (nivel gratuito); el límite evita abuso y protege la cuota diaria |
 | RN-05 | Los anuncios y aliados patrocinados **nunca** modifican el análisis ni el plan, y siempre llevan la etiqueta «Patrocinado» | Obligatoria | Protege la confianza en la recomendación. Va en línea con el principio de autenticidad de la publicidad (D. Leg. 1044, Ley de Represión de la Competencia Desleal) |
 | RN-06 | Solo se exportan planes aprobados. El megaprompt no incluye datos personales | Obligatoria | ADR-006 y Ley N.° 29733 de protección de datos personales |
 | RN-07 | El emprendedor no paga por usar Rumbo | S/ 0 | El lado de la demanda se subsidia para atraer volumen. Los ingresos vienen del lado de la oferta (RN-01 y RN-02) |
 
 ### Costo de IA por generación (RN-04)
-| Modelo (Vertex AI) | Entrada / salida por 1M tokens | Costo por generación | 5 generaciones |
+| Modelo (Gemini API, nivel pago) | Entrada / salida por 1M tokens | Costo por generación | 5 generaciones |
 |---|---|---|---|
 {filas_costo}
 
@@ -121,7 +121,7 @@ El costo variable de IA por usuario es de centavos de dólar, frente a ingresos 
 | Solución | Escaneo de competencia + posicionamiento + 4P + plan + inversión + megaprompt + aliados |
 | Canales | Ferias y grupos de emprendedores, alianzas con proveedores de insumos, contenido en redes |
 | Ingresos | Comisión 10% (RN-01) + anuncios desde S/ 20 por semana (RN-02) |
-| Costos | IA en Vertex AI (créditos GCP), hosting en planes Free, desarrollo (equipo) |
+| Costos | IA con la Gemini API (nivel gratuito en el MVP), hosting en planes Free, desarrollo (equipo) |
 | Métricas clave | A-06 conversión al marketplace, A-03 aprobación del plan, B-05 utilidad percibida |
 | Ventaja difícil de copiar | Datos acumulados de competencia y resultados por zona y rubro |
 """
