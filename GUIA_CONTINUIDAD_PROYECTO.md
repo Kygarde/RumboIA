@@ -2,7 +2,7 @@
 
 > **Para quién es:** para el PO (Giancarlo) cuando abra una sesión nueva de Claude, y para César y Ernesto cuando clonen el repositorio.
 > **Qué resuelve:** con esta guía cualquiera retoma el desarrollo sin la conversación original: qué es el producto, qué está hecho, cómo trabajamos, cómo se corre, cómo se agrega una iteración y qué falta.
-> **Actualizada:** 05/12/2026, al cierre de la Iteración 5.
+> **Actualizada:** 05/12/2026, al cierre de la Iteración 6 (Rumbo en la nube).
 > **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `iteracion-4b` (ver el commit en `logs/publicar.log`).
 
 ---
@@ -64,7 +64,7 @@
 | **4A** | Megaprompt de 8 secciones con historial y ventas contra la meta (pantallas 19 y 26) | HU-017 a 019 | 12 | **Aprobada** · QA 16/16 | `iteracion-4a` |
 | **4B** | Marketplace, cotizaciones, anuncios y moderación (pantallas 17, 18, 20, 21, 22) | HU-020 a 024 | 21 | **Aprobada** · QA 19/19 | `iteracion-4b` |
 | **5** | Estados vacíos y de error, configuración y eliminación de cuenta (pantallas 23, 24, 25) | HU-026, HU-027 | 5 | **Aprobada** · QA 10/10 | `iteracion-5` |
-| **6** | Despliegue (Render, Vercel, Neon, Upstash) con la Gemini API | — (técnica) | — | **En QA** | `iteracion-6` |
+| **6** | Despliegue (Render, Vercel, Neon, Upstash) con la Gemini API | — (técnica) | — | **Aprobada** · QA nube 15/15 y 10/10 | `iteracion-6` |
 
 **Avance:** 27 de 27 HU y **112 de 112 SP (100%)**. Velocidad: 17, 13, 23, 21, 12, 21 y 5 SP.
 
@@ -461,7 +461,7 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (
 
 ### 10.4 Iteración 6 y tareas técnicas
 - **TT-06 · IA real:** reemplazada por la API de Gemini (§10.1.1). Ya no se usa `docs/guias/GCP_VERTEX_AI.md`. La capa de servicios no cambia.
-- **Despliegue (en QA):** ADR-025 y guía paso a paso en `docs/guias/DESPLIEGUE_NUBE.md`. `render.yaml` crea los 6 servicios en Render Free desde `develop`. `scripts/nube.py` (con `PREPARAR_NUBE`, `CONFIGURAR_RENDER`, `ESTADO_NUBE`, `DESPERTAR_NUBE` y `QA_NUBE`) prepara Neon y Upstash y carga los secretos por la API de Render.
+- **Despliegue (aprobado el 05/12/2026):** web en https://rumbo-ia-seven.vercel.app; gateway en https://rumbo-gateway-8th6.onrender.com. ADR-025 y guía paso a paso en `docs/guias/DESPLIEGUE_NUBE.md`. `render.yaml` crea los 6 servicios en Render Free desde `develop`. `scripts/nube.py` (con `PREPARAR_NUBE`, `CONFIGURAR_RENDER`, `ESTADO_NUBE`, `DESPERTAR_NUBE` y `QA_NUBE`) prepara Neon y Upstash y carga los secretos por la API de Render.
 - **Sin workers gratis en Render:** los consumidores de eventos corren en un hilo dentro de cada API (`CONSUMIDOR_EN_PROCESO=true`). En local se siguen usando los contenedores `*-worker`.
 - **Secretos de la nube:** solo en variables de usuario de Windows (`NEON_DATABASE_URL`, `UPSTASH_REDIS_URL`, `RENDER_API_KEY`, `GEMINI_API_KEY`, `RUMBO_NUBE_*`) y en Render. Las contraseñas de BD de la nube son aleatorias; los valores por defecto `negocio_app` e `inteligencia_app` quedan solo para local.
 
