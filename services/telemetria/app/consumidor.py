@@ -1,12 +1,11 @@
 """Worker de telemetría: consume TODOS los streams y guarda eventos y requests (python -m app.consumidor)."""
-import redis
 from sqlalchemy import create_engine
 
 from app.core.config import config
 from app.repositories.sql import insertar
 from app.services.ingesta import a_fila
 from rumbo_common import logs
-from rumbo_common.bus import Consumidor
+from rumbo_common.bus import Consumidor, redis_consumidor
 from rumbo_common.eventos import STREAMS, Evento
 
 
@@ -20,7 +19,7 @@ def crear() -> Consumidor:
         with motor.begin() as c:
             insertar(c, tabla, fila)
 
-    return Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="telemetria", nombre=cfg.consumidor_nombre,
+    return Consumidor(redis_consumidor(cfg.redis_url), grupo="telemetria", nombre=cfg.consumidor_nombre,
                       streams=list(STREAMS.values()), manejador=guardar)
 
 

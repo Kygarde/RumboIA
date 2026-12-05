@@ -25,7 +25,10 @@ cfg = config()
 logs.configurar("api-gateway", cfg.log_level)
 limitador = LimitadorVentana(cfg.rate_limit_por_minuto, 60)
 publicador = PublicadorRedis(redis.Redis.from_url(cfg.redis_url), reintentos=1)
-CABECERAS_SALTO = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "upgrade", "content-encoding"}
+# accept-encoding no se reenvía: httpx pide solo lo que sabe descomprimir. En Render, el borde pedía br/zstd al
+# servicio, httpx no lo descomprimía y el gateway entregaba bytes comprimidos como JSON (Iteración 6).
+CABECERAS_SALTO = {"host", "content-length", "connection", "keep-alive", "transfer-encoding", "upgrade", "content-encoding",
+                   "accept-encoding"}
 
 
 @asynccontextmanager
