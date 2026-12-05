@@ -465,8 +465,8 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (
 - **Contraseñas de BD:** fijar `NEGOCIO_DB_PASSWORD` y `INTELIGENCIA_DB_PASSWORD` antes de producción. Hoy usan los valores por defecto `negocio_app` e `inteligencia_app`, que sirven solo en local.
 
 ### 10.5 Pendientes de proceso
-- [ ] **Pull request de `iteracion-5` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C, la 4A, el cambio a Gemini, la 4B y la 5. Hay que hacerlo antes de la entrega final.
-- [ ] Revisar en GitHub Actions que el CI pase en las ramas `iteracion-*`; nunca se verificó en GitHub. En la 3C se ignoró B008 en `ci.yml` y se corrigieron los B904 del gateway; identidad y negocio no se pudieron pasar por el lint.
+- [ ] **Mezclar el PR #1 (`integracion-develop` → `develop`).** Incluye de la 2 a la 5. `develop` tenía otra raíz (un solo commit de documentos), por eso la rama agrega un merge `-s ours` con contenido idéntico a `iteracion-5`. Lo mezcla el PO en GitHub cuando el CI esté en verde. Hay que hacerlo antes de la entrega final.
+- [x] Primer CI en GitHub (PR #1, rama `integracion-develop`): falló solo identidad por BUG-005 (IP no válida → 500 en login). Corregido. Antes: En la 3C se ignoró B008 en `ci.yml` y se corrigieron los B904 del gateway; identidad y negocio no se pudieron pasar por el lint.
 - [ ] Los logs de QA se ven con caracteres raros en Windows por el `Tee-Object` de PowerShell. Es solo visual; el contenido está bien.
 - [ ] Presentación final (próxima semana): con todo completo, actualizar el prompt de `docs/presentacion/` y el prototipo, o mostrar el sistema real.
 

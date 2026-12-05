@@ -1,3 +1,4 @@
+import ipaddress
 import uuid
 
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -27,11 +28,21 @@ def registrar(body: RegistroIn, request: Request, svc: AuthService = Depends(aut
     return _out(svc.registrar(body.nombre, body.email, body.password, body.rol, body.acepta_terminos, _cid(request)))
 
 
+def ip_cliente(reenviada: str | None, host: str | None) -> str | None:
+    """Primera IP de X-Forwarded-For o la del socket. Un valor que no es IP se guarda como None:
+    la columna es INET y una cabecera inventada no debe tumbar el login con un 500."""
+    for candidato in ((reenviada or "").split(",")[0].strip(), host):
+        try:
+            return str(ipaddress.ip_address(candidato)) if candidato else None
+        except ValueError:
+            continue
+    return None
+
+
 @router.post("/auth/login", response_model=UsuarioOut, tags=["identidad"])
 def login(body: LoginIn, request: Request, response: Response, svc: AuthService = Depends(auth_service)):
-    ip = request.headers.get("X-Forwarded-For", request.client.host if request.client else None)
-    u, token, _ = svc.login(body.email, body.password, ip and ip.split(",")[0].strip(),
-                            request.headers.get("User-Agent"), _cid(request))
+    ip = ip_cliente(request.headers.get("X-Forwarded-For"), request.client.host if request.client else None)
+    u, token, _ = svc.login(body.email, body.password, ip, request.headers.get("User-Agent"), _cid(request))
     response.set_cookie(COOKIE, token, max_age=int(DURACION.total_seconds()), httponly=True,
                         secure=config().cookie_secure, samesite="lax", path="/")
     return _out(u)
