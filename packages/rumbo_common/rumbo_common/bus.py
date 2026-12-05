@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import Callable, Protocol
 
@@ -113,6 +114,23 @@ class Consumidor:
             except Exception:  # noqa: BLE001
                 log.exception("ciclo_fallido")
                 time.sleep(5)
+
+
+def iniciar_en_hilo(crear: Callable[[], Consumidor], nombre: str) -> threading.Thread:
+    """ADR-025: en Render Free no hay background workers gratis. El consumidor corre en un hilo daemon del
+    mismo proceso web. Si Render duerme el servicio, el grupo de Redis guarda la posición y al despertar se
+    procesa lo pendiente. `crear` se llama dentro del hilo: un Redis caído no bloquea el arranque de la API."""
+    def correr() -> None:  # pragma: no cover - bucle infinito
+        while True:
+            try:
+                crear().ejecutar()
+            except Exception:  # noqa: BLE001
+                log.exception("consumidor_en_hilo_caido", extra={"hilo": nombre})
+                time.sleep(10)
+
+    hilo = threading.Thread(target=correr, name=nombre, daemon=True)
+    hilo.start()
+    return hilo
 
 
 def _texto(campos: dict) -> dict[str, str]:

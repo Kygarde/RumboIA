@@ -92,3 +92,19 @@ def test_publicador_memoria():
     p = PublicadorMemoria()
     p.publicar(_evento())
     assert len(p.eventos) == 1
+
+
+def test_iniciar_en_hilo_crea_el_consumidor_dentro_del_hilo_daemon():
+    import threading
+
+    from rumbo_common.bus import iniciar_en_hilo
+
+    arrancado, nunca = threading.Event(), threading.Event()
+
+    class Falso:
+        def ejecutar(self):
+            arrancado.set()
+            nunca.wait()
+
+    hilo = iniciar_en_hilo(lambda: Falso(), "prueba")
+    assert arrancado.wait(2) and hilo.daemon and hilo.name == "prueba"

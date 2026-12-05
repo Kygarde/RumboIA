@@ -9,4 +9,4 @@ RUN pip install --no-cache-dir .
 RUN useradd -m rumbo && chown -R rumbo /app
 USER rumbo
 EXPOSE 8003
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8003"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8003}"]

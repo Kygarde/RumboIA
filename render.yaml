@@ -1,0 +1,127 @@
+# Rumbo · Blueprint de Render (Iteración 6, ADR-025)
+# Crea los 6 servicios web en el plan gratuito desde la rama develop.
+#
+# Aquí solo van valores que NO son secretos. Los secretos (DATABASE_URL, REDIS_URL, llaves JWT,
+# SEED_PASSWORD, GEMINI_API_KEY) y las URLs de los servicios en el gateway los carga
+# CONFIGURAR_RENDER.bat por la API de Render, leyendo variables de entorno de usuario de Windows.
+# Nunca escribas un secreto en este archivo: el repositorio es público.
+#
+# Render Free: 750 h al mes por workspace, se duermen tras 15 min sin tráfico, sin background
+# workers gratis (los consumidores de eventos corren dentro de cada API: CONSUMIDOR_EN_PROCESO)
+# y no reciben tráfico por la red privada (el gateway llama a las URLs públicas *.onrender.com).
+
+previews:
+  generation: off
+
+services:
+  - type: web
+    name: rumbo-gateway
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: develop
+    dockerContext: .
+    dockerfilePath: ./services/gateway/Dockerfile
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/gateway/**, packages/**]
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: RATE_LIMIT_POR_MINUTO
+        value: "60"
+
+  - type: web
+    name: rumbo-identidad
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: develop
+    dockerContext: .
+    dockerfilePath: ./services/identidad/Dockerfile
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/identidad/**, packages/**]
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: COOKIE_SECURE
+        value: "true"
+
+  - type: web
+    name: rumbo-negocio
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: develop
+    dockerContext: .
+    dockerfilePath: ./services/negocio/Dockerfile
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/negocio/**, packages/**]
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CONSUMIDOR_EN_PROCESO
+        value: "true"
+      - key: CONSUMIDOR_NOMBRE
+        value: negocio-render-1
+
+  - type: web
+    name: rumbo-inteligencia
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: develop
+    dockerContext: .
+    dockerfilePath: ./services/inteligencia/Dockerfile
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/inteligencia/**, packages/**]
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CONSUMIDOR_EN_PROCESO
+        value: "true"
+      - key: CONSUMIDOR_NOMBRE
+        value: inteligencia-render-1
+      - key: IA_PROVEEDOR
+        value: gemini
+
+  - type: web
+    name: rumbo-marketplace
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: develop
+    dockerContext: .
+    dockerfilePath: ./services/marketplace/Dockerfile
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/marketplace/**, packages/**]
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CONSUMIDOR_EN_PROCESO
+        value: "true"
+      - key: CONSUMIDOR_NOMBRE
+        value: marketplace-render-1
+
+  - type: web
+    name: rumbo-telemetria
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: develop
+    dockerContext: .
+    dockerfilePath: ./services/telemetria/Dockerfile
+    healthCheckPath: /health
+    buildFilter:
+      paths: [services/telemetria/**, packages/**]
+    envVars:
+      - key: LOG_LEVEL
+        value: INFO
+      - key: CONSUMIDOR_EN_PROCESO
+        value: "true"
+      - key: CONSUMIDOR_NOMBRE
+        value: telemetria-render-1

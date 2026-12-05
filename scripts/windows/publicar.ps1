@@ -19,11 +19,14 @@ git add -A
 # Seguridad: nunca subir secretos
 $prohibidos = git diff --cached --name-only | Select-String -Pattern '(^|/)\.env$|\.pem$|-gcp\.json$|(^|/)logs/'
 if ($prohibidos) { git reset -q; Write-Host "Se detectaron archivos sensibles en el commit: $prohibidos. Cancelado." -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
-# Seguridad: ninguna API key de Google en el contenido (patrón AIza...). Solo se informa el archivo, nunca la línea.
-$conKey = git diff --cached -U0 | Select-String -Pattern 'AIza[0-9A-Za-z_\-]{35}' -List
+# Seguridad: ningún secreto en el contenido. Solo se informa el archivo, nunca la línea.
+# AIza... (Google), rnd_... (Render), rediss://usuario:clave@ (Upstash), postgresql://rol:clave@...neon.tech (Neon),
+# y una llave privada PEM en base64 ("-----BEGIN PRIVATE" codificado).
+$patron = 'AIza[0-9A-Za-z_-]{35}|rnd_[A-Za-z0-9]{20,}|rediss://[^:/ ]*:[^@ ]{8,}@|postgres(ql)?(\+psycopg)?://[^:/ ]+:[^@ ]{8,}@[^ ]*neon\.tech|' + 'LS0tLS1CRUdJTi' + 'BQUklWQVRF'
+$conKey = git diff --cached -U0 | Select-String -Pattern $patron -List
 if ($conKey) {
-    $archivos = git grep --cached -l -E 'AIza[0-9A-Za-z_-]{35}'
-    git reset -q; Write-Host "Se detectó una API key de Google en: $archivos. Bórrala del archivo. Cancelado." -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1
+    $archivos = git grep --cached -l -E $patron
+    git reset -q; Write-Host "Se detectó un secreto (API key, URL con clave o llave privada) en: $archivos. Bórralo del archivo. Cancelado." -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1
 }
 git status --short
 git commit -m $Mensaje -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01MfwsovTj4mWFabBhQkwzc8"

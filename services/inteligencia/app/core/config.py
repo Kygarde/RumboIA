@@ -14,6 +14,7 @@ class Config(BaseSettings):
     jwt_public_key: str
     log_level: str = "INFO"
     consumidor_nombre: str = "inteligencia-worker-1"
+    consumidor_en_proceso: bool = False   # ADR-025: True en Render (sin workers gratis)
     # fake: FakeAIProvider (pruebas y QA, sin costo). gemini: API de Gemini en AI Studio, nivel gratuito (ADR-013).
     # El radar usa siempre el dataset semilla (ADR-014): el grounding con Maps no está en el nivel gratuito.
     ia_proveedor: str = "fake"
