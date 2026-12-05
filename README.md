@@ -47,7 +47,7 @@ TRABAJOFINALRAMOS/
 | 4A · Megaprompt y ventas | Aprobada (VISTO BUENO 04/12/2026) |
 | 4B · Marketplace y anuncios | Aprobada (VISTO BUENO 05/12/2026) |
 | 5 · Calidad y cierre | Aprobada (VISTO BUENO 05/12/2026) |
-| 6 · Despliegue en la nube | En QA (ver `docs/guias/DESPLIEGUE_NUBE.md`) |
+| 6 · Despliegue en la nube | Aprobada (VISTO BUENO 05/12/2026) · https://rumbo-ia-seven.vercel.app |
 
 ## Regenerar los paquetes de prompts
 ```bash
