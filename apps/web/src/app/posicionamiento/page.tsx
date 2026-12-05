@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app/AppShell";
 import { api, ErrorApi } from "@/lib/api";
 import { CUADRANTE, type EstadoAnalisis, type Posicionamiento } from "@/lib/analisis";
 import { Aviso } from "@/components/ui/Controles";
-import { ConAnalisis, Demo } from "@/components/analisis/Estados";
+import { ConAnalisis, OrigenIA } from "@/components/analisis/Estados";
 import { Matriz } from "@/components/analisis/Matriz";
 import { EstadoError } from "@/components/ui/EstadoError";
 
@@ -30,7 +30,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto text-[32px] font-bold sm:text-[40px]">Mapa de posicionamiento</h2>
-        <Demo a={a} />
+        <OrigenIA a={a} />
       </div>
       {error && <EstadoError error={error} />}
       {!p && !error && <p className="text-tinta-suave" aria-busy="true">Cargando…</p>}

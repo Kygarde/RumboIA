@@ -10,7 +10,7 @@ import { soles } from "@/lib/onboarding";
 import { TIPOS, type Plan, type Promocion, type TipoPromocion } from "@/lib/plan";
 import { Aviso } from "@/components/ui/Controles";
 import { Icono } from "@/components/ui/Icono";
-import { ConAnalisis, Demo } from "@/components/analisis/Estados";
+import { ConAnalisis, OrigenIA } from "@/components/analisis/Estados";
 import { usePlan } from "@/components/plan/Estados";
 import { IlustracionPromo } from "@/components/plan/Ilustraciones";
 import { EstadoError } from "@/components/ui/EstadoError";
@@ -84,7 +84,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
         <h2 className="mr-auto text-[32px] font-bold sm:text-[40px]">Promociones sugeridas</h2>
-        <Demo a={a} />
+        <OrigenIA a={a} />
       </div>
       <div className="flex gap-2 overflow-x-auto border-b border-arena" role="tablist" aria-label="Filtrar promociones">
         {TIPOS.map(([v, t]) => (
