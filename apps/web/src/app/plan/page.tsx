@@ -10,7 +10,7 @@ import { soles } from "@/lib/onboarding";
 import { AJUSTES, cronograma, generadoTexto, mesDe, P_PLAN, textoRestantes, type Plan } from "@/lib/plan";
 import { Aviso, Boton } from "@/components/ui/Controles";
 import { Icono, type NombreIcono } from "@/components/ui/Icono";
-import { ConAnalisis, Demo } from "@/components/analisis/Estados";
+import { ConAnalisis, OrigenIA } from "@/components/analisis/Estados";
 import { ConPlan } from "@/components/plan/Estados";
 
 const ICONO: Record<P, NombreIcono> = { producto: "caja", precio: "etiqueta", plaza: "camion", promocion: "chispa" };
@@ -24,7 +24,7 @@ function Encabezado({ plan, a }: { plan: Plan; a: EstadoAnalisis }) {
         <h2 className="text-[30px] font-bold sm:text-[40px]">Plan estratégico · {mesDe(plan.generado_at)}</h2>
         <p className="mt-1 text-[14px] text-tinta-suave">Versión {plan.version}{ORIGEN[plan.origen ?? "generado"]}</p>
       </div>
-      <Demo a={a} />
+      <OrigenIA a={a} />
       <div className="flex flex-col items-end gap-1">
         {plan.puede_exportar && !plan.generando ? (
           <Link href="/exportar" className="inline-flex h-12 items-center gap-2 rounded-control border-[1.5px] border-indigo bg-white px-5 font-semibold text-indigo transition hover:bg-indigo-suave">

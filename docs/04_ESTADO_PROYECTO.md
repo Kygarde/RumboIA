@@ -112,15 +112,17 @@ Actualizado: 05/12/2026
 | Resultado en la nube | QA a través de Vercel con Gemini real: 15/15 (Iteración 2) y 10/10 (Iteración 5). Regenerar análisis: 10,3 s. Eliminación de cuenta propagada en 8,1 s. Arranque en frío: hasta ~1 min por servicio; con `DESPERTAR_NUBE.bat` los 6 despiertan a la vez en menos de 40 s |
 
 ## Próximo paso exacto
-## Ajuste de seguridad · antes de compartir el link (ADR-026, en QA)
+## Ajuste de seguridad · antes de compartir el link (ADR-026, aprobado el 05/12/2026)
 | Indicador | Valor |
 |---|---|
 | Borde | `RUMBO_SECRETO_BORDE` en Vercel y en los 6 servicios de Render. Sin él: 403 `GW-BORDE` en el gateway y `SRV-BORDE` en los servicios |
 | Límites | 10 cuentas por IP por hora (`GW-REGISTROS`), 3 análisis con IA por usuario por día (`GW-ANALISIS`), 60 solicitudes por minuto (`GW-429`). Solo cuentan lo que se creó. En local los dos primeros se suben a 1000 para el QA |
 | Arranque en frío | El login y el registro llaman a `/sistema/despertar` y muestran «Preparando Rumbo…» si tarda |
 | Herramientas | `COPIAR_SECRETO_VERCEL.bat`; `QA_NUBE.bat` agrega QA-SEG-1 a QA-SEG-3 |
+| Resultado en la nube | QA a través de Vercel: 15/15 (Iteración 2), 10/10 (Iteración 5) y 3/3 (QA-SEG). Gateway y servicios directos: 403 |
+| Etiquetas | «Datos de demostración» solo en el Radar, la única pantalla que muestra competidores con nombre. Posicionamiento, 4P, Promociones y Plan muestran «Generado con IA» (Gemini en la nube) |
 
 ## Próximo paso exacto
-1. Regresión local, publicación del ajuste y PR a `develop`.
-2. `COPIAR_SECRETO_VERCEL.bat` → variable en Vercel y Redeploy; luego `CONFIGURAR_RENDER.bat`; luego `QA_NUBE.bat`.
-3. VISTO BUENO del ajuste y compartir `https://rumbo-ia-seven.vercel.app` con el profesor.
+1. Publicar el cierre del ajuste (etiquetas y documentos) con `PUBLICAR_CIERRE_AJUSTE.bat` y mezclar el PR.
+2. Compartir `https://rumbo-ia-seven.vercel.app` con el profesor: registro propio como emprendedor, negocio de postres.
+3. Presentación final: abrir el login 1 o 2 minutos antes para despertar los servicios.

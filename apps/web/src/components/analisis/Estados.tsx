@@ -124,6 +124,19 @@ export function Demo({ a }: { a: EstadoAnalisis }) {
   );
 }
 
+/** Posicionamiento, 4P, Promociones y Plan: el texto lo escribe la IA (Gemini en la nube). Los competidores de
+ * demostración solo se ven con nombre en el Radar, que es la única pantalla con la etiqueta «Datos de demostración». */
+export function OrigenIA({ a }: { a: EstadoAnalisis }) {
+  return (
+    <span className="inline-flex rounded-full bg-indigo-suave px-3 py-1 text-[13px] text-indigo"
+      title={a.fuente === "dataset_semilla"
+        ? "Escrito por la IA a partir de tu negocio y de los competidores del radar (estos son de demostración)"
+        : "Escrito por la IA a partir de tu negocio y de los competidores del radar"}>
+      Generado con IA
+    </span>
+  );
+}
+
 /** Envoltura para Radar, Posicionamiento y 4P: resuelve los estados y solo dibuja con un análisis útil. */
 export function ConAnalisis({ children }: { children: (a: EstadoAnalisis) => ReactNode }) {
   const [c] = useAnalisisActual();

@@ -17,4 +17,7 @@ Rama: `ajuste-seguridad` (sale de `develop`). Objetivo: compartir el link de Ver
 - [ ] Registrar una cuenta nueva como emprendedor y completar el onboarding.
 
 ## Resultado
-Pendiente.
+- Regresión local (PC del PO): 15/15, 17/17, 17/17, 16/16, 16/16, 19/19 y 10/10. CI del PR #5 en verde.
+- `QA_NUBE` a través de Vercel: 15/15, 10/10 y QA-SEG 3/3 (despertar `listo`; gateway y servicio directos 403).
+- Observación del PO: «Datos de demostración» aparecía también en Posicionamiento, 4P, Promociones y Plan, que escribe Gemini. Ahora solo el Radar la muestra; las demás dicen «Generado con IA».
+- **VISTO BUENO (05/12/2026)**. ADR-026 aprobada.

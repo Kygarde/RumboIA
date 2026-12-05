@@ -8,7 +8,7 @@ import { api, ErrorApi } from "@/lib/api";
 import { P_INFO, type DiagnosticoP, type EstadoAnalisis, type P } from "@/lib/analisis";
 
 import { Icono, type NombreIcono } from "@/components/ui/Icono";
-import { ConAnalisis, Demo } from "@/components/analisis/Estados";
+import { ConAnalisis, OrigenIA } from "@/components/analisis/Estados";
 import { EstadoError } from "@/components/ui/EstadoError";
 
 const ICONO: Record<P, NombreIcono> = { producto: "billetera", precio: "etiqueta", plaza: "pin", promocion: "chispa" };
@@ -27,7 +27,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
           <h2 className="text-[32px] font-bold sm:text-[40px]">Análisis 4P</h2>
           <p className="mt-1 text-[17px] text-tinta-suave">Basado en {a.competidores_encontrados} competidores y tu catálogo</p>
         </div>
-        <Demo a={a} />
+        <OrigenIA a={a} />
       </div>
       {error && <EstadoError error={error} />}
       {!d && !error && <p className="text-tinta-suave" aria-busy="true">Cargando…</p>}
