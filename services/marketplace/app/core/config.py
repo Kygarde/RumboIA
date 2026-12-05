@@ -13,6 +13,7 @@ class Config(BaseSettings):
     jwt_public_key: str
     log_level: str = "INFO"
     consumidor_nombre: str = "marketplace-worker-1"
+    consumidor_en_proceso: bool = False   # ADR-025: True en Render (sin workers gratis)
 
     @property
     def clave_publica(self) -> str:

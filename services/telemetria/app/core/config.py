@@ -11,6 +11,7 @@ class Config(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     jwt_public_key: str
     consumidor_nombre: str = "telemetria-1"
+    consumidor_en_proceso: bool = False   # ADR-025: True en Render (sin workers gratis)
     log_level: str = "INFO"
 
     @property

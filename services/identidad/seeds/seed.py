@@ -16,6 +16,10 @@ CUENTAS = [
 
 
 def main() -> None:
+    if "SEED_PASSWORD" not in os.environ and os.environ.get("COOKIE_SECURE", "").lower() == "true":
+        # Nube (ADR-025): el repo es público; sin una contraseña propia no se crean cuentas con la de ejemplo.
+        print("seed identidad: omitido, falta SEED_PASSWORD en producción")
+        return
     password = os.environ.get("SEED_PASSWORD", "Rumbo2026!")
     h = HasherArgon2().hash(password)
     motor = create_engine(os.environ["DATABASE_URL"])

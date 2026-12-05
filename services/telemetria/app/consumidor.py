@@ -10,9 +10,9 @@ from rumbo_common.bus import Consumidor
 from rumbo_common.eventos import STREAMS, Evento
 
 
-def main() -> None:  # pragma: no cover - proceso de larga duración
+def crear() -> Consumidor:
+    """Lo usa el worker (`python -m app.consumidor`) y el hilo dentro de la API en la nube (ADR-025)."""
     cfg = config()
-    logs.configurar("svc-telemetria-worker", cfg.log_level)
     motor = create_engine(cfg.database_url, pool_pre_ping=True)
 
     def guardar(ev: Evento) -> None:
@@ -20,8 +20,13 @@ def main() -> None:  # pragma: no cover - proceso de larga duración
         with motor.begin() as c:
             insertar(c, tabla, fila)
 
-    Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="telemetria", nombre=cfg.consumidor_nombre,
-               streams=list(STREAMS.values()), manejador=guardar).ejecutar()
+    return Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="telemetria", nombre=cfg.consumidor_nombre,
+                      streams=list(STREAMS.values()), manejador=guardar)
+
+
+def main() -> None:  # pragma: no cover - proceso de larga duración
+    logs.configurar("svc-telemetria-worker", config().log_level)
+    crear().ejecutar()
 
 
 if __name__ == "__main__":

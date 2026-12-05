@@ -23,11 +23,16 @@ def manejar(ev: Evento) -> None:
         s.close()
 
 
-def main() -> None:  # pragma: no cover - proceso de larga duración
+def crear() -> Consumidor:
+    """Lo usa el worker (`python -m app.consumidor`) y el hilo dentro de la API en la nube (ADR-025)."""
     cfg = config()
-    logs.configurar("svc-negocio-worker", cfg.log_level)
-    Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="negocio", nombre=cfg.consumidor_nombre,
-               streams=[STREAMS["inteligencia"], STREAMS["identidad"]], manejador=manejar).ejecutar()
+    return Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="negocio", nombre=cfg.consumidor_nombre,
+                      streams=[STREAMS["inteligencia"], STREAMS["identidad"]], manejador=manejar)
+
+
+def main() -> None:  # pragma: no cover - proceso de larga duración
+    logs.configurar("svc-negocio-worker", config().log_level)
+    crear().ejecutar()
 
 
 if __name__ == "__main__":
