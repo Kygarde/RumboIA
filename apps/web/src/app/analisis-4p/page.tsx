@@ -6,17 +6,18 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app/AppShell";
 import { api, ErrorApi } from "@/lib/api";
 import { P_INFO, type DiagnosticoP, type EstadoAnalisis, type P } from "@/lib/analisis";
-import { Aviso } from "@/components/ui/Controles";
+
 import { Icono, type NombreIcono } from "@/components/ui/Icono";
 import { ConAnalisis, Demo } from "@/components/analisis/Estados";
+import { EstadoError } from "@/components/ui/EstadoError";
 
 const ICONO: Record<P, NombreIcono> = { producto: "billetera", precio: "etiqueta", plaza: "pin", promocion: "chispa" };
 
 function Vista({ a }: { a: EstadoAnalisis }) {
   const [d, setD] = useState<DiagnosticoP[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorApi | null>(null);
   useEffect(() => {
-    api<DiagnosticoP[]>(`/analisis/${a.id}/diagnostico-4p`).then(setD).catch((e: ErrorApi) => setError(e.message));
+    api<DiagnosticoP[]>(`/analisis/${a.id}/diagnostico-4p`).then(setD).catch((e: ErrorApi) => setError(e));
   }, [a.id]);
 
   return (
@@ -28,7 +29,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
         </div>
         <Demo a={a} />
       </div>
-      {error && <Aviso>{error}</Aviso>}
+      {error && <EstadoError error={error} />}
       {!d && !error && <p className="text-tinta-suave" aria-busy="true">Cargando…</p>}
       <div className="grid gap-6 lg:grid-cols-2">
         {d?.map((x) => {

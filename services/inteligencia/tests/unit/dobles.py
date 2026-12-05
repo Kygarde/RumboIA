@@ -15,6 +15,13 @@ class RepoMem:
     def agregar(self, a):
         self.analisis[a.id] = copy.deepcopy(a)
 
+    def borrar_de_usuario(self, uid):
+        ids = [k for k, a in self.analisis.items() if a.usuario_id == uid]
+        for k in ids:
+            del self.analisis[k]
+            self.limpiar_resultados(k)
+        return len(ids)
+
     def por_id(self, aid):
         a = self.analisis.get(aid)
         return copy.deepcopy(a) if a else None

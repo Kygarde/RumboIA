@@ -8,8 +8,9 @@ import { api, ErrorApi } from "@/lib/api";
 import { ERRORES, EN_CURSO, km, radiosMayores, type EstadoAnalisis } from "@/lib/analisis";
 import { Aviso, Boton } from "@/components/ui/Controles";
 import { MapaBrujula } from "./Ilustracion";
+import { EstadoError } from "@/components/ui/EstadoError";
 
-export type Carga = { tipo: "cargando" } | { tipo: "sin" } | { tipo: "error"; mensaje: string } | { tipo: "ok"; a: EstadoAnalisis };
+export type Carga = { tipo: "cargando" } | { tipo: "sin" } | { tipo: "error"; mensaje: string; e?: ErrorApi } | { tipo: "ok"; a: EstadoAnalisis };
 
 /** Lee el análisis actual. Si está en curso, lleva a la pantalla 08. */
 export function useAnalisisActual(): [Carga, (a: EstadoAnalisis) => void] {
@@ -18,20 +19,32 @@ export function useAnalisisActual(): [Carga, (a: EstadoAnalisis) => void] {
   useEffect(() => {
     api<EstadoAnalisis>("/analisis/actual")
       .then((a) => (EN_CURSO.has(a.estado) ? router.replace("/analisis") : setC({ tipo: "ok", a })))
-      .catch((e: ErrorApi) => setC(e?.status === 404 ? { tipo: "sin" } : { tipo: "error", mensaje: e?.message ?? "Error" }));
+      .catch((e: ErrorApi) => setC(e?.status === 404 ? { tipo: "sin" } : { tipo: "error", mensaje: e?.message ?? "Error", e }));
   }, [router]);
   return [c, (a) => setC({ tipo: "ok", a })];
 }
 
+/** 24_estado_vacio_sin_plan · HU-026 esc. 1: sin plan, con el progreso del onboarding y «Empezar ahora». */
 export function SinAnalisis() {
+  const [paso, setPaso] = useState<number | null>(null);
+  useEffect(() => { api<{ onboarding_paso: number }>("/negocio").then((n) => setPaso(n.onboarding_paso)).catch(() => setPaso(0)); }, []);
+  const p = Math.min(paso ?? 0, 4);
   return (
     <section className="grid place-items-center rounded-tarjeta border border-arena bg-white px-6 py-16 text-center shadow-tarjeta">
       <MapaBrujula tam={240} />
       <h3 className="mt-4 text-2xl font-bold">Aún no tienes un plan</h3>
-      <p className="mt-2 max-w-md text-tinta-suave">Completa 4 pasos y en minutos tendrás tu análisis de competencia.</p>
+      <p className="mt-2 max-w-md text-tinta-suave">Completa 4 pasos y en minutos tendrás tu plan estratégico.</p>
       <Link href="/onboarding" className="mt-6 inline-flex h-12 items-center rounded-control bg-terracota px-8 font-semibold text-white hover:brightness-95">
-        Empezar ahora
+        {p > 0 ? "Continuar" : "Empezar ahora"}
       </Link>
+      {paso !== null && (
+        <div className="mt-6 w-full max-w-[280px]">
+          <div className="h-2 rounded-full bg-indigo-suave" role="progressbar" aria-valuemin={0} aria-valuemax={4} aria-valuenow={p}>
+            <div className="h-2 rounded-full bg-terracota" style={{ width: `${Math.max(p, 1) * 25}%` }} />
+          </div>
+          <p className="mt-2 text-[14px] text-tinta-suave">Llevas {p} de 4 pasos</p>
+        </div>
+      )}
     </section>
   );
 }
@@ -116,7 +129,7 @@ export function ConAnalisis({ children }: { children: (a: EstadoAnalisis) => Rea
   const [c] = useAnalisisActual();
   if (c.tipo === "cargando") return <p className="text-tinta-suave" aria-busy="true">Cargando…</p>;
   if (c.tipo === "sin") return <SinAnalisis />;
-  if (c.tipo === "error") return <Aviso>{c.mensaje}</Aviso>;
+  if (c.tipo === "error") return <EstadoError error={c.e ?? c.mensaje} />;
   if (c.a.estado === "fallido") return <ErrorAnalisis a={c.a} />;
   if (c.a.competidores_encontrados === 0) return <SinCompetidores a={c.a} />;
   return <>{children(c.a)}</>;

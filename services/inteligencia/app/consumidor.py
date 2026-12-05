@@ -1,5 +1,5 @@
 """Worker de svc-inteligencia: consume OnboardingCompletado, corre el análisis y genera el plan inicial (python -m app.consumidor).
-Escucha solo el stream de svc-negocio. Idempotente por event_id (tabla inteligencia.eventos_procesados)."""
+Escucha svc-negocio y, desde la Iteración 5, UsuarioEliminado de svc-identidad (HU-027). Idempotente por event_id (tabla inteligencia.eventos_procesados)."""
 import redis
 
 from app.core.config import config
@@ -10,6 +10,13 @@ from rumbo_common.eventos import STREAMS, Evento
 
 
 def manejar(ev: Evento) -> None:
+    if ev.type == "UsuarioEliminado":   # HU-027: borrar los datos derivados de la cuenta
+        s = _fabrica()()
+        try:
+            servicio(s).recibir_usuario_eliminado(ev)
+        finally:
+            s.close()
+        return
     if ev.type != "OnboardingCompletado":
         return
     s = _fabrica()()
@@ -26,7 +33,7 @@ def main() -> None:  # pragma: no cover - proceso de larga duración
     cfg = config()
     logs.configurar("svc-inteligencia-worker", cfg.log_level)
     Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="inteligencia", nombre=cfg.consumidor_nombre,
-               streams=[STREAMS["negocio"]], manejador=manejar).ejecutar()
+               streams=[STREAMS["negocio"], STREAMS["identidad"]], manejador=manejar).ejecutar()
 
 
 if __name__ == "__main__":

@@ -40,6 +40,9 @@ class NegocioService:
     def _mio(self, ident: Identidad) -> Negocio:
         """El negocio SIEMPRE se resuelve desde el token: nunca se recibe un negocio_id del cliente (anti-IDOR)."""
         n = self._r.de_usuario(ident.usuario_id)
+        if n is None and self._r.dado_de_baja(ident.usuario_id):
+            # HU-027: una cuenta eliminada no revive su negocio aunque use un token aún no vencido
+            raise no_encontrado("Tu cuenta fue eliminada.")
         if n is None:
             n = Negocio(id=uuid.uuid4(), usuario_id=ident.usuario_id)
             self._r.agregar(n)
@@ -49,8 +52,9 @@ class NegocioService:
         if n.onboarding_paso < previo:
             raise conflicto("ONB-ORDEN", f"Completa primero el paso {previo} · {PASOS[previo]}.")
 
-    def _avanzar(self, n: Negocio, paso: int, ident: Identidad, cid: uuid.UUID) -> None:
-        """Guarda y, si es la primera vez que se completa el paso, publica OnboardingPasoCompletado (A-01, embudo)."""
+    def _avanzar(self, n: Negocio, paso: int, ident: Identidad, cid: uuid.UUID, campos: list[str] | None = None) -> None:
+        """Guarda y, si es la primera vez que se completa el paso, publica OnboardingPasoCompletado (A-01, embudo).
+        Con el onboarding ya completo, una edición (Configuración › Mi negocio, HU-027) publica NegocioActualizado."""
         nuevo = paso > n.onboarding_paso
         if nuevo:
             n.onboarding_paso = paso
@@ -59,6 +63,9 @@ class NegocioService:
         if nuevo:
             self._pub.publicar(Evento(type="OnboardingPasoCompletado", producer="negocio", correlation_id=cid,
                                       user_id=ident.usuario_id, data={"negocio_id": str(n.id), "paso": paso}))
+        elif n.onboarding_completado_at is not None and campos:
+            self._pub.publicar(Evento(type="NegocioActualizado", producer="negocio", correlation_id=cid,
+                                      user_id=ident.usuario_id, data={"negocio_id": str(n.id), "campos": campos}))
 
     # ------------------------------------------------------------------ lectura (HU-005 esc. 3: retomar)
     def estado(self, ident: Identidad) -> EstadoOnboarding:
@@ -82,8 +89,10 @@ class NegocioService:
         if e:
             raise validacion(e)
         n = self._mio(ident)
+        cambiaron = [c for c, v in (("nombre", nombre), ("distrito", distrito), ("antiguedad", antiguedad), ("canales", canales))
+                     if getattr(n, c) != v]
         n.nombre, n.distrito, n.antiguedad, n.canales = nombre, distrito, antiguedad, canales
-        self._avanzar(n, 1, ident, cid)
+        self._avanzar(n, 1, ident, cid, cambiaron)
         return n
 
     # ------------------------------------------------------------------ HU-006
@@ -152,8 +161,10 @@ class NegocioService:
         if not self._r.productos(n.id):  # HU-006 esc. 3 (también en servidor)
             raise conflicto("ONB-SIN-PRODUCTOS", "Agrega al menos 1 producto.")
         f = Finanzas(capital, presupuesto, objetivo)
+        antes = self._r.finanzas(n.id)
+        cambiaron = [c for c in ("capital", "presupuesto_mensual", "objetivo") if antes is None or getattr(antes, c) != getattr(f, c)]
         self._r.guardar_finanzas(n.id, f)
-        self._avanzar(n, 3, ident, cid)
+        self._avanzar(n, 3, ident, cid, cambiaron)
         return f
 
     # ------------------------------------------------------------------ HU-008
@@ -195,12 +206,24 @@ class NegocioService:
         self._exigir_paso(n, 4)
         if n.onboarding_completado_at is not None:
             raise conflicto("ONB-COMPLETADO", "Tu onboarding ya está completo. Tu análisis está en curso.")
+        return self._analizar(n, ident, cid, primera_vez=True)
+
+    def reanalizar(self, ident: Identidad, cid: uuid.UUID) -> uuid.UUID:
+        """HU-027 esc. 1: tras editar el negocio, un análisis y un plan nuevos con los datos actuales.
+        svc-inteligencia archiva el plan anterior al recibir el nuevo OnboardingCompletado."""
+        n = self._r.de_usuario(ident.usuario_id)
+        if n is None or n.onboarding_completado_at is None:
+            raise conflicto("ONB-INCOMPLETO", "Completa primero el perfil de tu negocio.")
+        return self._analizar(n, ident, cid, primera_vez=False)
+
+    def _analizar(self, n: Negocio, ident: Identidad, cid: uuid.UUID, primera_vez: bool) -> uuid.UUID:
         productos, f, z = self._r.productos(n.id), self._r.finanzas(n.id), self._r.zona(n.id)
         if not productos or f is None or z is None:
             raise conflicto("ONB-INCOMPLETO", "Faltan datos del onboarding.")
-        n.onboarding_completado_at = self._reloj()
-        self._r.guardar(n)
-        self._uow.commit()
+        if primera_vez:
+            n.onboarding_completado_at = self._reloj()
+            self._r.guardar(n)
+            self._uow.commit()
         analisis_id = uuid.uuid4()
         snapshot = {
             "nombre": n.nombre, "rubro": n.rubro, "distrito": n.distrito, "antiguedad": n.antiguedad,

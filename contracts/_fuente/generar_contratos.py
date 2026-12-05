@@ -209,6 +209,8 @@ E = [
  ("put", "/negocio/zona", "negocio", ["emprendedor"], "HU-008", "Guardar zona y radio (paso 4)", "ZonaIn", (200, "ZonaIn"), [409, 422]),
  ("post", "/negocio/onboarding/completar", "negocio", ["emprendedor"], "HU-008, HU-009", "Completar onboarding → publica OnboardingCompletado", None,
   (202, obj({"analisis_id": UUID}, ["analisis_id"])), [409, 422]),
+ ("post", "/negocio/reanalizar", "negocio", ["emprendedor"], "HU-027", "Regenerar análisis y plan con los datos editados → vuelve a publicar OnboardingCompletado; el plan anterior se archiva", None,
+  (202, obj({"analisis_id": UUID}, ["analisis_id"])), [409, 429]),
  ("post", "/negocio/ventas", "negocio", ["emprendedor"], "HU-019", "Registrar venta (cuenta como un pedido del plan aprobado)", "VentaIn", (201, "Seguimiento"), [404, 422]),
  ("get", "/negocio/seguimiento", "negocio", ["emprendedor"], "HU-019", "Avance real contra meta (404 SEG-SIN-PLAN sin plan aprobado)", None, (200, "Seguimiento"), [404]),
 

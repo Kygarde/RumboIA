@@ -13,6 +13,7 @@ import { Icono } from "@/components/ui/Icono";
 import { ConAnalisis, Demo } from "@/components/analisis/Estados";
 import { usePlan } from "@/components/plan/Estados";
 import { IlustracionPromo } from "@/components/plan/Ilustraciones";
+import { EstadoError } from "@/components/ui/EstadoError";
 
 function Tarjeta({ p, plan, alAgregar }: { p: Promocion; plan: Plan | null; alAgregar: (p: Plan, id: string) => void }) {
   const [enviando, setEnviando] = useState(false);
@@ -60,7 +61,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
   const [carga] = usePlan();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [ps, setPs] = useState<Promocion[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorApi | null>(null);
   const [tab, setTab] = useState<TipoPromocion | "todas">("todas");
   const [agregada, setAgregada] = useState<string | null>(null);
 
@@ -68,7 +69,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
   // Las promociones se crean junto con el plan: se vuelven a consultar cuando cambia la versión del plan
   const version = plan?.version;
   useEffect(() => {
-    api<Promocion[]>(`/analisis/${a.id}/promociones`).then(setPs).catch((e: ErrorApi) => setError(e.message));
+    api<Promocion[]>(`/analisis/${a.id}/promociones`).then(setPs).catch((e: ErrorApi) => setError(e));
   }, [a.id, version]);
 
   function alAgregar(p: Plan, id: string) {
@@ -96,7 +97,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
       </div>
       {sinResenas && <Aviso tipo="info">No encontramos reseñas públicas en tu zona: estas promociones se basan solo en precios y en tu catálogo.</Aviso>}
       {agregada && <Aviso tipo="exito">«{agregada}» se agregó a tu cronograma. <Link href="/plan" className="font-semibold underline">Ver plan</Link></Aviso>}
-      {error && <Aviso>{error}</Aviso>}
+      {error && <EstadoError error={error} />}
       {!ps && !error && <p className="text-tinta-suave" aria-busy="true">Cargando…</p>}
       {ps && ps.length === 0 && (
         <section className="rounded-tarjeta border border-arena bg-white p-10 text-center shadow-tarjeta">

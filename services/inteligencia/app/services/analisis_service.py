@@ -53,6 +53,15 @@ class AnalisisService:
         self._uow.commit()
         return a.id
 
+    def recibir_usuario_eliminado(self, ev: Evento) -> int:
+        """HU-027 esc. 2: la cuenta se eliminó → se borran sus análisis, planes y megaprompts (contienen datos del negocio).
+        Las llamadas a la IA quedan sin vínculo al análisis (A-10 y A-12 siguen siendo medibles). Idempotente."""
+        if not self._r.registrar_evento(ev.event_id):
+            return 0
+        n = self._r.borrar_de_usuario(uuid.UUID(ev.data["usuario_id"]))
+        self._uow.commit()
+        return n
+
     # ================================================================== pipeline
     def _avanzar(self, a: Analisis, etapa: int, estado: str) -> None:
         a.etapa, a.estado = etapa, estado

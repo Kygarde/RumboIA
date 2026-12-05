@@ -530,6 +530,43 @@ paths:
           $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
+  /negocio/reanalizar:
+    post:
+      tags:
+      - negocio
+      summary: Regenerar análisis y plan con los datos editados → vuelve a publicar OnboardingCompletado; el plan anterior se archiva
+      operationId: post_negocio_reanalizar
+      description: '**Servicio:** svc-negocio · **HU:** HU-027 · **Roles:** emprendedor'
+      x-servicio: svc-negocio
+      x-hu: HU-027
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '202':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analisis_id: *id001
+                additionalProperties: false
+                required:
+                - analisis_id
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
   /negocio/ventas:
     post:
       tags:

@@ -139,3 +139,20 @@ def test_reglas_de_semana_y_meta():
     assert [RS.meta_acumulada(21, s) for s in (1, 2, 3, 4)] == [5, 10, 16, 21]
     assert RS.avance_pct(0, 0) == 0.0
     assert RS.sugerencia(4, 50, None) == "Vas al 50% de tu meta. Refuerza la estrategia principal de tu plan esta semana."
+
+
+def test_hu027_usuario_eliminado_da_de_baja_el_negocio_una_vez(seg):
+    uid = seg.yo.usuario_id
+    ev = Evento(type="UsuarioEliminado", producer="identidad", correlation_id=uuid.uuid4(), user_id=uid, data={"usuario_id": str(uid)})
+    assert seg.ssvc.recibir_usuario_eliminado(ev) == 1
+    assert seg.ssvc.recibir_usuario_eliminado(ev) == 0          # idempotente
+    assert seg.repo.de_usuario(uid) is None
+
+
+def test_hu027_cuenta_eliminada_no_revive_su_negocio(seg):
+    uid = seg.yo.usuario_id
+    ev = Evento(type="UsuarioEliminado", producer="identidad", correlation_id=uuid.uuid4(), user_id=uid, data={"usuario_id": str(uid)})
+    seg.ssvc.recibir_usuario_eliminado(ev)
+    with pytest.raises(ErrorDominio) as e:      # token aún no vencido: 404, no un negocio vacío nuevo
+        seg.svc.estado(seg.yo)
+    assert e.value.status == 404

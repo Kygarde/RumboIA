@@ -11,6 +11,7 @@ import type { Plan } from "@/lib/plan";
 import { Aviso, Boton } from "@/components/ui/Controles";
 import { Icono } from "@/components/ui/Icono";
 import { usePlan } from "@/components/plan/Estados";
+import { mensajeError } from "@/lib/errores";
 
 async function copiar(texto: string): Promise<boolean> {
   try {
@@ -40,7 +41,7 @@ function Historial({ alCerrar }: { alCerrar: () => void }) {
   const [xs, setXs] = useState<Megaprompt[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState<string | null>(null);
-  useEffect(() => { api<Megaprompt[]>("/megaprompts").then(setXs).catch((e: ErrorApi) => setError(e.message)); }, []);
+  useEffect(() => { api<Megaprompt[]>("/megaprompts").then(setXs).catch((e: ErrorApi) => setError(mensajeError(e))); }, []);
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-tinta/40" onClick={alCerrar}>
       <aside role="dialog" aria-modal="true" aria-labelledby="titulo-historial" onClick={(e) => e.stopPropagation()}

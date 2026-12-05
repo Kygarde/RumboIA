@@ -33,6 +33,13 @@ class AnalisisSQL:
                            .returning(EventoProcesadoORM.event_id))
         return r.first() is not None
 
+    def borrar_de_usuario(self, usuario_id: uuid.UUID) -> int:
+        """Orden por las llaves foráneas: megaprompts → planes (con sus versiones en cascada) → análisis (con resultados en cascada)."""
+        self.s.execute(delete(ExportacionORM).where(ExportacionORM.usuario_id == usuario_id))
+        self.s.execute(delete(PlanORM).where(PlanORM.usuario_id == usuario_id))
+        r = self.s.execute(delete(AnalisisORM).where(AnalisisORM.usuario_id == usuario_id))
+        return r.rowcount or 0
+
     def _a(self, o: AnalisisORM) -> Analisis:
         a = Analisis(id=o.id, usuario_id=o.usuario_id, negocio_id=o.negocio_id, snapshot=o.snapshot_negocio,
                      created_at=o.created_at, **{c: getattr(o, c) for c in _CAMPOS})

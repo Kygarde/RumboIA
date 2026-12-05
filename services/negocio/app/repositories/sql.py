@@ -31,6 +31,10 @@ class NegocioSQL:
             return None
         return Negocio(id=o.id, usuario_id=o.usuario_id, canales=self._canales(o.id), **{c: getattr(o, c) for c in _CAMPOS_N})
 
+    def dado_de_baja(self, usuario_id: uuid.UUID) -> bool:
+        return self.s.scalar(select(NegocioORM.id).where(NegocioORM.usuario_id == usuario_id,
+                                                         NegocioORM.deleted_at.is_not(None)).limit(1)) is not None
+
     def agregar(self, n: Negocio) -> None:
         self.s.add(NegocioORM(id=n.id, usuario_id=n.usuario_id, **{c: getattr(n, c) for c in _CAMPOS_N}))
         self.s.flush()
@@ -105,6 +109,17 @@ class SeguimientoSQL:
         r = self.s.execute(insert(EventoProcesadoORM).values(event_id=event_id).on_conflict_do_nothing()
                            .returning(EventoProcesadoORM.event_id))
         return r.first() is not None
+
+    def baja_de_usuario(self, usuario_id: uuid.UUID, cuando: datetime) -> int:
+        ids = list(self.s.scalars(select(NegocioORM.id).where(NegocioORM.usuario_id == usuario_id, NegocioORM.deleted_at.is_(None))))
+        if not ids:   # sin negocio: lápida para que un token aún vigente no cree uno nuevo
+            self.s.add(NegocioORM(id=uuid.uuid4(), usuario_id=usuario_id, deleted_at=cuando))
+            self.s.flush()
+            return 0
+        for orm in (ProductoORM, VentaORM):
+            self.s.execute(update(orm).where(orm.negocio_id.in_(ids), orm.deleted_at.is_(None)).values(deleted_at=cuando))
+        self.s.execute(update(NegocioORM).where(NegocioORM.id.in_(ids)).values(deleted_at=cuando))
+        return len(ids)
 
     def negocio(self, negocio_id: uuid.UUID) -> Negocio | None:
         o = self.s.scalar(select(NegocioORM).where(NegocioORM.id == negocio_id, NegocioORM.deleted_at.is_(None)))

@@ -216,3 +216,16 @@ def test_cada_llamada_publica_evento_sin_datos_personales(ctx):
     assert [e.data["tipo"] for e in llamadas] == ["escaneo", "posicionamiento", "diagnostico"]
     assert all(e.producer == "inteligencia" and e.user_id == ctx.yo.usuario_id for e in ctx.pub.eventos)
     assert all("@" not in e.model_dump_json() for e in ctx.pub.eventos)
+
+
+def test_hu027_usuario_eliminado_borra_sus_analisis_una_vez(ctx):
+    from rumbo_common.eventos import Evento as Ev
+    uid = uuid.uuid4()
+    for _ in range(2):
+        ctx.svc.recibir_onboarding(Ev(type="OnboardingCompletado", producer="negocio", correlation_id=uuid.uuid4(), user_id=uid,
+                                      data={"negocio_id": str(uuid.uuid4()), "analisis_id": str(uuid.uuid4()),
+                                            "snapshot": {"zona": {"radio_km": 2}}}))
+    ev = Ev(type="UsuarioEliminado", producer="identidad", correlation_id=uuid.uuid4(), user_id=uid, data={"usuario_id": str(uid)})
+    assert ctx.svc.recibir_usuario_eliminado(ev) == 2
+    assert ctx.svc.recibir_usuario_eliminado(ev) == 0
+    assert ctx.repo.ultimo_de_usuario(uid) is None

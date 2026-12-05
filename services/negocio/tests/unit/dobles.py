@@ -5,9 +5,13 @@ import copy
 class RepoMem:
     def __init__(self):
         self.negocios, self.prods, self.fin, self.zonas, self.borrados = {}, {}, {}, {}, set()
+        self.de_baja = set()
 
     def de_usuario(self, uid):
         return next((copy.deepcopy(n) for n in self.negocios.values() if n.usuario_id == uid), None)
+
+    def dado_de_baja(self, uid):
+        return uid in self.de_baja
 
     def agregar(self, n):
         self.negocios[n.id] = copy.deepcopy(n)
@@ -62,6 +66,13 @@ class SeguimientoMem:
             return False
         self.eventos.add(eid)
         return True
+
+    def baja_de_usuario(self, uid, cuando):
+        ids = [k for k, n in self.n.negocios.items() if n.usuario_id == uid]
+        for k in ids:
+            del self.n.negocios[k]
+        self.n.de_baja.add(uid)
+        return len(ids)
 
     def negocio(self, nid):
         return copy.deepcopy(self.n.negocios.get(nid))

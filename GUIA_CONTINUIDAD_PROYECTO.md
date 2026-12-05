@@ -2,7 +2,7 @@
 
 > **Para quién es:** para el PO (Giancarlo) cuando abra una sesión nueva de Claude, y para César y Ernesto cuando clonen el repositorio.
 > **Qué resuelve:** con esta guía cualquiera retoma el desarrollo sin la conversación original: qué es el producto, qué está hecho, cómo trabajamos, cómo se corre, cómo se agrega una iteración y qué falta.
-> **Actualizada:** 05/12/2026, al cierre de la Iteración 4B.
+> **Actualizada:** 05/12/2026, al cierre de la Iteración 5.
 > **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `iteracion-4b` (ver el commit en `logs/publicar.log`).
 
 ---
@@ -63,10 +63,10 @@
 | **3C** | Plan estratégico, «¿te parece?», inversión y promociones (pantallas 13–16) | HU-013 a 016 | 21 | **Aprobada** · QA 16/16 | `iteracion-3c` |
 | **4A** | Megaprompt de 8 secciones con historial y ventas contra la meta (pantallas 19 y 26) | HU-017 a 019 | 12 | **Aprobada** · QA 16/16 | `iteracion-4a` |
 | **4B** | Marketplace, cotizaciones, anuncios y moderación (pantallas 17, 18, 20, 21, 22) | HU-020 a 024 | 21 | **Aprobada** · QA 19/19 | `iteracion-4b` |
-| 5 | Estados vacíos y de error, cuenta, pulido visual, piloto SUS | HU-026, HU-027 | 5 | Pendiente | — |
+| **5** | Estados vacíos y de error, configuración y eliminación de cuenta (pantallas 23, 24, 25) | HU-026, HU-027 | 5 | **Aprobada** · QA 10/10 | `iteracion-5` |
 | 6 | Despliegue (Render, Vercel, Neon, Upstash) con la Gemini API | — | — | Pendiente | — |
 
-**Avance:** 25 de 27 HU y **107 de 112 SP (96%)**. Velocidad: 17, 13, 23, 21, 12 y 21 SP.
+**Avance:** 27 de 27 HU y **112 de 112 SP (100%)**. Velocidad: 17, 13, 23, 21, 12, 21 y 5 SP.
 
 ### 2.2 Ramas en GitHub
 Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c` (`584c0c3`) → `iteracion-4a` (`740e58a`) → `ajuste-gemini` (`932b56a`) → `iteracion-4b`. Nota: `932b56a` contiene el ajuste de Gemini aunque su mensaje repite el de la 4A (se corrió `PUBLICAR_ITERACION_4A.bat` por error); también quedó en `iteracion-4a`. No se reescribe el historial.
@@ -154,7 +154,7 @@ TRABAJOFINALRAMOS/
 ├── INICIAR_RUMBO_GEMINI.bat         ← levanta todo con la Gemini API real y corre scripts/prueba_gemini.py
 ├── DETENER_RUMBO.bat                ← apaga los contenedores
 ├── INSTALAR_DOCKER.bat              ← instala Docker Desktop con winget
-├── PUBLICAR_ITERACION_2/3A/3B/3C/4A/4B.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
+├── PUBLICAR_ITERACION_2/3A/3B/3C/4A/4B/5.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
 ├── apps/web/                        ← Next.js 15.5.29 + TypeScript + Tailwind 3.4
 │   ├── src/app/<ruta>/page.tsx      ← una carpeta por pantalla (login, registro, onboarding, analisis, radar…)
 │   ├── src/components/              ← ui/ (Controles, Icono), app/AppShell, onboarding/, analisis/, plan/
@@ -191,7 +191,7 @@ TRABAJOFINALRAMOS/
 │   ├── _fuente/                     ← FUENTE de los docs: datos_backlog.py (HU y ESTADO), decisiones.py, valor.py, doc_1b.py, generar_docs.py
 │   ├── modelo_datos/                ← esquema_v1.sql (SQL de referencia), ER por servicio (.mmd y .png), generar_er.py
 │   ├── arquitectura/                ← diagramas Mermaid y PNG
-│   ├── qa/QA_ITERACION_2/3A/3B/3C/4A/4B.md ← kit de QA, credenciales, checklist y resultado
+│   ├── qa/QA_ITERACION_2/3A/3B/3C/4A/4B/5.md ← kit de QA, credenciales, checklist y resultado
 │   ├── guias/GEMINI_API.md          ← IA real con la Gemini API: key, uso, límites y errores (TT-06)
 │   └── presentacion/                ← material del avance: prompt del PPT, prototipo HTML y capturas
 ├── design/ux-ui-v1, ux-ui-v1.1      ← guía de estilo y prompts de las pantallas
@@ -448,9 +448,13 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (
 - QA: `scripts/qa_iteracion_4b.py` (19 casos) y `docs/qa/QA_ITERACION_4B.md`. Publicación: `PUBLICAR_ITERACION_4B.bat` (rama `iteracion-4b`).
 - Pendiente de la 4B para después: edición del perfil del aliado y «Mis servicios»; pasarela de pago real.
 
-### 10.3 Iteración 5
-- **HU-026:** estados vacíos y de error en todas las pantallas; el 404 reutiliza la pantalla 25.
-- **HU-027:** editar la cuenta y el negocio, y eliminar la cuenta. Hay que consumir `UsuarioEliminado` en negocio e inteligencia.
+### 10.3 Iteración 5 (5 SP): **aprobada** (05/12/2026), QA 10/10
+- **HU-026:** `EstadoError` (pantalla 25) en todas las pantallas con datos: mensaje para la persona, «Reintentar», «Volver al inicio» y código (`lib/errores.ts`). `app/error.tsx` atrapa errores no previstos; `not-found.tsx` es el 404. La pantalla 24 muestra el avance del onboarding.
+- **HU-027:** `/configuracion` con pestañas Perfil, Mi negocio y Privacidad. `POST /negocio/reanalizar` regenera análisis y plan. Eliminación de cuenta según ADR-024: negocio da de baja lógica (con lápida para que un token aún vigente no recree el negocio) e inteligencia borra análisis, planes y megaprompts.
+- QA: `scripts/qa_iteracion_5.py` (10 casos) y `docs/qa/QA_ITERACION_5.md`. Publicación: `PUBLICAR_ITERACION_5.bat` (rama `iteracion-5`), solo después del VISTO BUENO.
+- Pendiente para después: cambiar correo o contraseña.
+
+### 10.3.1 Pendiente de la Iteración 5 original
 - **Fotos de productos:** hoy se pega un enlace; falta subir archivos con almacenamiento de objetos.
 - **Fidelidad visual:** revisar las 26 pantallas, la landing completa y la auditoría OWASP.
 - **Piloto SUS** con 5 a 10 emprendedores (`03_METRICAS…` §2): B-01 a B-06.
@@ -461,7 +465,7 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (
 - **Contraseñas de BD:** fijar `NEGOCIO_DB_PASSWORD` y `INTELIGENCIA_DB_PASSWORD` antes de producción. Hoy usan los valores por defecto `negocio_app` e `inteligencia_app`, que sirven solo en local.
 
 ### 10.5 Pendientes de proceso
-- [ ] **Pull request de `iteracion-4b` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C, la 4A, el cambio a Gemini y la 4B. Hay que hacerlo antes de la entrega final.
+- [ ] **Pull request de `iteracion-5` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C, la 4A, el cambio a Gemini, la 4B y la 5. Hay que hacerlo antes de la entrega final.
 - [ ] Revisar en GitHub Actions que el CI pase en las ramas `iteracion-*`; nunca se verificó en GitHub. En la 3C se ignoró B008 en `ci.yml` y se corrigieron los B904 del gateway; identidad y negocio no se pudieron pasar por el lint.
 - [ ] Los logs de QA se ven con caracteres raros en Windows por el `Tee-Object` de PowerShell. Es solo visual; el contenido está bien.
 - [ ] Presentación final (próxima semana): con todo completo, actualizar el prompt de `docs/presentacion/` y el prototipo, o mostrar el sistema real.
@@ -518,16 +522,16 @@ Tarea de hoy: <por ejemplo, «empieza la Iteración 5» o «prepara el PR de ite
    ```powershell
    git clone https://github.com/Kygarde/RumboIA.git
    cd RumboIA
-   git checkout iteracion-4b
+   git checkout iteracion-5
    ```
 2. **Levantar:** doble clic en `INICIAR_RUMBO.bat`. La primera vez instala Docker con `INSTALAR_DOCKER.bat` y reinicia. Abre http://localhost:3000.
 3. **Leer en este orden:**
    1. esta guía;
    2. `docs/02_BACKLOG_HU.md` (tus HU están en la columna «Responsable»);
    3. `docs/06_ARQUITECTURA.md`;
-   4. `docs/qa/QA_ITERACION_4B.md`.
+   4. `docs/qa/QA_ITERACION_5.md`.
 4. **Para trabajar una HU:**
-   1. crea una rama desde la última `iteracion-*` (`git checkout -b iteracion-5`);
+   1. crea una rama desde la última `iteracion-*` (`git checkout -b iteracion-6`);
    2. sigue la receta de la §8;
    3. corre las pruebas: `pytest services/<servicio>/tests/unit` y en `apps/web`, `npm test`;
    4. corre el QA con `INICIAR_RUMBO.bat`;

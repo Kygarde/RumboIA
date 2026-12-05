@@ -12,6 +12,7 @@ import { Logo } from "@/components/ui/Icono";
 const MOTIVOS: Record<string, string> = {
   expirada: "Tu sesión expiró. Inicia sesión de nuevo.",
   salida: "Cerraste sesión correctamente.",
+  eliminada: "Tu cuenta fue eliminada. Gracias por usar Rumbo.",
 };
 
 function FormLogin() {
@@ -40,7 +41,7 @@ function FormLogin() {
     <form onSubmit={enviar} className="w-full max-w-[440px] space-y-5 rounded-tarjeta border border-arena bg-white p-8 shadow-tarjeta">
       <div className="flex justify-center"><Logo /></div>
       <h1 className="text-center text-2xl font-bold">Bienvenido de vuelta</h1>
-      {MOTIVOS[motivo] && !err && <Aviso tipo={motivo === "salida" ? "exito" : "info"}>{MOTIVOS[motivo]}</Aviso>}
+      {MOTIVOS[motivo] && !err && <Aviso tipo={motivo === "salida" || motivo === "eliminada" ? "exito" : "info"}>{MOTIVOS[motivo]}</Aviso>}
       <Campo id="email" type="email" etiqueta="Correo" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
       <Campo id="password" type="password" etiqueta="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)}
         autoComplete="current-password" required error={err && err.status !== 422 ? err.message : undefined} />

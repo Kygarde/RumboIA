@@ -64,6 +64,15 @@ class SeguimientoService:
         self._uow.commit()
         return m
 
+    def recibir_usuario_eliminado(self, ev: Evento) -> int:
+        """HU-027 esc. 2: la cuenta se eliminó en svc-identidad → borrado lógico del negocio, sus productos y ventas.
+        Devuelve cuántos negocios se dieron de baja (0 si el evento ya se procesó)."""
+        if not self._r.registrar_evento(ev.event_id):
+            return 0
+        n = self._r.baja_de_usuario(uuid.UUID(ev.data["usuario_id"]), ev.occurred_at)
+        self._uow.commit()
+        return n
+
     # ================================================================== consultas
     def _meta(self, ident: Identidad) -> tuple[uuid.UUID, Meta]:
         """El negocio sale del token (anti-IDOR); sin plan aprobado no hay seguimiento."""

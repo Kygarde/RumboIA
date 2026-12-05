@@ -18,9 +18,12 @@ const MENUS: Record<Rol, [NombreIcono, string, string][]> = {
 };
 
 const CtxUsuario = createContext<Usuario | null>(null);
+const CtxCambiar = createContext<(u: Usuario) => void>(() => undefined);
 export const useUsuario = () => useContext(CtxUsuario)!;
+/** HU-027: refresca el nombre en la barra superior tras editar el perfil. */
+export const useCambiarUsuario = () => useContext(CtxCambiar);
 
-export function AppShell({ titulo, rol, children }: { titulo: string; rol: Rol; children: ReactNode }) {
+export function AppShell({ titulo, rol, children }: { titulo: string; rol?: Rol; children: ReactNode }) {
   const router = useRouter();
   const ruta = usePathname();
   const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -28,7 +31,7 @@ export function AppShell({ titulo, rol, children }: { titulo: string; rol: Rol; 
   useEffect(() => {
     api<Usuario>("/auth/me")
       .then((u) => {
-        if (u.rol !== rol) router.replace(rutaInicio(u.rol)); // HU-003 esc. 3: rol sin permiso vuelve a su panel
+        if (rol && u.rol !== rol) router.replace(rutaInicio(u.rol)); // HU-003 esc. 3: rol sin permiso vuelve a su panel
         else setUsuario(u);
       })
       .catch((e: ErrorApi) => {
@@ -43,12 +46,13 @@ export function AppShell({ titulo, rol, children }: { titulo: string; rol: Rol; 
 
   return (
     <CtxUsuario.Provider value={usuario}>
+    <CtxCambiar.Provider value={setUsuario}>
       <div className="flex min-h-screen">
-        <aside className={`fixed inset-y-0 left-0 hidden w-[248px] flex-col px-4 py-7 text-white md:flex ${rol === "admin" ? "bg-tinta" : "bg-indigo"}`}>
+        <aside className={`fixed inset-y-0 left-0 hidden w-[248px] flex-col px-4 py-7 text-white md:flex ${usuario.rol === "admin" ? "bg-tinta" : "bg-indigo"}`}>
           <div className="px-2"><Logo claro /></div>
-          {rol === "aliado" && <span className="ml-2 mt-2 w-fit rounded-full bg-white/15 px-2.5 py-0.5 text-xs">Aliado</span>}
+          {usuario.rol === "aliado" && <span className="ml-2 mt-2 w-fit rounded-full bg-white/15 px-2.5 py-0.5 text-xs">Aliado</span>}
           <nav className="mt-8 space-y-1.5" aria-label="Menú principal">
-            {MENUS[rol].map(([icono, texto, href]) => {
+            {MENUS[usuario.rol].map(([icono, texto, href]) => {
               const activo = ruta === href;
               return (
                 <Link key={texto} href={href} aria-current={activo ? "page" : undefined}
@@ -60,7 +64,8 @@ export function AppShell({ titulo, rol, children }: { titulo: string; rol: Rol; 
             })}
           </nav>
           <div className="mt-auto border-t border-white/15 pt-4">
-            <Link href="/configuracion" className="flex h-12 items-center gap-4 rounded-control px-3.5 hover:bg-white/10">
+            <Link href="/configuracion" aria-current={ruta === "/configuracion" ? "page" : undefined}
+              className={`flex h-12 items-center gap-4 rounded-control px-3.5 transition ${ruta === "/configuracion" ? "bg-indigo-suave font-semibold text-indigo" : "hover:bg-white/10"}`}>
               <Icono nombre="ajustes" tam={21} />Configuración
             </Link>
           </div>
@@ -70,6 +75,7 @@ export function AppShell({ titulo, rol, children }: { titulo: string; rol: Rol; 
           <main className="flex-1 p-6 md:p-8">{children}</main>
         </div>
       </div>
+    </CtxCambiar.Provider>
     </CtxUsuario.Provider>
   );
 }

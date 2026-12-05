@@ -46,6 +46,7 @@ TRABAJOFINALRAMOS/
 | 3C · Plan estratégico | Aprobada (QA 16/16) |
 | 4A · Megaprompt y ventas | Aprobada (VISTO BUENO 04/12/2026) |
 | 4B · Marketplace y anuncios | Aprobada (VISTO BUENO 05/12/2026) |
+| 5 · Calidad y cierre | Aprobada (VISTO BUENO 05/12/2026) |
 
 ## Regenerar los paquetes de prompts
 ```bash

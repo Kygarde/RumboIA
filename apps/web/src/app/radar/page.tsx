@@ -7,10 +7,11 @@ import { AppShell } from "@/components/app/AppShell";
 import { api, ErrorApi } from "@/lib/api";
 import { AMENAZA, km, radiosMayores, type Amenaza, type Competidor, type EstadoAnalisis } from "@/lib/analisis";
 import { soles } from "@/lib/onboarding";
-import { Aviso } from "@/components/ui/Controles";
+
 import { Icono } from "@/components/ui/Icono";
 import { ConAnalisis, Demo } from "@/components/analisis/Estados";
 import { MapaRadar } from "@/components/analisis/MapaRadar";
+import { EstadoError } from "@/components/ui/EstadoError";
 
 const FILTROS: [Amenaza | null, string][] = [[null, "Todos"], ["alta", "Amenaza alta"], ["media", "Media"], ["baja", "Baja"]];
 
@@ -19,13 +20,13 @@ function Radar({ a }: { a: EstadoAnalisis }) {
   const [filtro, setFiltro] = useState<Amenaza | null>(null);
   const [cs, setCs] = useState<Competidor[] | null>(null);
   const [elegido, setElegido] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorApi | null>(null);
   const [radioAbierto, setRadioAbierto] = useState(false);
 
   useEffect(() => {
     setCs(null);
     api<Competidor[]>(`/analisis/${a.id}/competidores${filtro ? `?amenaza=${filtro}` : ""}`)
-      .then(setCs).catch((e: ErrorApi) => setError(e.message));
+      .then(setCs).catch((e: ErrorApi) => setError(e));
   }, [a.id, filtro]);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ function Radar({ a }: { a: EstadoAnalisis }) {
       await api(`/analisis/${a.id}/ampliar`, { method: "POST", json: { radio_km: r } });
       router.push("/analisis");
     } catch (e) {
-      setError((e as ErrorApi).message);
+      setError(e as ErrorApi);
     }
   }
 
@@ -72,7 +73,7 @@ function Radar({ a }: { a: EstadoAnalisis }) {
           )}
         </div>
       </div>
-      {error && <Aviso>{error}</Aviso>}
+      {error && <EstadoError error={error} />}
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <section className="space-y-4 rounded-tarjeta border border-arena bg-white p-4 shadow-tarjeta sm:p-5">
           <MapaRadar centro={[a.centro_lat, a.centro_lng]} radioKm={a.radio_km} competidores={cs ?? []} onElegir={setElegido} />

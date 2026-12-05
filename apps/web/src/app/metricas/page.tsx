@@ -9,6 +9,7 @@ import { soles, type Producto } from "@/lib/onboarding";
 import { ejeY, fechaCorta, puntos, validarMonto, type Seguimiento } from "@/lib/seguimiento";
 import { Aviso, Boton } from "@/components/ui/Controles";
 import { Icono, type NombreIcono } from "@/components/ui/Icono";
+import { EstadoError } from "@/components/ui/EstadoError";
 
 function Kpi({ titulo, valor, icono, color = "text-indigo", nota }: { titulo: string; valor: string; icono: NombreIcono; color?: string; nota?: string }) {
   return (
@@ -171,13 +172,13 @@ function Vista({ s, productos, cambiar }: { s: Seguimiento; productos: Producto[
 function Contenido() {
   const [s, setS] = useState<Seguimiento | null | "sin">(null);
   const [productos, setProductos] = useState<Producto[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorApi | null>(null);
   useEffect(() => {
     api<Seguimiento>("/negocio/seguimiento").then(setS)
-      .catch((e: ErrorApi) => (e?.status === 404 ? setS("sin") : setError(e?.message ?? "Error")));
+      .catch((e: ErrorApi) => (e?.status === 404 ? setS("sin") : setError(e)));
     api<Producto[]>("/negocio/productos").then(setProductos).catch(() => undefined);
   }, []);
-  if (error) return <Aviso>{error}</Aviso>;
+  if (error) return <EstadoError error={error} />;
   if (s === null) return <p className="text-tinta-suave" aria-busy="true">Cargando…</p>;
   if (s === "sin") {
     return (

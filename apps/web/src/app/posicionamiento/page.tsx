@@ -9,6 +9,7 @@ import { CUADRANTE, type EstadoAnalisis, type Posicionamiento } from "@/lib/anal
 import { Aviso } from "@/components/ui/Controles";
 import { ConAnalisis, Demo } from "@/components/analisis/Estados";
 import { Matriz } from "@/components/analisis/Matriz";
+import { EstadoError } from "@/components/ui/EstadoError";
 
 function Chispa() {
   return (
@@ -20,9 +21,9 @@ function Chispa() {
 
 function Vista({ a }: { a: EstadoAnalisis }) {
   const [p, setP] = useState<Posicionamiento | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorApi | null>(null);
   useEffect(() => {
-    api<Posicionamiento>(`/analisis/${a.id}/posicionamiento`).then(setP).catch((e: ErrorApi) => setError(e.message));
+    api<Posicionamiento>(`/analisis/${a.id}/posicionamiento`).then(setP).catch((e: ErrorApi) => setError(e));
   }, [a.id]);
 
   return (
@@ -31,7 +32,7 @@ function Vista({ a }: { a: EstadoAnalisis }) {
         <h2 className="mr-auto text-[32px] font-bold sm:text-[40px]">Mapa de posicionamiento</h2>
         <Demo a={a} />
       </div>
-      {error && <Aviso>{error}</Aviso>}
+      {error && <EstadoError error={error} />}
       {!p && !error && <p className="text-tinta-suave" aria-busy="true">Cargando…</p>}
       {p && (
         <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">

@@ -76,8 +76,8 @@ flowchart LR
 | HU-023 | EP-07 | Como emprendedor, quiero ver anuncios patrocinados relevantes, claramente etiquetados | Could | 3 | 4B | César Dionicio | Aprobada |
 | HU-024 | EP-08 | Como administrador, quiero aprobar o rechazar anuncios y activar o desactivar usuarios | Should | 3 | 4B | Giancarlo Aguirre | Aprobada |
 | HU-025 | EP-08 | Como administrador, quiero ver un panel de métricas de producto y técnicas con datos reales | Must | 5 | 2 | Giancarlo Aguirre | Aprobada |
-| HU-026 | EP-09 | Como usuario, quiero ver estados vacíos y de error claros, con una salida en cada caso | Must | 2 | 5 | César Dionicio | Pendiente |
-| HU-027 | EP-09 | Como usuario, quiero editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta | Should | 3 | 5 | César Dionicio | Pendiente |
+| HU-026 | EP-09 | Como usuario, quiero ver estados vacíos y de error claros, con una salida en cada caso | Must | 2 | 5 | César Dionicio | Aprobada |
+| HU-027 | EP-09 | Como usuario, quiero editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta | Should | 3 | 5 | César Dionicio | Aprobada |
 
 ### Fuera del alcance del MVP
 | Funcionalidad | Prioridad | Motivo |
@@ -692,7 +692,7 @@ Característica: Ver un panel de métricas de producto y técnicas con datos rea
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Must | 2 | 5 | César Dionicio | `24_estado_vacio_sin_plan`, `25_estado_error` | A-11 | Pendiente |
+| Must | 2 | 5 | César Dionicio | `24_estado_vacio_sin_plan`, `25_estado_error` | A-11 | Aprobada |
 
 ```gherkin
 Característica: Ver estados vacíos y de error claros, con una salida en cada caso
@@ -714,7 +714,7 @@ Característica: Ver estados vacíos y de error claros, con una salida en cada c
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 3 | 5 | César Dionicio | `23_configuracion_cuenta` | — | Pendiente |
+| Should | 3 | 5 | César Dionicio | `23_configuracion_cuenta` | — | Aprobada |
 
 ```gherkin
 Característica: Editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta

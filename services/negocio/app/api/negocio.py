@@ -89,3 +89,9 @@ def zona(body: ZonaIn, request: Request, ident: Identidad = Depends(emprendedor)
 @router.post("/onboarding/completar", status_code=status.HTTP_202_ACCEPTED, response_model=CompletarOut)
 def completar(request: Request, ident: Identidad = Depends(emprendedor), svc: NegocioService = Depends(negocio_service)):
     return CompletarOut(analisis_id=svc.completar(ident, _cid(request)))
+
+
+@router.post("/reanalizar", status_code=status.HTTP_202_ACCEPTED, response_model=CompletarOut)
+def reanalizar(request: Request, ident: Identidad = Depends(emprendedor), svc: NegocioService = Depends(negocio_service)):
+    """HU-027 esc. 1: análisis y plan nuevos con los datos editados en Configuración › Mi negocio."""
+    return CompletarOut(analisis_id=svc.reanalizar(ident, _cid(request)))

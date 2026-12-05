@@ -8,8 +8,9 @@ import { CLAVE_AVISO, ERRORES_PLAN, type Plan } from "@/lib/plan";
 import { Aviso, Boton } from "@/components/ui/Controles";
 import { Icono } from "@/components/ui/Icono";
 import { MapaBrujula } from "@/components/analisis/Ilustracion";
+import { EstadoError } from "@/components/ui/EstadoError";
 
-export type CargaPlan = { tipo: "cargando" } | { tipo: "sin" } | { tipo: "error"; mensaje: string } | { tipo: "ok"; plan: Plan };
+export type CargaPlan = { tipo: "cargando" } | { tipo: "sin" } | { tipo: "error"; mensaje: string; e?: ErrorApi } | { tipo: "ok"; plan: Plan };
 
 /** Lee el plan vigente y hace polling cada 1,5 s mientras se genera una versión (202 + polling, RNF-04). */
 export function usePlan(): [CargaPlan, (p: Plan) => void] {
@@ -17,7 +18,7 @@ export function usePlan(): [CargaPlan, (p: Plan) => void] {
   const cargar = useCallback(() => {
     api<Plan>("/planes/actual")
       .then((plan) => setC({ tipo: "ok", plan }))
-      .catch((e: ErrorApi) => setC(e?.status === 404 ? { tipo: "sin" } : { tipo: "error", mensaje: e?.message ?? "Error" }));
+      .catch((e: ErrorApi) => setC(e?.status === 404 ? { tipo: "sin" } : { tipo: "error", mensaje: e?.message ?? "Error", e }));
   }, []);
   useEffect(() => { cargar(); }, [cargar]);
   const generando = c.tipo === "ok" && c.plan.generando;
@@ -126,7 +127,7 @@ function ErrorPlan({ plan, alCambiar }: { plan: Plan; alCambiar: (p: Plan) => vo
 export function ConPlan({ a, children }: { a: EstadoAnalisis; children: (p: Plan, cambiar: (p: Plan) => void) => ReactNode }) {
   const [c, setPlan] = usePlan();
   if (c.tipo === "cargando") return <p className="text-tinta-suave" aria-busy="true">Cargando…</p>;
-  if (c.tipo === "error") return <Aviso>{c.mensaje}</Aviso>;
+  if (c.tipo === "error") return <EstadoError error={c.e ?? c.mensaje} />;
   if (c.tipo === "sin") return <SinPlan a={a} alCrear={setPlan} />;
   const p = c.plan;
   if (p.version === 0) return p.generando ? <Generando plan={p} /> : <ErrorPlan plan={p} alCambiar={setPlan} />;

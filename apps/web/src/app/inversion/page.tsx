@@ -7,10 +7,11 @@ import { AppShell } from "@/components/app/AppShell";
 import { api, ErrorApi } from "@/lib/api";
 import { soles } from "@/lib/onboarding";
 import { arco, pct, segmentos, type Inversion, type Plan } from "@/lib/plan";
-import { Aviso } from "@/components/ui/Controles";
+
 import { Icono } from "@/components/ui/Icono";
 import { ConAnalisis } from "@/components/analisis/Estados";
 import { ConPlan } from "@/components/plan/Estados";
+import { EstadoError } from "@/components/ui/EstadoError";
 
 function Dona({ inv }: { inv: Inversion }) {
   const seg = segmentos(inv.distribucion);
@@ -56,12 +57,12 @@ function Retorno({ inv }: { inv: Inversion }) {
 
 function Vista({ plan }: { plan: Plan }) {
   const [inv, setInv] = useState<Inversion | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorApi | null>(null);
   useEffect(() => {
-    api<Inversion>(`/planes/${plan.id}/inversion`).then(setInv).catch((e: ErrorApi) => setError(e.message));
+    api<Inversion>(`/planes/${plan.id}/inversion`).then(setInv).catch((e: ErrorApi) => setError(e));
   }, [plan.id, plan.version, plan.inversion_total]);
 
-  if (error) return <Aviso>{error}</Aviso>;
+  if (error) return <EstadoError error={error} />;
   if (!inv) return <p className="text-tinta-suave" aria-busy="true">Cargando…</p>;
   return (
     <div className="space-y-6">

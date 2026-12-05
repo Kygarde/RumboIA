@@ -229,3 +229,29 @@ def test_eventos_sin_datos_personales(ctx):
     for ev in ctx.pub.eventos:
         texto = ev.model_dump_json()
         assert "@" not in texto and ev.producer == "negocio" and ev.user_id == ctx.yo.usuario_id
+
+
+# ---------------------------------------------------------------- HU-027 (Iteración 5)
+def test_hu027_esc1_editar_negocio_publica_cambios_y_reanaliza(ctx):
+    _hasta(ctx, 4)
+    primero = ctx.svc.completar(ctx.yo, ctx.cid)
+    ctx.pub.eventos.clear()
+    ctx.svc.guardar_finanzas(ctx.yo, 2000, 300, "primeras_ventas", ctx.cid)          # cambia el capital
+    ctx.svc.guardar_perfil(ctx.yo, **PERFIL, cid=ctx.cid)                            # sin cambios: no publica
+    assert [(e.type, e.data.get("campos")) for e in ctx.pub.eventos] == [("NegocioActualizado", ["capital"])]
+    nuevo = ctx.svc.reanalizar(ctx.yo, ctx.cid)
+    ev = ctx.pub.eventos[-1]
+    assert nuevo != primero and ev.type == "OnboardingCompletado" and ev.data["snapshot"]["capital"] == 2000.0
+
+
+def test_hu027_reanalizar_sin_onboarding_completo_409(ctx):
+    _hasta(ctx, 2)
+    with pytest.raises(ErrorDominio) as e:
+        ctx.svc.reanalizar(ctx.yo, ctx.cid)
+    assert e.value.codigo == "ONB-INCOMPLETO"
+
+
+def test_hu027_durante_el_onboarding_no_publica_negocio_actualizado(ctx):
+    _hasta(ctx, 3)
+    ctx.svc.guardar_finanzas(ctx.yo, 1800, 300, "primeras_ventas", ctx.cid)
+    assert "NegocioActualizado" not in [e.type for e in ctx.pub.eventos]
