@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.adapters.hasher import HasherArgon2
 from app.core.config import config
 from app.repositories.sql import IntentosSQL, SesionesSQL, UoWSQL, UsuariosSQL
+from app.services.admin_service import AdminUsuariosService
 from app.services.auth_service import AuthService
 from rumbo_common.bus import PublicadorRedis
 from rumbo_common.fastapi_ext import dependencia_identidad, requiere
@@ -40,6 +41,10 @@ def auth_service(s: Session = Depends(sesion_bd)) -> AuthService:
                        config().clave_privada)
 
 
+def admin_usuarios_service(s: Session = Depends(sesion_bd)) -> AdminUsuariosService:
+    return AdminUsuariosService(UsuariosSQL(s), SesionesSQL(s), UoWSQL(s), _publicador())
+
+
 def _revocada(jti) -> bool:
     s = _fabrica()()
     try:
@@ -51,3 +56,4 @@ def _revocada(jti) -> bool:
 # svc-identidad sí consulta revocaciones (HU-004 esc. 2); los demás servicios solo validan firma y expiración
 identidad_actual = dependencia_identidad(config().clave_publica, revocada=_revocada)
 cualquier_rol = requiere(identidad_actual)
+admin = requiere(identidad_actual, "admin")

@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        servicio: [identidad, negocio, inteligencia, telemetria, gateway]
+        servicio: [identidad, negocio, inteligencia, marketplace, telemetria, gateway]
     services:
       postgres:
         image: postgres:16-alpine

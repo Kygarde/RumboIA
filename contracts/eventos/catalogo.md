@@ -21,8 +21,9 @@ Broker: **Redis Streams (Upstash)** — un stream por servicio productor, un *co
 | `SesionIniciada` | `rumbo.identidad` | svc-identidad | svc-telemetria | HU-002 |
 | `LoginFallido` | `rumbo.identidad` | svc-identidad | svc-telemetria | HU-002 |
 | `UsuarioEliminado` | `rumbo.identidad` | svc-identidad | svc-negocio, svc-inteligencia, svc-marketplace, svc-telemetria | HU-027 |
+| `UsuarioEstadoCambiado` | `rumbo.identidad` | svc-identidad | svc-marketplace, svc-telemetria | HU-024 |
 | `OnboardingPasoCompletado` | `rumbo.negocio` | svc-negocio | svc-telemetria | HU-005..008 |
-| `OnboardingCompletado` | `rumbo.negocio` | svc-negocio | svc-inteligencia, svc-telemetria | HU-008, HU-009 |
+| `OnboardingCompletado` | `rumbo.negocio` | svc-negocio | svc-inteligencia, svc-marketplace, svc-telemetria | HU-008, HU-009, HU-020 |
 | `NegocioActualizado` | `rumbo.negocio` | svc-negocio | svc-inteligencia, svc-telemetria | HU-027 |
 | `VentaRegistrada` | `rumbo.negocio` | svc-negocio | svc-telemetria | HU-019 |
 | `AnalisisCompletado` | `rumbo.inteligencia` | svc-inteligencia | svc-telemetria | HU-009..012 |

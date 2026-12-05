@@ -12,4 +12,4 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = { matcher: ["/inicio/:path*", "/onboarding/:path*", "/analisis/:path*", "/radar/:path*", "/posicionamiento/:path*",
-  "/analisis-4p/:path*", "/plan/:path*", "/inversion/:path*", "/promociones/:path*", "/exportar/:path*", "/metricas/:path*", "/aliado/:path*", "/admin/:path*"] };
+  "/analisis-4p/:path*", "/plan/:path*", "/inversion/:path*", "/promociones/:path*", "/exportar/:path*", "/metricas/:path*", "/aliados/:path*", "/aliado/:path*", "/admin/:path*"] };

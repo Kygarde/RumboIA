@@ -1,6 +1,6 @@
 # 02 · Backlog de Historias de Usuario y RNF
 
-Proyecto **Rumbo** · Iteración 1A · Actualizado: 04/12/2026 · Estado: **pendiente de VISTO BUENO**
+Proyecto **Rumbo** · Iteración 1A · Actualizado: 05/12/2026 · Estado: **pendiente de VISTO BUENO**
 
 ## 1. Stakeholders
 | Stakeholder | Tipo | Interés principal | Influencia | Cómo participa |
@@ -70,11 +70,11 @@ flowchart LR
 | HU-017 | EP-05 | Como emprendedor, quiero exportar mi plan aprobado como un megaprompt estructurado en 8 secciones | Must | 5 | 4A | Ernesto Salazar | Aprobada |
 | HU-018 | EP-05 | Como emprendedor, quiero ver mis exportaciones anteriores | Could | 2 | 4A | Ernesto Salazar | Aprobada |
 | HU-019 | EP-06 | Como emprendedor, quiero registrar mis ventas y compararlas con la meta del plan | Should | 5 | 4A | César Dionicio | Aprobada |
-| HU-020 | EP-07 | Como emprendedor, quiero buscar aliados por categoría y pedirles una cotización | Should | 5 | 4B | César Dionicio | Pendiente |
-| HU-021 | EP-07 | Como aliado, quiero gestionar mis solicitudes y marcar trabajos cerrados con su monto | Should | 5 | 4B | Giancarlo Aguirre | Pendiente |
-| HU-022 | EP-07 | Como aliado, quiero crear un anuncio patrocinado con público, duración y presupuesto | Could | 5 | 4B | Giancarlo Aguirre | Pendiente |
-| HU-023 | EP-07 | Como emprendedor, quiero ver anuncios patrocinados relevantes, claramente etiquetados | Could | 3 | 4B | César Dionicio | Pendiente |
-| HU-024 | EP-08 | Como administrador, quiero aprobar o rechazar anuncios y activar o desactivar usuarios | Should | 3 | 4B | Giancarlo Aguirre | Pendiente |
+| HU-020 | EP-07 | Como emprendedor, quiero buscar aliados por categoría y pedirles una cotización | Should | 5 | 4B | César Dionicio | Aprobada |
+| HU-021 | EP-07 | Como aliado, quiero gestionar mis solicitudes y marcar trabajos cerrados con su monto | Should | 5 | 4B | Giancarlo Aguirre | Aprobada |
+| HU-022 | EP-07 | Como aliado, quiero crear un anuncio patrocinado con público, duración y presupuesto | Could | 5 | 4B | Giancarlo Aguirre | Aprobada |
+| HU-023 | EP-07 | Como emprendedor, quiero ver anuncios patrocinados relevantes, claramente etiquetados | Could | 3 | 4B | César Dionicio | Aprobada |
+| HU-024 | EP-08 | Como administrador, quiero aprobar o rechazar anuncios y activar o desactivar usuarios | Should | 3 | 4B | Giancarlo Aguirre | Aprobada |
 | HU-025 | EP-08 | Como administrador, quiero ver un panel de métricas de producto y técnicas con datos reales | Must | 5 | 2 | Giancarlo Aguirre | Aprobada |
 | HU-026 | EP-09 | Como usuario, quiero ver estados vacíos y de error claros, con una salida en cada caso | Must | 2 | 5 | César Dionicio | Pendiente |
 | HU-027 | EP-09 | Como usuario, quiero editar los datos de mi cuenta y de mi negocio y poder eliminar mi cuenta | Should | 3 | 5 | César Dionicio | Pendiente |
@@ -556,7 +556,7 @@ Característica: Registrar mis ventas y compararlas con la meta del plan
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 4B | César Dionicio | `17_marketplace_aliados`, `18_solicitud_cotizacion` | A-06 | Pendiente |
+| Should | 5 | 4B | César Dionicio | `17_marketplace_aliados`, `18_solicitud_cotizacion` | A-06 | Aprobada |
 
 ```gherkin
 Característica: Buscar aliados por categoría y pedirles una cotización
@@ -578,7 +578,7 @@ Característica: Buscar aliados por categoría y pedirles una cotización
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 5 | 4B | Giancarlo Aguirre | `20_panel_aliado` | A-07 | Pendiente |
+| Should | 5 | 4B | Giancarlo Aguirre | `20_panel_aliado` | A-07 | Aprobada |
 
 ```gherkin
 Característica: Gestionar mis solicitudes y marcar trabajos cerrados con su monto
@@ -600,7 +600,7 @@ Característica: Gestionar mis solicitudes y marcar trabajos cerrados con su mon
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Could | 5 | 4B | Giancarlo Aguirre | `21_crear_anuncio` | A-08 | Pendiente |
+| Could | 5 | 4B | Giancarlo Aguirre | `21_crear_anuncio` | A-08 | Aprobada |
 
 ```gherkin
 Característica: Crear un anuncio patrocinado con público, duración y presupuesto
@@ -622,7 +622,7 @@ Característica: Crear un anuncio patrocinado con público, duración y presupue
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Could | 3 | 4B | César Dionicio | `09_dashboard_emprendedor`, `17_marketplace_aliados` | A-08 | Pendiente |
+| Could | 3 | 4B | César Dionicio | `09_dashboard_emprendedor`, `17_marketplace_aliados` | A-08 | Aprobada |
 
 ```gherkin
 Característica: Ver anuncios patrocinados relevantes, claramente etiquetados
@@ -646,7 +646,7 @@ Característica: Ver anuncios patrocinados relevantes, claramente etiquetados
 
 | MoSCoW | Story Points | Iteración | Responsable | Pantallas | Métricas | Estado |
 |---|---|---|---|---|---|---|
-| Should | 3 | 4B | Giancarlo Aguirre | `22_panel_admin` | — | Pendiente |
+| Should | 3 | 4B | Giancarlo Aguirre | `22_panel_admin` | — | Aprobada |
 
 ```gherkin
 Característica: Aprobar o rechazar anuncios y activar o desactivar usuarios

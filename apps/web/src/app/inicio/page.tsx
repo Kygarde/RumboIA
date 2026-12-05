@@ -13,6 +13,7 @@ import { Aviso } from "@/components/ui/Controles";
 import { Icono, type NombreIcono } from "@/components/ui/Icono";
 import { ErrorAnalisis, SinCompetidores } from "@/components/analisis/Estados";
 import { Matriz } from "@/components/analisis/Matriz";
+import { Patrocinados } from "@/components/marketplace/Patrocinado";
 
 function Brujula() {
   return (
@@ -83,6 +84,7 @@ function Panel({ n, a }: { n: Negocio; a: EstadoAnalisis }) {
   return (
     <div className="space-y-6">
       <AvisoPlanListo plan={plan} />
+      <Patrocinados />
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi titulo="Posición en tu zona" valor={p ? CUADRANTE[p.cuadrante].gama : "…"} icono="radar" />
         <Kpi titulo="Competidores cercanos" valor={`${a.competidores_encontrados}`} icono="usuarios" nota={`En ${String(a.radio_km).replace(".", ",")} km`} />

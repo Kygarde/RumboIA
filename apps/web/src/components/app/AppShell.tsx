@@ -13,10 +13,8 @@ const MENUS: Record<Rol, [NombreIcono, string, string][]> = {
     ["rejilla", "Análisis 4P", "/analisis-4p"], ["documento", "Plan estratégico", "/plan"], ["billetera", "Inversión", "/inversion"],
     ["etiqueta", "Promociones", "/promociones"], ["usuarios", "Aliados", "/aliados"], ["barras", "Métricas", "/metricas"],
   ],
-  aliado: [["inicio", "Inicio", "/aliado"], ["documento", "Solicitudes", "/aliado/solicitudes"], ["tienda", "Mis servicios", "/aliado/servicios"],
-    ["etiqueta", "Anuncios", "/aliado/anuncios"]],
-  admin: [["inicio", "Resumen", "/admin"], ["usuarios", "Usuarios", "/admin/usuarios"], ["etiqueta", "Anuncios", "/admin/anuncios"],
-    ["barras", "Telemetría", "/admin"]],
+  aliado: [["inicio", "Inicio", "/aliado"], ["documento", "Solicitudes", "/aliado/solicitudes"], ["etiqueta", "Anuncios", "/aliado/anuncios"]],
+  admin: [["inicio", "Resumen", "/admin"], ["usuarios", "Usuarios", "/admin/usuarios"], ["etiqueta", "Anuncios", "/admin/anuncios"]],
 };
 
 const CtxUsuario = createContext<Usuario | null>(null);

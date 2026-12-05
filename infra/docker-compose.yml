@@ -1,4 +1,4 @@
-# Rumbo · entorno local y de demo (Iteración 4A + Gemini API)
+# Rumbo · entorno local y de demo (Iteración 4B + Gemini API)
 # Uso (desde la raíz del repo):  docker compose -f infra/docker-compose.yml --env-file .env up --build
 name: rumbo
 
@@ -88,6 +88,25 @@ services:
     depends_on: { inteligencia: { condition: service_started } }
     restart: on-failure
 
+  # Iteración 4B: aliados, cotizaciones, comisiones (RN-01) y anuncios (RN-02, RN-05). Seed: aliados de demostración.
+  marketplace:
+    build: { context: .., dockerfile: services/marketplace/Dockerfile }
+    environment: &marketplace-env
+      <<: *svc-env
+      DATABASE_URL: postgresql+psycopg://marketplace_app:${MARKETPLACE_DB_PASSWORD:-marketplace_app}@postgres:5432/rumbo
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
+    ports: ["8004:8004"]
+
+  # Consume UsuarioRegistrado, UsuarioEstadoCambiado, UsuarioEliminado y OnboardingCompletado. Espera la migración.
+  marketplace-worker:
+    build: { context: .., dockerfile: services/marketplace/Dockerfile }
+    command: ["sh", "-c", "until python -c \"import urllib.request; urllib.request.urlopen('http://marketplace:8004/health', timeout=3)\" 2>/dev/null; do sleep 2; done; exec python -m app.consumidor"]
+    environment:
+      <<: *marketplace-env
+      CONSUMIDOR_NOMBRE: marketplace-worker-1
+    depends_on: { marketplace: { condition: service_started } }
+    restart: on-failure
+
   telemetria:
     build: { context: .., dockerfile: services/telemetria/Dockerfile }
     environment:
@@ -116,7 +135,7 @@ services:
       INTELIGENCIA_URL: http://inteligencia:8003
       MARKETPLACE_URL: http://marketplace:8004
       CORS_ORIGENES: http://localhost:3000
-    depends_on: [identidad, negocio, inteligencia, telemetria]
+    depends_on: [identidad, negocio, inteligencia, marketplace, telemetria]
     ports: ["8000:8000"]
 
   web:

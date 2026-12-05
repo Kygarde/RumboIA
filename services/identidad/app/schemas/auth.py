@@ -30,6 +30,19 @@ class EliminarCuentaIn(BaseModel):
     confirmacion_email: EmailStr
 
 
+class UsuarioEstadoIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    estado: Literal["activo", "bloqueado"]
+
+
+class UsuarioAdminOut(BaseModel):
+    """Pantalla 22: el admin ve nombre, rol y estado; el correo no se muestra en el listado."""
+    id: uuid.UUID
+    nombre: str
+    rol: Literal["emprendedor", "aliado", "admin"]
+    estado: Literal["activo", "bloqueado"]
+
+
 class UsuarioOut(BaseModel):
     id: uuid.UUID
     nombre: str

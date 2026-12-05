@@ -93,13 +93,14 @@ if ($Gemini) {
     exit 0
 }
 
-Paso "6/6 QA automático (regresión 2, 3A, 3B y 3C + Iteración 4A)"
+Paso "6/6 QA automático (regresión 2, 3A, 3B, 3C y 4A + Iteración 4B)"
 Start-Sleep 5
 python "$Raiz\scripts\qa_iteracion_2.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_2.log"
 python "$Raiz\scripts\qa_iteracion_3a.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3a.log"
 python "$Raiz\scripts\qa_iteracion_3b.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3b.log"
 python "$Raiz\scripts\qa_iteracion_3c.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3c.log"
 python "$Raiz\scripts\qa_iteracion_4a.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_4a.log"
+python "$Raiz\scripts\qa_iteracion_4b.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_4b.log"
 
 Write-Host "`nLISTO. Abre http://localhost:3000 (Claude te lo abre en su navegador)." -ForegroundColor Green
 Stop-Transcript | Out-Null

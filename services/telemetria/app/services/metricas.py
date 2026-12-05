@@ -31,6 +31,8 @@ METAS = {
     "A-04": ("Ajustes promedio por plan aprobado", "≤ 2", lambda v: v <= 2),
     "A-05": ("Tasa de exportación de megaprompt", "≥ 40%", lambda v: v >= 40),
     "A-06": ("Conversión al marketplace", "≥ 15%", lambda v: v >= 15),
+    "A-07": ("Ingreso por comisiones (S/)", "Informativo · base S/ 225/mes", None),
+    "A-08": ("CTR de anuncios patrocinados (%)", "≥ 1%", lambda v: v >= 1),
     "A-09": ("Latencia p95 de la API sin IA (ms)", "< 800 ms", lambda v: v < 800),
     "A-10": ("Latencia p95 de la generación con IA (s)", "< 60 s", lambda v: v < 60),
     "A-11": ("Tasa de errores 5xx", "< 1%", lambda v: v < 1),
@@ -86,6 +88,11 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
     for e in sorted((e for e in eventos if e.tipo == "VentaRegistrada"), key=lambda e: e.ocurrido_at):
         ultimo_avance[e.data.get("negocio_id") or e.usuario_id] = float(e.data.get("avance_pct", 0))
 
+    # A-07: suma de comisiones de los trabajos cerrados (RN-01). A-08: clics / impresiones de anuncios
+    comisiones = sum(float(e.data.get("comision_monto", 0)) for e in eventos if e.tipo == "TrabajoCerrado")
+    interacciones = [e.data.get("tipo") for e in eventos if e.tipo == "AnuncioInteraccion"]
+    impresiones = interacciones.count("impresion")
+
     valores = {
         "A-01": _pct(len(onboarding & emprendedores), len(emprendedores)),
         "A-02": round(statistics.median(tiempos), 1) if tiempos else None,
@@ -93,6 +100,8 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
         "A-04": round(ajustes / len(planes_aprobados), 1) if planes_aprobados else None,
         "A-05": _pct(len(exportados & aprobados), len(aprobados)),
         "A-06": _pct(len(cotizaron & aprobados), len(aprobados)),
+        "A-07": round(comisiones, 2) if any(e.tipo == "TrabajoCerrado" for e in eventos) else None,
+        "A-08": _pct(interacciones.count("clic"), impresiones),
         "A-09": percentil(no_ia, 0.95),
         "A-10": round(p95_ia / 1000, 1) if p95_ia is not None else None,
         "A-11": _pct(errores_5xx, len(requests)),
@@ -109,6 +118,7 @@ def calcular(eventos: list[FilaEvento], requests: list[FilaRequest]) -> dict:
         {"paso": "Plan aprobado", "usuarios": len(aprobados)},
         {"paso": "Megaprompt exportado", "usuarios": len(exportados)},
         {"paso": "Cotización a un aliado", "usuarios": len(cotizaron)},
+        {"paso": "Aliado contratado", "usuarios": len(_usuarios(eventos, "TrabajoCerrado"))},
     ]
     return {"kpis": kpis, "embudo": embudo, "total_eventos": len(eventos), "total_requests": len(requests)}
 

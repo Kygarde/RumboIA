@@ -8,7 +8,7 @@ import decisiones
 import doc_1b
 
 DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FECHA = "04/12/2026"
+FECHA = "05/12/2026"
 FECHA_ADR = "01/12/2026"   # fecha de las decisiones de 0 a 3B (no cambia al actualizar los documentos)
 
 def w(nombre, txt):
@@ -294,6 +294,7 @@ Proyecto **Rumbo** · Actualizado: {FECHA}
 | ADR-019 | 04/12/2026 | Momento de generar el plan (HU-013) | Automático al terminar el análisis (mismo worker) + `POST /planes` de respaldo para análisis sin plan | Reduce A-02 (tiempo al primer plan) y el usuario no espera un clic más | El worker tarda unos 3 s más por análisis. Aprobada con el VISTO BUENO de la 3C |
 | ADR-020 | 04/12/2026 | Cálculo de la inversión (HU-015, RN-03) | Por reglas, no por IA: monto = suma de las acciones del plan ≤ mínimo(presupuesto, 20% del capital); 15% del tope queda para promociones; retorno ×2,3 a ×3,2 | Explicable en la sustentación y verificable con pruebas; la IA no puede romper el tope | Los factores de retorno son supuestos: se calibran con el piloto (B-xx). Aprobada con el VISTO BUENO de la 3C |
 | ADR-022 | 04/12/2026 | Cómo se arma el megaprompt (HU-017) | Plantilla determinista con los datos guardados, sin llamar a la IA; se borran correos y teléfonos de los textos libres | No inventa cifras, no cuesta créditos de GCP, responde en milisegundos y permite probar que no lleva datos personales (RN-06) | El texto es menos «redactado» que uno escrito por la IA; la IA de destino es la que redacta. Aprobada con el VISTO BUENO de la 4A |
+| ADR-023 | 05/12/2026 | Datos que el marketplace necesita de otros servicios (HU-020, HU-023, HU-024) | svc-marketplace guarda una copia mínima del negocio (`clientes`: nombre, distrito, rubro) desde `OnboardingCompletado`, crea el perfil del aliado desde `UsuarioRegistrado` y se entera de la desactivación por el evento nuevo `UsuarioEstadoCambiado`. La solicitud sigue pendiente → respondida → aceptada → cerrada | Ningún servicio lee la BD de otro; la zona de los anuncios sale del negocio del token y no de un parámetro manipulable; el % de comisión se copia al cerrar | Los datos llegan con unos segundos de retraso (el QA espera hasta 40 s). El aliado nuevo empieza con categoría «Otros servicios» hasta que exista la edición de perfil. Aprobada con el VISTO BUENO de la 4B (05/12/2026) |
 | ADR-021 | 04/12/2026 | Conteo de RN-04 | 5 cambios (ajustes + regeneraciones) por plan y por día calendario de Lima; la primera versión y los intentos fallidos no cuentan | Coincide con el texto «límite diario de regeneraciones» y no castiga fallas de la IA | Un usuario puede crear otro plan ampliando el radio (nuevo análisis). Aprobada con el VISTO BUENO de la 3C |
 
 """ + "\n" + decisiones.md() + "\nTodas las decisiones de la Iteración 1A están aprobadas.\n"
@@ -310,8 +311,8 @@ Actualizado: {FECHA}
 
 | Campo | Valor |
 |---|---|
-| Iteración actual | **Ajuste de proveedor de IA** (Gemini API, aprobado; falta publicar `ajuste-gemini`). Siguiente: 4B · Marketplace |
-| Último VISTO BUENO | Iteración 4A · Megaprompt y ventas ({FECHA}). Antes: 3C · Plan, 3B · Análisis, 3A · Onboarding y 2 · Base, autenticación y telemetría |
+| Iteración actual | **4B · Marketplace y moderación** (aprobada; falta publicar `iteracion-4b`). Siguiente: Iteración 5 |
+| Último VISTO BUENO | Iteración 4B · Marketplace y moderación ({FECHA}). Antes: ajuste de proveedor de IA, 4A · Megaprompt y ventas, 3C · Plan, 3B · Análisis, 3A · Onboarding y 2 · Base, autenticación y telemetría |
 | Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI. **Código (Iteración 3A):** svc-negocio (perfil, catálogo, finanzas, zona y cierre del onboarding con eventos), web (pantallas 04 a 07 e inicio con estado del onboarding). **Código (Iteración 3B):** svc-inteligencia (API + worker que consume `OnboardingCompletado`; escaneo con dataset semilla, amenaza, posicionamiento y diagnóstico 4P con `FakeAIProvider`), web (pantallas 08, 10, 11, 12, 25 e inicio con resumen). **Código (Iteración 3C):** svc-inteligencia genera el plan al terminar el análisis (objetivo, 3 estrategias, cronograma de 4 semanas), «¿Te parece este plan?» con aprobar, ajustar y regenerar (RN-04), inversión por reglas (RN-03) y promociones; web (pantallas 13 a 16 e inicio con acciones del plan). **Código (Iteración 4A):** svc-inteligencia arma el megaprompt de 8 secciones con plantilla e historial; svc-negocio suma un worker que consume `PlanAprobado` y el seguimiento de ventas contra la meta; web (pantallas 19 y 26) |
 | Pruebas | Iteración 2: 39 unitarias y QA de punta a punta 15/15 (A-09 = 234 ms, A-11 = 0%). Iteración 3A: 35 unitarias de svc-negocio y pruebas de reglas de la web; QA de punta a punta en la PC del PO: 17/17 casos de la 3A y 15/15 de regresión. Iteración 3B: 27 unitarias de svc-inteligencia y 1 nueva de telemetría (A-10, A-12); QA de punta a punta en la PC del PO: 17/17 de la 3B y regresión 15/15 y 17/17 (A-10 = 1,5 s). Iteración 3C: 38 unitarias nuevas de svc-inteligencia (65 en total), 1 de telemetría (A-04), 5 aserciones nuevas del gateway (POST /planes como ruta de IA) y 7 de la web; migración 0002 probada subir → bajar → subir con el rol del servicio. QA de punta a punta en la PC del PO: 16/16 de la 3C y regresión 15/15, 17/17 y 17/17 (plan listo 10,9 s después del onboarding). Iteración 4A: 15 unitarias nuevas de svc-inteligencia (80 en total), 16 de svc-negocio (51), 1 de telemetría (A-16) y 5 de la web; migración `0002_seguimiento` de negocio probada subir → bajar → subir con su rol. QA de punta a punta en la PC del PO: 16/16 de la 4A y regresión 15/15, 17/17, 17/17 y 16/16 |
 | Backlog | {len(HU)} HU · {total} SP (ver `02_BACKLOG_HU.md`) |
@@ -382,10 +383,22 @@ Actualizado: {FECHA}
 | Pruebas | 14 unitarias nuevas de svc-inteligencia (94 en total). Regresión con fake sin cambios. Prueba real 4/4: análisis en 12 s, plan en 6.7 s y llamadas de 2.4 a 4.9 s (A-10) |
 | Decisiones | ADR-007, ADR-013 y ADR-014 revisadas (aprobadas con el VISTO BUENO del 05/12/2026) |
 
+## Reporte de avance · Iteración 4B
+| Indicador | Valor |
+|---|---|
+| HU aprobadas | HU-020, HU-021, HU-022, HU-023, HU-024 (21 SP). Acumulado: 25 HU, 107 SP (96%). Velocidad: 17, 13, 23, 21, 12 y 21 SP. QA 19/19 |
+| Servicio nuevo | **svc-marketplace** (puerto 8004) + `marketplace-worker`. Seed: 6 aliados de demostración (ficticios) y un anuncio activo para «Lima Norte» |
+| Cotizaciones (HU-020, HU-021) | pendiente → respondida → aceptada → cerrada. Al cerrar se calcula la comisión con el % vigente (RN-01: 10%) y se copia al trabajo. Anti-IDOR: una solicitud ajena responde 404 |
+| Anuncios (HU-022, HU-023) | Borrador o «En revisión»; mínimo S/ 20 por semana (RN-02, también `CHECK` en la BD). Máximo 2 por pantalla, de la zona del negocio, de aliados distintos y rotando por impresiones; siempre «Patrocinado» (RN-05). Impresión y clic se registran para el CTR |
+| Moderación (HU-024) | El admin aprueba (activo por N semanas) o rechaza con motivo obligatorio; el aliado ve el resultado en su panel. El admin activa o desactiva usuarios: se cierran sus sesiones y el aliado desaparece del marketplace (`UsuarioEstadoCambiado`) |
+| Métricas nuevas | A-07 (comisiones, S/, informativa), A-08 (CTR, meta ≥ 1%) y embudo «Aliado contratado». A-06 con datos |
+| Cambios al modelo de datos | Marketplace: migración `0001_marketplace_inicial` (esquema v1 + `clientes` y `anuncios.revisado_at`). Identidad: sin migración. Contrato: 55 endpoints (+`GET /solicitudes/{{id}}`, `/aceptar`, `/anuncios/{{id}}/enviar`, `GET /admin/usuarios`) y 20 eventos (+`UsuarioEstadoCambiado`) |
+| Decisiones | ADR-023 (aprobada con el VISTO BUENO del 05/12/2026) |
+| Fuera de alcance | Edición del perfil del aliado y «Mis servicios»; pasarela de pago real del anuncio (la demo lo indica) |
+
 ## Próximo paso exacto
-1. Iteración 4A publicada en `iteracion-4a` (commit `740e58a`).
-2. Cambio de proveedor de IA aprobado (05/12/2026): el PO publica con `PUBLICAR_AJUSTE_GEMINI.bat` (rama `ajuste-gemini`) y escribe «listo».
-3. **Iteración 4B:** svc-marketplace (aliados, cotizaciones, comisión, anuncios y moderación; pantallas 17, 18, 20, 21 y 22).
+1. El PO publica con `PUBLICAR_ITERACION_4B.bat` (rama `iteracion-4b`) y escribe «listo». Se revisa `logs/publicar.log`.
+2. **Iteración 5:** HU-026 y HU-027 (errores y cuenta), pulido y despliegue.
 """
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 "use client";
 
-// 22_panel_admin · HU-025 (KPI, embudo, salud técnica y exportación CSV)
+// 22_panel_admin · HU-025 (KPI, embudo, salud técnica y exportación CSV) + HU-024 (últimos usuarios y anuncios por aprobar)
 import { useEffect, useState } from "react";
+import { AnunciosPorAprobar, Usuarios } from "@/components/admin/Moderacion";
 import { AppShell } from "@/components/app/AppShell";
 import { Aviso } from "@/components/ui/Controles";
 import { Icono } from "@/components/ui/Icono";
@@ -17,6 +18,7 @@ function formato(k: Kpi) {
   if (k.id === "A-02") return `${k.valor} min`;
   if (k.id === "A-10") return `${k.valor} s`;
   if (k.id === "A-04") return `${k.valor} por plan`;
+  if (k.id === "A-07") return `S/ ${k.valor.toLocaleString("es-PE", { maximumFractionDigits: 2 })}`;
   return `${k.valor}%`;
 }
 
@@ -42,7 +44,7 @@ function Contenido() {
           <div key={k.id} className="rounded-tarjeta border border-arena bg-white p-5 shadow-tarjeta">
             <p className="text-sm text-tinta-suave">{k.id} · {k.nombre}</p>
             <p className={`mt-3 text-2xl font-semibold ${k.cumple === false ? "text-rojo" : k.cumple ? "text-menta-texto" : "text-indigo"}`}>{formato(k)}</p>
-            <p className="mt-1 text-xs text-tinta-suave">{k.cumple === null && k.meta === "Informativo" ? "Indicador informativo" : `Meta ${k.meta}`}</p>
+            <p className="mt-1 text-xs text-tinta-suave">{k.meta === "Informativo" ? "Indicador informativo" : k.meta.startsWith("Informativo") ? k.meta : `Meta ${k.meta}`}</p>
           </div>
         ))}
       </div>
@@ -60,6 +62,14 @@ function Contenido() {
           ))}
         </ul>
       </section>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <section className="rounded-tarjeta border border-arena bg-white p-6 shadow-tarjeta">
+          <h3 className="text-[22px] font-bold">Últimos usuarios</h3><Usuarios limite={6} />
+        </section>
+        <section className="rounded-tarjeta border border-arena bg-white p-6 shadow-tarjeta">
+          <h3 className="text-[22px] font-bold">Anuncios por aprobar</h3><AnunciosPorAprobar limite={5} />
+        </section>
+      </div>
     </div>
   );
 }

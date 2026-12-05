@@ -37,6 +37,12 @@ class UsuariosSQL:
         for c in _CAMPOS_U[1:]:
             setattr(o, c, getattr(u, c))
 
+    def listar(self, rol: str | None, limite: int) -> list[Usuario]:
+        q = select(UsuarioORM).where(UsuarioORM.deleted_at.is_(None))
+        if rol:
+            q = q.where(UsuarioORM.rol == rol)
+        return [_a_entidad(o) for o in self.s.scalars(q.order_by(UsuarioORM.created_at.desc()).limit(limite))]
+
 
 class SesionesSQL:
     def __init__(self, s: Session) -> None:

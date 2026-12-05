@@ -434,6 +434,16 @@ CREATE TABLE marketplace.servicios (
 );
 CREATE INDEX ix_servicios_aliado ON marketplace.servicios (aliado_id);
 
+-- Iteración 4B (ADR-023): copia mínima del negocio del emprendedor, armada desde OnboardingCompletado
+CREATE TABLE marketplace.clientes (
+  usuario_id uuid PRIMARY KEY,
+  negocio_id uuid NOT NULL,
+  nombre     varchar(120) NOT NULL,
+  distrito   varchar(80)  NOT NULL DEFAULT '',
+  rubro      varchar(60),
+  updated_at timestamptz  NOT NULL DEFAULT now()
+);
+
 CREATE TABLE marketplace.solicitudes (
   id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   aliado_id              uuid NOT NULL REFERENCES marketplace.aliados(id) ON DELETE RESTRICT,
@@ -490,6 +500,7 @@ CREATE TABLE marketplace.anuncios (
   aprobado_por   uuid,                               -- ref. lógica a identidad.usuarios (admin)
   inicia_at      timestamptz,
   termina_at     timestamptz,
+  revisado_at    timestamptz,                        -- 4B: aviso al aliado en su panel (HU-024 esc. 1)
   created_at     timestamptz NOT NULL DEFAULT now(),
   updated_at     timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT ck_rn02_minimo_semanal CHECK (presupuesto >= 20 * semanas),  -- RN-02: S/ 20 por semana

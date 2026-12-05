@@ -71,11 +71,12 @@ Proyecto **Rumbo** · Iteración 1B · Motor: PostgreSQL 16 (Neon) · Estado: **
 
 | Tabla | Propósito | Clave e índices relevantes |
 |---|---|---|
-| `categorias`, `aliados`, `servicios` | Oferta del marketplace | Índice parcial por categoría y distrito (solo activos) |
+| `categorias`, `aliados`, `servicios` | Oferta del marketplace. El aliado nuevo nace de `UsuarioRegistrado`; `activo` cambia con `UsuarioEstadoCambiado` (HU-024) | Índice parcial por categoría y distrito (solo activos) |
+| `clientes` | Copia mínima del negocio del emprendedor (nombre, distrito, rubro) desde `OnboardingCompletado` (ADR-023) | PK `usuario_id`: un negocio por emprendedor |
 | `solicitudes`, `respuestas` | Cotizaciones (HU-020/021) | Índices por aliado+estado y por emprendedor |
 | `trabajos`, `comisiones` | Cierre y comisión (RN-01) | Un trabajo por solicitud y una comisión por trabajo (`UNIQUE`) |
 | `reglas_negocio` | Valores vigentes de RN-01 y RN-02 con historial | PK `(clave, vigente_desde)` |
-| `anuncios`, `anuncio_interacciones` | Anuncios y su CTR (A-08) | Índice parcial de activos por categoría y distrito |
+| `anuncios`, `anuncio_interacciones` | Anuncios, revisión del admin (`revisado_at`) y CTR (A-08) | Índice parcial de activos por categoría y distrito; `CHECK` de RN-02 y del motivo de rechazo |
 
 ### 3.5 svc-telemetria
 ![ER telemetría](modelo_datos/er_telemetria.png)

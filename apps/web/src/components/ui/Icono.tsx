@@ -31,6 +31,7 @@ const P: Record<string, string> = {
   cerrar: "M6 6l12 12M18 6 6 18",
   reloj: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   refrescar: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
+  camara: "M4 8h3l2-3h6l2 3h3v12H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
 };
 
 export type NombreIcono = keyof typeof P;

@@ -2,8 +2,8 @@
 
 > **Para quién es:** para el PO (Giancarlo) cuando abra una sesión nueva de Claude, y para César y Ernesto cuando clonen el repositorio.
 > **Qué resuelve:** con esta guía cualquiera retoma el desarrollo sin la conversación original: qué es el producto, qué está hecho, cómo trabajamos, cómo se corre, cómo se agrega una iteración y qué falta.
-> **Actualizada:** 05/12/2026, al cierre del ajuste de proveedor de IA (Gemini API).
-> **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `ajuste-gemini` (ver el commit en `logs/publicar.log`).
+> **Actualizada:** 05/12/2026, al cierre de la Iteración 4B.
+> **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `iteracion-4b` (ver el commit en `logs/publicar.log`).
 
 ---
 
@@ -62,16 +62,16 @@
 | **3B** | Escaneo, radar, posicionamiento y 4P (svc-inteligencia, pantallas 08, 10, 11, 12, 25) | HU-009 a 012 | 23 | **Aprobada** · QA 17/17 | `iteracion-3b` |
 | **3C** | Plan estratégico, «¿te parece?», inversión y promociones (pantallas 13–16) | HU-013 a 016 | 21 | **Aprobada** · QA 16/16 | `iteracion-3c` |
 | **4A** | Megaprompt de 8 secciones con historial y ventas contra la meta (pantallas 19 y 26) | HU-017 a 019 | 12 | **Aprobada** · QA 16/16 | `iteracion-4a` |
-| 4B | Marketplace, cotizaciones, anuncios y moderación (pantallas 17, 18, 20, 21, 22) | HU-020 a 024 | 21 | **Siguiente** | — |
+| **4B** | Marketplace, cotizaciones, anuncios y moderación (pantallas 17, 18, 20, 21, 22) | HU-020 a 024 | 21 | **Aprobada** · QA 19/19 | `iteracion-4b` |
 | 5 | Estados vacíos y de error, cuenta, pulido visual, piloto SUS | HU-026, HU-027 | 5 | Pendiente | — |
 | 6 | Despliegue (Render, Vercel, Neon, Upstash) con la Gemini API | — | — | Pendiente | — |
 
-**Avance:** 20 de 27 HU y **86 de 112 SP (77%)**. Velocidad: 17, 13, 23, 21 y 12 SP.
+**Avance:** 25 de 27 HU y **107 de 112 SP (96%)**. Velocidad: 17, 13, 23, 21, 12 y 21 SP.
 
 ### 2.2 Ramas en GitHub
-Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c` (`584c0c3`) → `iteracion-4a` (`740e58a`) → `ajuste-gemini`.
+Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c` (`584c0c3`) → `iteracion-4a` (`740e58a`) → `ajuste-gemini` (`932b56a`) → `iteracion-4b`. Nota: `932b56a` contiene el ajuste de Gemini aunque su mensaje repite el de la 4A (se corrió `PUBLICAR_ITERACION_4A.bat` por error); también quedó en `iteracion-4a`. No se reescribe el historial.
 - **`main` nunca se toca.**
-- **Pendiente:** abrir un pull request de `ajuste-gemini` hacia `develop` antes de la entrega final, porque `develop` sigue en la 1B. Ver §10.
+- **Pendiente:** abrir un pull request de `iteracion-4b` hacia `develop` antes de la entrega final, porque `develop` sigue en la 1B. Ver §10.
 
 ### 2.3 Calidad medida en la PC del PO
 | Medición | Valor |
@@ -154,7 +154,7 @@ TRABAJOFINALRAMOS/
 ├── INICIAR_RUMBO_GEMINI.bat         ← levanta todo con la Gemini API real y corre scripts/prueba_gemini.py
 ├── DETENER_RUMBO.bat                ← apaga los contenedores
 ├── INSTALAR_DOCKER.bat              ← instala Docker Desktop con winget
-├── PUBLICAR_ITERACION_2/3A/3B/3C/4A.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
+├── PUBLICAR_ITERACION_2/3A/3B/3C/4A/4B.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
 ├── apps/web/                        ← Next.js 15.5.29 + TypeScript + Tailwind 3.4
 │   ├── src/app/<ruta>/page.tsx      ← una carpeta por pantalla (login, registro, onboarding, analisis, radar…)
 │   ├── src/components/              ← ui/ (Controles, Icono), app/AppShell, onboarding/, analisis/, plan/
@@ -165,19 +165,20 @@ TRABAJOFINALRAMOS/
 │   ├── gateway/        (8000)       ← única puerta: JWT, roles, CSRF, rate limit, correlation-id, proxy
 │   ├── identidad/      (8001)       ← HU-001..004: usuarios, sesiones, Argon2id, JWT RS256
 │   ├── negocio/        (8002)       ← HU-005..008: perfil, catálogo, finanzas, zona, onboarding
-│   ├── inteligencia/   (8003)       ← HU-009..016: API + worker; análisis, plan, inversión, promociones, IA (fake), dataset semilla
+│   ├── inteligencia/   (8003)       ← HU-009..019: API + worker; análisis, plan, inversión, promociones, megaprompt, IA (fake o Gemini), dataset semilla
+│   ├── marketplace/    (8004)       ← HU-020..024: API + worker; aliados, cotizaciones, comisiones, anuncios, moderación
 │   └── telemetria/     (8006)       ← HU-025: API + worker; guarda eventos y calcula KPI
 ├── packages/rumbo_common/           ← errores RFC 9457, eventos, bus Redis Streams, JWT, logs, utilidades FastAPI
 ├── contracts/
-│   ├── openapi/gateway-v1.yaml      ← contrato REST (51 endpoints, incluye los que faltan)
-│   ├── eventos/*.schema.json        ← 19 eventos + catalogo.md
+│   ├── openapi/gateway-v1.yaml      ← contrato REST (55 endpoints)
+│   ├── eventos/*.schema.json        ← 20 eventos + catalogo.md
 │   └── _fuente/generar_contratos.py ← FUENTE del contrato (editar aquí)
 ├── infra/
-│   ├── docker-compose.yml           ← postgres, redis, 5 servicios, 2 workers, gateway, web
+│   ├── docker-compose.yml           ← postgres, redis, 5 servicios, 4 workers, gateway, web
 │   └── postgres/init/               ← crea un rol y un esquema por servicio (solo en el primer arranque del volumen)
 ├── scripts/
 │   ├── generar_llaves_jwt.py        ← crea .env con llaves RS256
-│   ├── qa_iteracion_2.py / 3a / 3b / 3c / 4a ← QA de punta a punta (solo librería estándar)
+│   ├── qa_iteracion_2.py / 3a / 3b / 3c / 4a / 4b ← QA de punta a punta (solo librería estándar)
 │   ├── prueba_gemini.py             ← prueba real: 1 análisis y 1 plan con la Gemini API
 │   └── windows/ (iniciar.ps1, publicar.ps1, ci.yml)
 ├── docs/
@@ -190,7 +191,7 @@ TRABAJOFINALRAMOS/
 │   ├── _fuente/                     ← FUENTE de los docs: datos_backlog.py (HU y ESTADO), decisiones.py, valor.py, doc_1b.py, generar_docs.py
 │   ├── modelo_datos/                ← esquema_v1.sql (SQL de referencia), ER por servicio (.mmd y .png), generar_er.py
 │   ├── arquitectura/                ← diagramas Mermaid y PNG
-│   ├── qa/QA_ITERACION_2/3A/3B/3C/4A.md ← kit de QA, credenciales, checklist y resultado
+│   ├── qa/QA_ITERACION_2/3A/3B/3C/4A/4B.md ← kit de QA, credenciales, checklist y resultado
 │   ├── guias/GEMINI_API.md          ← IA real con la Gemini API: key, uso, límites y errores (TT-06)
 │   └── presentacion/                ← material del avance: prompt del PPT, prototipo HTML y capturas
 ├── design/ux-ui-v1, ux-ui-v1.1      ← guía de estilo y prompts de las pantallas
@@ -436,12 +437,16 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (
   - ADR-007, ADR-013 (D-05) y ADR-014 (D-06) revisadas; guía `docs/guias/GEMINI_API.md`; RNF-09, RNF-20, A-10, costos y arquitectura actualizados.
 - Alternativa para el radar real, después de la 4B: Foursquare Places (US$200 de crédito mensual sin tarjeta). Solo se adopta si devuelve al menos 5 reposterías de Lima Norte con calificación. OpenStreetMap se descartó: no tiene precios ni calificaciones.
 
-### 10.2 Iteración 4B (21 SP)
-- **HU-020 a 024:** svc-marketplace (puerto libre sugerido: 8004).
-  - aliados, cotizaciones, cierre de trabajos con comisión de 10% (RN-01);
-  - anuncios desde S/ 20 por semana, etiquetados «Patrocinado» y como máximo 2 por pantalla (RN-02 y RN-05);
-  - moderación del admin.
-  - Pantallas 17, 18, 20, 21 y 22.
+### 10.2 Iteración 4B (21 SP): **aprobada** (05/12/2026), QA 19/19
+- **svc-marketplace** (puerto 8004) + `marketplace-worker` (grupo `marketplace`, streams de identidad y negocio). Seed: 6 aliados ficticios (Estudio Lumen va unido a `aliado@rumbo.pe`) y un anuncio activo de Empaques Kraft Lima para «Lima Norte».
+- **ADR-023:** el marketplace copia lo mínimo del negocio (`clientes`) desde `OnboardingCompletado`, crea el aliado desde `UsuarioRegistrado` (categoría «otros», distrito «Lima») y oculta al aliado desactivado con el evento nuevo `UsuarioEstadoCambiado` (lo publica svc-identidad).
+- Solicitud: pendiente → respondida → aceptada (el emprendedor) → cerrada (el aliado, con monto; comisión RN-01 copiada al trabajo).
+- Anuncios: borrador o en revisión; RN-02 (S/ 20 por semana, también `CHECK`); máximo 2 por pantalla, de la zona del negocio, de aliados distintos, rotando por impresiones; siempre «Patrocinado».
+- Identidad: `GET /admin/usuarios` y `PATCH /admin/usuarios/{id}` (cierra sesiones; 409 con admins). El login de un bloqueado da 403 `AUTH-DIS`.
+- Telemetría: A-07, A-08 y el paso «Aliado contratado».
+- Web: `/aliados` (17 y 18, con «Mis solicitudes»), `/aliado` (20), `/aliado/solicitudes`, `/aliado/anuncios` (21), `/admin/usuarios` y `/admin/anuncios` (22); tarjeta patrocinada en el inicio.
+- QA: `scripts/qa_iteracion_4b.py` (19 casos) y `docs/qa/QA_ITERACION_4B.md`. Publicación: `PUBLICAR_ITERACION_4B.bat` (rama `iteracion-4b`).
+- Pendiente de la 4B para después: edición del perfil del aliado y «Mis servicios»; pasarela de pago real.
 
 ### 10.3 Iteración 5
 - **HU-026:** estados vacíos y de error en todas las pantallas; el 404 reutiliza la pantalla 25.
@@ -456,7 +461,7 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (
 - **Contraseñas de BD:** fijar `NEGOCIO_DB_PASSWORD` y `INTELIGENCIA_DB_PASSWORD` antes de producción. Hoy usan los valores por defecto `negocio_app` e `inteligencia_app`, que sirven solo en local.
 
 ### 10.5 Pendientes de proceso
-- [ ] **Pull request de `ajuste-gemini` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C, la 4A y el cambio a Gemini. Hay que hacerlo antes de la entrega final.
+- [ ] **Pull request de `iteracion-4b` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C, la 4A, el cambio a Gemini y la 4B. Hay que hacerlo antes de la entrega final.
 - [ ] Revisar en GitHub Actions que el CI pase en las ramas `iteracion-*`; nunca se verificó en GitHub. En la 3C se ignoró B008 en `ci.yml` y se corrigieron los B904 del gateway; identidad y negocio no se pudieron pasar por el lint.
 - [ ] Los logs de QA se ven con caracteres raros en Windows por el `Tee-Object` de PowerShell. Es solo visual; el contenido está bien.
 - [ ] Presentación final (próxima semana): con todo completo, actualizar el prompt de `docs/presentacion/` y el prototipo, o mostrar el sistema real.
@@ -503,7 +508,7 @@ Trabajamos con el protocolo de la sección 3 de esa guía:
 - yo lo ejecuto y te escribo «listo».
 Respeta las reglas de la sección 4 (nada de secretos en git, nada en main, no me pidas contraseñas).
 Responde en español neutro, con frases cortas y datos concretos, y dame una sola recomendación cuando te pida decidir.
-Tarea de hoy: <por ejemplo, «empieza la Iteración 4B» o «prepara el PR de ajuste-gemini a develop»>.
+Tarea de hoy: <por ejemplo, «empieza la Iteración 5» o «prepara el PR de iteracion-4b a develop»>.
 ```
 
 ---
@@ -513,16 +518,16 @@ Tarea de hoy: <por ejemplo, «empieza la Iteración 4B» o «prepara el PR de aj
    ```powershell
    git clone https://github.com/Kygarde/RumboIA.git
    cd RumboIA
-   git checkout ajuste-gemini
+   git checkout iteracion-4b
    ```
 2. **Levantar:** doble clic en `INICIAR_RUMBO.bat`. La primera vez instala Docker con `INSTALAR_DOCKER.bat` y reinicia. Abre http://localhost:3000.
 3. **Leer en este orden:**
    1. esta guía;
    2. `docs/02_BACKLOG_HU.md` (tus HU están en la columna «Responsable»);
    3. `docs/06_ARQUITECTURA.md`;
-   4. `docs/qa/QA_ITERACION_4A.md`.
+   4. `docs/qa/QA_ITERACION_4B.md`.
 4. **Para trabajar una HU:**
-   1. crea una rama desde la última `iteracion-*` (`git checkout -b iteracion-4b`);
+   1. crea una rama desde la última `iteracion-*` (`git checkout -b iteracion-5`);
    2. sigue la receta de la §8;
    3. corre las pruebas: `pytest services/<servicio>/tests/unit` y en `apps/web`, `npm test`;
    4. corre el QA con `INICIAR_RUMBO.bat`;

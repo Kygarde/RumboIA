@@ -23,6 +23,10 @@ class UsuariosMem:
     def guardar(self, u):
         self.datos[u.id] = u
 
+    def listar(self, rol, limite):
+        vivos = [u for u in self.datos.values() if u.deleted_at is None and (rol is None or u.rol == rol)]
+        return list(reversed(vivos))[:limite]
+
 
 class SesionesMem:
     def __init__(self):

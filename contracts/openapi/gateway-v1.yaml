@@ -1250,13 +1250,15 @@ paths:
     get:
       tags:
       - marketplace
-      summary: Buscar aliados (?categoria=&q=)
+      summary: Buscar aliados activos (?categoria=&q=)
       operationId: get_aliados
-      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor'
+      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor, aliado, admin'
       x-servicio: svc-marketplace
       x-hu: HU-020
       x-roles:
       - emprendedor
+      - aliado
+      - admin
       parameters:
       - name: X-Correlation-Id
         in: header
@@ -1276,17 +1278,21 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
   /aliados/{id}:
     get:
       tags:
       - marketplace
-      summary: Detalle de aliado
+      summary: Detalle de aliado (incluye «disponible»)
       operationId: get_aliados_id
-      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor'
+      description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor, aliado, admin'
       x-servicio: svc-marketplace
       x-hu: HU-020
       x-roles:
       - emprendedor
+      - aliado
+      - admin
       parameters:
       - name: id
         in: path
@@ -1310,13 +1316,11 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
-        '410':
-          $ref: '#/components/responses/E410'
   /solicitudes:
     post:
       tags:
       - marketplace
-      summary: Solicitar cotización
+      summary: Solicitar cotización (409 MKT-NO-DISP si el aliado está desactivado; 409 MKT-SIN-NEGOCIO sin onboarding)
       operationId: post_solicitudes
       description: '**Servicio:** svc-marketplace · **HU:** HU-020 · **Roles:** emprendedor'
       x-servicio: svc-marketplace
@@ -1346,8 +1350,10 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
-        '410':
-          $ref: '#/components/responses/E410'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
     get:
@@ -1380,11 +1386,46 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+  /solicitudes/{id}:
+    get:
+      tags:
+      - marketplace
+      summary: 'Detalle (404 si es de otro: anti-IDOR)'
+      operationId: get_solicitudes_id
+      description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** emprendedor, aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-021
+      x-roles:
+      - emprendedor
+      - aliado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
   /solicitudes/{id}/respuesta:
     post:
       tags:
       - marketplace
-      summary: Responder con precio y fecha
+      summary: Responder con precio y fecha (pendiente o respondida)
       operationId: post_solicitudes_id_respuesta
       description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** aliado'
       x-servicio: svc-marketplace
@@ -1408,7 +1449,7 @@ paths:
             schema:
               $ref: '#/components/schemas/RespuestaIn'
       responses:
-        '201':
+        '200':
           description: OK
           content:
             application/json:
@@ -1424,11 +1465,47 @@ paths:
           $ref: '#/components/responses/E409'
         '422':
           $ref: '#/components/responses/E422'
+  /solicitudes/{id}/aceptar:
+    post:
+      tags:
+      - marketplace
+      summary: Aceptar la respuesta del aliado
+      operationId: post_solicitudes_id_aceptar
+      description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** emprendedor'
+      x-servicio: svc-marketplace
+      x-hu: HU-021
+      x-roles:
+      - emprendedor
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
   /solicitudes/{id}/cerrar:
     post:
       tags:
       - marketplace
-      summary: Cerrar trabajo → calcula comisión (RN-01)
+      summary: Cerrar trabajo aceptado → calcula comisión (RN-01)
       operationId: post_solicitudes_id_cerrar
       description: '**Servicio:** svc-marketplace · **HU:** HU-021 · **Roles:** aliado'
       x-servicio: svc-marketplace
@@ -1452,7 +1529,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CierreIn'
       responses:
-        '201':
+        '200':
           description: OK
           content:
             application/json:
@@ -1500,7 +1577,7 @@ paths:
     post:
       tags:
       - marketplace
-      summary: Crear anuncio y enviarlo a revisión (RN-02)
+      summary: 'Crear anuncio: borrador o en revisión (RN-02)'
       operationId: post_anuncios
       description: '**Servicio:** svc-marketplace · **HU:** HU-022 · **Roles:** aliado'
       x-servicio: svc-marketplace
@@ -1530,8 +1607,46 @@ paths:
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
         '422':
           $ref: '#/components/responses/E422'
+  /anuncios/{id}/enviar:
+    post:
+      tags:
+      - marketplace
+      summary: Enviar un borrador a revisión
+      operationId: post_anuncios_id_enviar
+      description: '**Servicio:** svc-marketplace · **HU:** HU-022 · **Roles:** aliado'
+      x-servicio: svc-marketplace
+      x-hu: HU-022
+      x-roles:
+      - aliado
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id001
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Anuncio'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
   /anuncios/mios:
     get:
       tags:
@@ -1566,13 +1681,15 @@ paths:
     get:
       tags:
       - marketplace
-      summary: Anuncios activos para mi rubro y zona (máx. 2)
+      summary: Anuncios activos para la zona de mi negocio (máx. 2, RN-02); lista vacía si no hay
       operationId: get_anuncios_patrocinados
-      description: '**Servicio:** svc-marketplace · **HU:** HU-023 · **Roles:** emprendedor'
+      description: '**Servicio:** svc-marketplace · **HU:** HU-023 · **Roles:** emprendedor, aliado, admin'
       x-servicio: svc-marketplace
       x-hu: HU-023
       x-roles:
       - emprendedor
+      - aliado
+      - admin
       parameters:
       - name: X-Correlation-Id
         in: header
@@ -1734,13 +1851,47 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /admin/usuarios:
+    get:
+      tags:
+      - identidad
+      summary: Últimos usuarios (?rol=&limite=)
+      operationId: get_admin_usuarios
+      description: '**Servicio:** svc-identidad · **HU:** HU-024 · **Roles:** admin'
+      x-servicio: svc-identidad
+      x-hu: HU-024
+      x-roles:
+      - admin
+      parameters:
+      - name: X-Correlation-Id
+        in: header
+        required: false
+        schema: *id001
+        description: Si no se envía, el gateway lo genera y lo propaga a los servicios y eventos.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UsuarioAdmin'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
         '422':
           $ref: '#/components/responses/E422'
   /admin/usuarios/{id}:
     patch:
       tags:
       - identidad
-      summary: Activar o bloquear usuario
+      summary: Activar o bloquear usuario (cierra sus sesiones; 409 si es admin)
       operationId: patch_admin_usuarios_id
       description: '**Servicio:** svc-identidad · **HU:** HU-024 · **Roles:** admin'
       x-servicio: svc-identidad
@@ -1769,13 +1920,15 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Usuario'
+                $ref: '#/components/schemas/UsuarioAdmin'
         '401':
           $ref: '#/components/responses/E401'
         '403':
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
   /admin/metricas:
     get:
       tags:
@@ -2637,12 +2790,29 @@ components:
         distrito:
           type: string
         calificacion:
-          type: number
-        precio_desde: *id002
+          type:
+          - number
+          - 'null'
+        precio_desde:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
         logo_url:
-          type: string
+          type:
+          - string
+          - 'null'
         patrocinado:
           type: boolean
+        disponible:
+          type: boolean
+          description: 'false: aliado desactivado (HU-020 esc. 3)'
+        descripcion:
+          type:
+          - string
+          - 'null'
       additionalProperties: false
       required:
       - id
@@ -2658,11 +2828,18 @@ components:
           minLength: 1
           maxLength: 1000
         fecha_deseada: *id003
-        presupuesto: *id002
+        presupuesto:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
       additionalProperties: false
       required:
       - aliado_id
       - detalle
+      description: El negocio sale del token (copia armada desde OnboardingCompletado). Detalle vacío → 422 «Describe lo que necesitas».
     Solicitud:
       type: object
       properties:
@@ -2682,11 +2859,48 @@ components:
           - rechazada
           - cerrada
           - cancelada
-        fecha_deseada: *id003
+        aliado_id: *id001
+        fecha_deseada:
+          type:
+          - string
+          - 'null'
+          format: date
+        presupuesto:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
+        respuesta:
+          type:
+          - object
+          - 'null'
+          properties:
+            precio: *id002
+            fecha_propuesta:
+              type:
+              - string
+              - 'null'
+              format: date
+            mensaje:
+              type:
+              - string
+              - 'null'
+        monto_cerrado:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          multipleOf: 0.01
+          description: Monto en soles (S/)
         created_at: *id004
       additionalProperties: false
       required:
       - id
+      - aliado_id
+      - aliado
+      - cliente
       - estado
       - detalle
       - created_at
@@ -2741,10 +2955,17 @@ components:
           type: integer
         ingresos_mes: *id002
         comision_mes: *id002
+        aliado:
+          type: string
         anuncio_activo:
-          type:
-          - object
-          - 'null'
+          oneOf:
+          - $ref: '#/components/schemas/Anuncio'
+          - type: 'null'
+        avisos:
+          type: array
+          items:
+            type: string
+          description: Resultado de la revisión de sus anuncios (últimos 7 días, HU-024 esc. 1)
       additionalProperties: false
     AnuncioIn:
       type: object
@@ -2762,6 +2983,10 @@ components:
           minimum: 1
           maximum: 8
         presupuesto: *id002
+        enviar:
+          type: boolean
+          default: true
+          description: false = «Guardar borrador»
       additionalProperties: false
       required:
       - titulo
@@ -2769,7 +2994,8 @@ components:
       - distrito
       - semanas
       - presupuesto
-      description: 'RN-02: presupuesto ≥ S/ 20 × semanas (422 si no cumple).'
+      description: 'RN-02: presupuesto ≥ S/ 20 × semanas (422 si no cumple). categoria: fotografia | diseno | delivery | empaques | imprenta |
+        otros. distrito: un distrito o «Lima Norte».'
     Anuncio:
       type: object
       properties:
@@ -2798,6 +3024,22 @@ components:
           - 'null'
           format: date-time
         termina_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        categoria:
+          type: string
+        distrito:
+          type: string
+        semanas:
+          type: integer
+        presupuesto: *id002
+        aliado:
+          type:
+          - string
+          - 'null'
+        created_at:
           type:
           - string
           - 'null'
@@ -2839,12 +3081,12 @@ components:
       type: object
       properties:
         motivo:
-          type: string
-          minLength: 3
+          type:
+          - string
+          - 'null'
           maxLength: 500
       additionalProperties: false
-      required:
-      - motivo
+      description: Motivo vacío o ausente → 422 «Escribe el motivo del rechazo» (HU-024 esc. 2).
     UsuarioEstadoIn:
       type: object
       properties:
@@ -2856,6 +3098,26 @@ components:
       additionalProperties: false
       required:
       - estado
+    UsuarioAdmin:
+      type: object
+      properties:
+        id: *id001
+        nombre:
+          type: string
+        rol:
+          $ref: '#/components/schemas/Rol'
+        estado:
+          type: string
+          enum:
+          - activo
+          - bloqueado
+      additionalProperties: false
+      required:
+      - id
+      - nombre
+      - rol
+      - estado
+      description: 'Pantalla 22: sin correo en el listado.'
     Metricas:
       type: object
       properties:

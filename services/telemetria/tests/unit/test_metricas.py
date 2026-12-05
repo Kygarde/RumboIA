@@ -45,7 +45,7 @@ def test_percentil_rango_mas_cercano():
 
 def test_QA_025_2_exportar_csv():
     csv = a_csv(calcular([], []))
-    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 12  # cabecera + 11 KPI (A-10 y A-12 desde la 3B, A-04 desde la 3C, A-16 desde la 4A)
+    assert csv.splitlines()[0] == "id,nombre,valor,meta,cumple" and len(csv.splitlines()) == 14  # cabecera + 13 KPI (A-10 y A-12 desde la 3B, A-04 desde la 3C, A-16 desde la 4A, A-07 y A-08 desde la 4B)
 
 
 def test_ingesta_separa_requests_y_eventos():
@@ -92,3 +92,15 @@ def test_A16_mediana_del_ultimo_avance_por_negocio():
     k = {x["id"]: x for x in r["kpis"]}
     assert k["A-16"]["valor"] == 30.0 and k["A-16"]["cumple"] is None          # mediana de 10, 30 y 50; informativo
     assert {"paso": "Megaprompt exportado", "usuarios": 0} in r["embudo"]
+
+
+def test_A07_A08_comisiones_y_ctr_de_anuncios():
+    eventos = [ev("TrabajoCerrado", "al", 1, comision_monto=15.0, monto=150.0),
+               ev("TrabajoCerrado", "al", 2, comision_monto=8.5, monto=85.0)] + \
+              [FilaEvento("AnuncioInteraccion", "e", T0, {"tipo": "impresion"}) for _ in range(40)] + \
+              [FilaEvento("AnuncioInteraccion", "e", T0, {"tipo": "clic"})]
+    r = calcular(eventos, [])
+    k = {x["id"]: x for x in r["kpis"]}
+    assert k["A-07"]["valor"] == 23.5 and k["A-07"]["cumple"] is None        # informativo
+    assert k["A-08"]["valor"] == 2.5 and k["A-08"]["cumple"] is True          # 1 clic / 40 impresiones
+    assert {"paso": "Aliado contratado", "usuarios": 1} in r["embudo"]

@@ -230,4 +230,4 @@ HU_FUERA = [
 # Estado de cada HU (Pendiente / En progreso / En QA / Aprobada)
 ESTADO = {h: "Aprobada" for h in ("HU-001", "HU-002", "HU-003", "HU-004", "HU-025", "HU-005", "HU-006", "HU-007", "HU-008",
                                    "HU-009", "HU-010", "HU-011", "HU-012", "HU-013", "HU-014", "HU-015", "HU-016",
-                                   "HU-017", "HU-018", "HU-019")}
+                                   "HU-017", "HU-018", "HU-019", "HU-020", "HU-021", "HU-022", "HU-023", "HU-024")}
