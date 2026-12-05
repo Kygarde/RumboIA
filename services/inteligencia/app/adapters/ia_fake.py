@@ -1,5 +1,5 @@
 """FakeAIProvider: respuestas deterministas calculadas a partir del mismo contexto que recibiría Gemini.
-Sirve para el QA y la demo sin gastar créditos de GCP (guía docs/guias/GCP_VERTEX_AI.md). Devuelve texto y JSON
+Sirve para las pruebas y el QA sin gastar cuota de la Gemini API (guía docs/guias/GEMINI_API.md). Devuelve texto y JSON
 con el mismo formato que se le pide a la IA real, así el servicio valida igual en ambos casos.
 
 Marca de QA: si el nombre del negocio contiene «#falla-ia», el diagnóstico devuelve JSON inválido en el primer

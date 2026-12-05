@@ -59,7 +59,7 @@ SERVICIOS = [
  ("api-gateway", "Única puerta de entrada: valida JWT, aplica rate limit, genera `X-Correlation-Id`, enruta y mide latencia", "—", "`/api/v1/*`", "RequestCompletado", "—", "Giancarlo Aguirre"),
  ("svc-identidad", "Registro, login, sesiones, roles, bloqueo por intentos, cuentas", "identidad", "`/auth`, `/cuenta`, `/admin/usuarios`", "UsuarioRegistrado, SesionIniciada, LoginFallido, UsuarioEliminado", "—", "Giancarlo Aguirre"),
  ("svc-negocio", "Perfil, catálogo, finanzas, zona, onboarding, ventas y seguimiento", "negocio", "`/negocio/*`", "OnboardingPasoCompletado, OnboardingCompletado, NegocioActualizado, VentaRegistrada", "UsuarioRegistrado, UsuarioEliminado, PlanAprobado", "César Dionicio"),
- ("svc-inteligencia", "Escaneo de competencia, posicionamiento, 4P, plan, inversión, promociones y megaprompt. Único servicio que llama a Vertex AI", "inteligencia", "`/analisis/*`, `/planes/*`, `/megaprompts`", "AnalisisCompletado, AnalisisFallido, PlanGenerado, PlanAprobado, MegapromptExportado, LlamadaIARealizada", "OnboardingCompletado, NegocioActualizado, UsuarioEliminado", "Ernesto Salazar"),
+ ("svc-inteligencia", "Escaneo de competencia, posicionamiento, 4P, plan, inversión, promociones y megaprompt. Único servicio que llama a la IA (Gemini API)", "inteligencia", "`/analisis/*`, `/planes/*`, `/megaprompts`", "AnalisisCompletado, AnalisisFallido, PlanGenerado, PlanAprobado, MegapromptExportado, LlamadaIARealizada", "OnboardingCompletado, NegocioActualizado, UsuarioEliminado", "Ernesto Salazar"),
  ("svc-marketplace", "Aliados, cotizaciones, trabajos, comisiones (RN-01) y anuncios (RN-02, RN-05)", "marketplace", "`/aliados`, `/solicitudes`, `/anuncios`, `/aliado/panel`, `/admin/anuncios`", "CotizacionSolicitada, TrabajoCerrado, AnuncioRevisado, AnuncioInteraccion", "UsuarioRegistrado, UsuarioEliminado", "Giancarlo Aguirre"),
  ("svc-telemetria", "Guarda todos los eventos y calcula las métricas del Bloque A", "telemetria", "`/admin/metricas`", "—", "Todos los streams", "Ernesto Salazar"),
  ("apps/web", "Interfaz Next.js: 26 pantallas, guía de estilo v1", "—", "—", "—", "—", "César Dionicio"),
@@ -103,9 +103,9 @@ Fuente editable: `arquitectura/secuencia_analisis.mmd`.
 | Modelos ORM | `app/models/` | Mapeo de tablas del esquema propio | Referenciar tablas de otro esquema |
 | Eventos | `app/events/` | Publicadores y consumidores (Redis Streams) con validación de JSON Schema | Procesar sin idempotencia |
 | Núcleo | `app/core/` | Configuración (`.env`), seguridad JWT, errores RFC 9457, logs estructurados | — |
-| Adaptadores externos | `app/adapters/` | Solo en svc-inteligencia: `AIProvider` (Vertex AI, Fake para pruebas) y `CompetitorSource` (Maps grounding, dataset semilla) | Filtrarse a otras capas |
+| Adaptadores externos | `app/adapters/` | Solo en svc-inteligencia: `AIProvider` (`GeminiProvider` con la Gemini API, `FakeAIProvider` para pruebas) y `CompetitorSource` (dataset semilla) | Filtrarse a otras capas |
 
-Principios SOLID aplicados: inversión de dependencias en los adaptadores (el dominio depende de `AIProvider`, no de Vertex), responsabilidad única por capa y servicios abiertos a extensión por nuevos `CompetitorSource` (otros rubros) sin modificar el dominio.
+Principios SOLID aplicados: inversión de dependencias en los adaptadores (el dominio depende de `AIProvider`, no de Gemini), responsabilidad única por capa y servicios abiertos a extensión por nuevos `CompetitorSource` (otros rubros) sin modificar el dominio.
 
 ## 5. Estructura del repositorio (monorepo)
 ```
@@ -148,13 +148,13 @@ rumbo/
 | Autorización (RBAC) | Dependencia `require_role("emprendedor")` en cada endpoint + verificación de propiedad del recurso en el repositorio. Si el recurso no es del usuario, responde **404** (no revela que existe: anti-IDOR, HU-003) |
 | Rate limit | Login: 5 intentos por 15 min por email (HU-002). Regeneración de plan: 5 por día (RN-04, se cuenta en BD). Global: 60 req/min por usuario en el gateway |
 | CSRF | Cookie SameSite=Lax + cabecera `X-Requested-With` obligatoria en métodos que modifican datos |
-| Secretos | Solo en `.env` de cada servicio (en `.gitignore`), con `.env.example` documentado. Credencial de GCP como cuenta de servicio, nunca en el frontend |
+| Secretos | Solo en `.env` de cada servicio (en `.gitignore`), con `.env.example` documentado. La API key de Gemini llega por la variable de entorno `GEMINI_API_KEY`, nunca en un archivo del repo ni en el frontend |
 | Datos personales | Los eventos y el megaprompt no llevan email, teléfono ni contraseña (RNF-09, Ley 29733) |
 
 ## 7. Resiliencia
-- **Timeouts:** 5 s entre gateway y servicios; 90 s para llamadas a Vertex AI.
+- **Timeouts:** 5 s entre gateway y servicios; 60 s por llamada a la Gemini API, con 2 reintentos ante 429 y 5xx.
 - **Reintentos:** publicación de eventos 3 veces con espera exponencial; consumo hasta 5 intentos y luego `rumbo.dlq`.
-- **Respaldo:** si Vertex AI o el grounding fallan, svc-inteligencia usa el dataset semilla (ADR-013) y lo marca en `analisis.fuente`.
+- **Respaldo:** el radar usa el dataset semilla (ADR-014) y lo marca en `analisis.fuente`. Si la Gemini API falla, el análisis queda «fallido» con «Reintentar» y la falla cuenta en A-12.
 - **Aislamiento:** si svc-inteligencia cae, el login, el catálogo y el marketplace siguen funcionando (RNF-21).
 - **Cold start (Render/Neon):** el frontend muestra una pantalla de espera y reintenta (RNF-04).
 
@@ -172,7 +172,7 @@ rumbo/
 | Entorno | Cómo |
 |---|---|
 | Local / demo | `docker compose up` levanta Postgres, Redis, los 6 servicios y la web |
-| Nube | Web en Vercel; gateway y servicios en Render (un *web service* cada uno); Neon con un esquema por servicio; Upstash Redis; Vertex AI |
+| Nube | Web en Vercel; gateway y servicios en Render (un *web service* cada uno); Neon con un esquema por servicio; Upstash Redis; Gemini API (AI Studio) |
 """
 
 # ---------------------------------------------------------------- 07 Modelo de datos
@@ -306,7 +306,7 @@ Proyecto **Rumbo** · Iteración 1B · Estado: **pendiente de VISTO BUENO**
 | TT-03 | api-gateway: enrutamiento, JWT, rate limit, correlation-id, `RequestCompletado` | Giancarlo Aguirre |
 | TT-04 | CI (lint, tests, cobertura) y Conventional Commits | Ernesto Salazar |
 | TT-05 | Web: tokens de la guía de estilo, layout con Sidebar/Topbar, cliente OpenAPI | César Dionicio |
-| TT-06 | Proyecto GCP + cuenta de servicio Vertex AI + `FakeAIProvider` | Ernesto Salazar |
+| TT-06 | IA real con la Gemini API (API key en variable de entorno, revisada el 04/12/2026) + `FakeAIProvider` | Ernesto Salazar |
 | TT-07 | Seeds deterministas (sección 4 de `07_MODELO_DATOS.md`) | Ernesto Salazar |
 
 **HU:** HU-001, HU-002, HU-003, HU-004 (svc-identidad + pantallas 02 y 03) y HU-025 base (svc-telemetria consumiendo eventos y panel admin mínimo).
@@ -316,7 +316,7 @@ Proyecto **Rumbo** · Iteración 1B · Estado: **pendiente de VISTO BUENO**
 | Sub-iteración | HU | SP | Servicios | Pruebas clave | Gate de QA |
 |---|---|---|---|---|---|
 | **3A · Onboarding** | HU-005, 006, 007, 008 | 13 | svc-negocio, web (04–07) | Unit: margen, presupuesto ≤ capital, radio. Integración: retomar el onboarding. Contrato: `OnboardingCompletado` | QA-005..008 completos; evento visible en el stream |
-| **3B · Diagnóstico** | HU-009, 010, 011, 012 | 23 | svc-inteligencia, web (08, 10–12) | IA con fixtures: escaneo, respaldo con dataset semilla, JSON inválido → reintento. Integración: filtro por amenaza. E2E: onboarding → radar | QA-009..012; prueba de caída de Vertex AI (usa el dataset semilla) |
+| **3B · Diagnóstico** | HU-009, 010, 011, 012 | 23 | svc-inteligencia, web (08, 10–12) | IA con fixtures: escaneo, respaldo con dataset semilla, JSON inválido → reintento. Integración: filtro por amenaza. E2E: onboarding → radar | QA-009..012; prueba de caída de la fuente y de la IA (marcas #falla-fuente y #falla-ia) |
 | **3C · Plan** | HU-013, 014, 015, 016 | 21 | svc-inteligencia, web (13–16) | Unit: RN-03 (tope 20%), RN-04 (5 por día), coherencia con el presupuesto. Integración: versionado de ajustes. Contrato: `PlanAprobado` | QA-013..016 (`qa_iteracion_3c.py`). La meta en svc-negocio (consumir `PlanAprobado`) llegó con la HU-019 en la Iteración 4A |
 
 **División por persona en la Iteración 3:**

@@ -1,10 +1,14 @@
-﻿# Rumbo · Arranque local completo (Windows). Lo lanza INICIAR_RUMBO.bat.
-# Deja todo el detalle en logs\iniciar.log para revisar errores.
+﻿# Rumbo · Arranque local completo (Windows). Lo lanza INICIAR_RUMBO.bat (IA fake + QA completo)
+# o INICIAR_RUMBO_GEMINI.bat (-Gemini: IA real con la Gemini API + prueba real).
+# Deja todo el detalle en logs\iniciar.log (o logs\iniciar_gemini.log) para revisar errores.
+# La API key NUNCA se imprime: se lee de la variable de usuario y solo vive en el entorno de este proceso.
+param([switch]$Gemini)
 $ErrorActionPreference = "Continue"
 $Raiz = (Resolve-Path "$PSScriptRoot\..\..").Path
 Set-Location $Raiz
 New-Item -ItemType Directory -Force -Path "$Raiz\logs" | Out-Null
-Start-Transcript -Path "$Raiz\logs\iniciar.log" -Force | Out-Null
+$LogInicio = if ($Gemini) { "$Raiz\logs\iniciar_gemini.log" } else { "$Raiz\logs\iniciar.log" }
+Start-Transcript -Path $LogInicio -Force | Out-Null
 
 function Paso($t) { Write-Host "`n==> $t" -ForegroundColor Cyan }
 function Falla($t) { Write-Host "ERROR: $t" -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
@@ -42,6 +46,19 @@ if ($nuevo) {
     Write-Host "ci.yml actualizado en .github\workflows"
 } else { Write-Host "ci.yml ya estaba en su lugar" }
 
+if ($Gemini) {
+    $clave = [Environment]::GetEnvironmentVariable("GEMINI_API_KEY", "User")
+    if ([string]::IsNullOrWhiteSpace($clave)) { Falla "No encuentro la variable de usuario GEMINI_API_KEY. Sigue docs\guias\GEMINI_API.md" }
+    $env:GEMINI_API_KEY = $clave.Trim()
+    Remove-Variable clave
+    $env:IA_PROVEEDOR = "gemini"
+    Write-Host "Modo Gemini: la key pasa al contenedor por el entorno del proceso (no se muestra ni se guarda)."
+} else {
+    # Modo QA: la key no entra a ningún contenedor
+    Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
+    $env:IA_PROVEEDOR = "fake"
+}
+
 Paso "5/6 Construyendo y levantando los contenedores (la primera vez tarda varios minutos)"
 docker compose -f infra/docker-compose.yml --env-file .env up --build -d 2>&1 | Tee-Object -FilePath "$Raiz\logs\docker_build.log"
 if ($LASTEXITCODE -ne 0) { docker compose -f infra/docker-compose.yml --env-file .env logs --tail 80 *> "$Raiz\logs\docker_logs.log"; Falla "Falló docker compose. Revisa logs\docker_build.log y logs\docker_logs.log" }
@@ -62,9 +79,22 @@ docker compose -f infra/docker-compose.yml --env-file .env ps
 docker compose -f infra/docker-compose.yml --env-file .env logs --tail 60 *> "$Raiz\logs\docker_logs.log"
 if (-not $listo) { Falla "Los servicios no respondieron a tiempo. Revisa logs\docker_logs.log" }
 
+$env:PYTHONIOENCODING = "utf-8"
+if ($Gemini) {
+    # Solo el QA 2 (no llama a la IA). El QA 3A en adelante crea onboardings que gastarían cuota del nivel gratuito.
+    Paso "6/6 Prueba real con la Gemini API (QA 2 + un análisis y un plan reales)"
+    Start-Sleep 5
+    python "$Raiz\scripts\qa_iteracion_2.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_2.log"
+    python "$Raiz\scripts\prueba_gemini.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\prueba_gemini.log"
+    Write-Host "`nÚltimas llamadas a la IA (modelo, tokens, duración y error, sin datos del negocio):"
+    docker compose -f infra/docker-compose.yml --env-file .env exec -T postgres psql -U postgres -d rumbo -c "SELECT tipo, modelo, exito, tokens_in, tokens_out, duracion_ms, left(error, 140) AS error FROM inteligencia.llamadas_ia ORDER BY id DESC LIMIT 8;" 2>&1 | Tee-Object -FilePath "$Raiz\logs\prueba_gemini.log" -Append
+    Write-Host "`nLISTO (modo Gemini). Abre http://localhost:3000. Para volver al modo QA, usa INICIAR_RUMBO.bat." -ForegroundColor Green
+    Stop-Transcript | Out-Null
+    exit 0
+}
+
 Paso "6/6 QA automático (regresión 2, 3A, 3B y 3C + Iteración 4A)"
 Start-Sleep 5
-$env:PYTHONIOENCODING = "utf-8"
 python "$Raiz\scripts\qa_iteracion_2.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_2.log"
 python "$Raiz\scripts\qa_iteracion_3a.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3a.log"
 python "$Raiz\scripts\qa_iteracion_3b.py" 2>&1 | Tee-Object -FilePath "$Raiz\logs\qa_iteracion_3b.log"

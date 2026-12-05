@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from rumbo_common.seguridad import cargar_pem
@@ -13,8 +14,12 @@ class Config(BaseSettings):
     jwt_public_key: str
     log_level: str = "INFO"
     consumidor_nombre: str = "inteligencia-worker-1"
-    # fake: FakeAIProvider + dataset semilla (sin costo). vertex: Gemini Flash + grounding con Maps (TT-06, pendiente)
+    # fake: FakeAIProvider (pruebas y QA, sin costo). gemini: API de Gemini en AI Studio, nivel gratuito (ADR-013).
+    # El radar usa siempre el dataset semilla (ADR-014): el grounding con Maps no está en el nivel gratuito.
     ia_proveedor: str = "fake"
+    # Llega por la variable de entorno GEMINI_API_KEY. SecretStr evita que aparezca en logs, repr o errores.
+    gemini_api_key: SecretStr | None = None
+    gemini_modelo: str = "gemini-3.5-flash-lite"
     ia_demora_etapa_s: float = 1.5      # solo el proveedor fake: hace visible el avance por etapas en la pantalla 08
 
     @property

@@ -16,7 +16,7 @@ Proyecto **Rumbo** · Iteración 1A · Actualizado: 04/12/2026 · Estado: **pend
 | A-07 | A-Código | Negocio | Ingreso por comisiones (S/) | Σ (monto del trabajo cerrado × % de comisión) | Tabla de trabajos cerrados | Escenario base: S/ 225/mes con 100 emprendedores activos [RN-01][H] | HU-021 |
 | A-08 | A-Código | Marketing | CTR de anuncios patrocinados | Clics / impresiones × 100 | Eventos `ad_impression`, `ad_click` | ≥ 1% [S5] | HU-022, HU-023 |
 | A-09 | A-Código | Técnica | Latencia p95 de la API sin IA | Percentil 95 de la duración por request (excluye rutas de IA) | Middleware de logs | < 800 ms [S4] | HU-002, HU-025 |
-| A-10 | A-Código | Técnica | Latencia p95 de generación con IA | Percentil 95 de la duración de las llamadas a Vertex AI | Log del servicio de IA | < 60 s con progreso visible [S4] | HU-009, HU-012, HU-013 |
+| A-10 | A-Código | Técnica | Latencia p95 de generación con IA | Percentil 95 de la duración de las llamadas a la IA (Gemini API) | Log del servicio de IA | < 60 s con progreso visible [S4] | HU-009, HU-012, HU-013 |
 | A-11 | A-Código | Técnica | Tasa de errores 5xx | Respuestas 5xx / total de respuestas × 100 | Middleware de logs | < 1% [S7] | HU-002, HU-003, HU-026 |
 | A-12 | A-Código | Técnica | Tasa de fallo de la IA | Llamadas fallidas o con JSON inválido / llamadas totales × 100 | Log del servicio de IA | < 5% [H] | HU-009, HU-012 |
 | A-13 | A-Código | Calidad / proceso | Cobertura de pruebas | Líneas cubiertas / líneas totales de la capa de servicios × 100 | Reporte de cobertura en CI | ≥ 75% [S3] | Todas |

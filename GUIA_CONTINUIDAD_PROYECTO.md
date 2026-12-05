@@ -2,8 +2,8 @@
 
 > **Para quién es:** para el PO (Giancarlo) cuando abra una sesión nueva de Claude, y para César y Ernesto cuando clonen el repositorio.
 > **Qué resuelve:** con esta guía cualquiera retoma el desarrollo sin la conversación original: qué es el producto, qué está hecho, cómo trabajamos, cómo se corre, cómo se agrega una iteración y qué falta.
-> **Actualizada:** 04/12/2026, al cierre de la Iteración 4A.
-> **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `iteracion-4a` (ver el commit en `logs/publicar.log`).
+> **Actualizada:** 05/12/2026, al cierre del ajuste de proveedor de IA (Gemini API).
+> **Repositorio:** https://github.com/Kygarde/RumboIA · rama más reciente: `ajuste-gemini` (ver el commit en `logs/publicar.log`).
 
 ---
 
@@ -64,14 +64,14 @@
 | **4A** | Megaprompt de 8 secciones con historial y ventas contra la meta (pantallas 19 y 26) | HU-017 a 019 | 12 | **Aprobada** · QA 16/16 | `iteracion-4a` |
 | 4B | Marketplace, cotizaciones, anuncios y moderación (pantallas 17, 18, 20, 21, 22) | HU-020 a 024 | 21 | **Siguiente** | — |
 | 5 | Estados vacíos y de error, cuenta, pulido visual, piloto SUS | HU-026, HU-027 | 5 | Pendiente | — |
-| 6 | Despliegue (Render, Vercel, Neon, Upstash) y Vertex AI real | — | — | Pendiente | — |
+| 6 | Despliegue (Render, Vercel, Neon, Upstash) con la Gemini API | — | — | Pendiente | — |
 
 **Avance:** 20 de 27 HU y **86 de 112 SP (77%)**. Velocidad: 17, 13, 23, 21 y 12 SP.
 
 ### 2.2 Ramas en GitHub
-Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c` (`584c0c3`) → `iteracion-4a`.
+Cada rama sale de la anterior: `develop` (hasta 1B, `0b78112`) → `iteracion-2` (`07ee534`) → `iteracion-3a` (`59dd599`) → `iteracion-3b` (`2ebd658`) → `iteracion-3c` (`584c0c3`) → `iteracion-4a` (`740e58a`) → `ajuste-gemini`.
 - **`main` nunca se toca.**
-- **Pendiente:** abrir un pull request de `iteracion-4a` hacia `develop` antes de la entrega final, porque `develop` sigue en la 1B. Ver §10.
+- **Pendiente:** abrir un pull request de `ajuste-gemini` hacia `develop` antes de la entrega final, porque `develop` sigue en la 1B. Ver §10.
 
 ### 2.3 Calidad medida en la PC del PO
 | Medición | Valor |
@@ -150,7 +150,8 @@ TRABAJOFINALRAMOS/
 ├── 00_CONTEXTO_PROYECTO.md          ← contexto y feedback del profesor resumido
 ├── GUIA_CONTINUIDAD_PROYECTO.md     ← ESTE archivo
 ├── README.md
-├── INICIAR_RUMBO.bat                ← levanta todo y corre los QA (scripts/windows/iniciar.ps1)
+├── INICIAR_RUMBO.bat                ← levanta todo con IA fake y corre los QA (scripts/windows/iniciar.ps1)
+├── INICIAR_RUMBO_GEMINI.bat         ← levanta todo con la Gemini API real y corre scripts/prueba_gemini.py
 ├── DETENER_RUMBO.bat                ← apaga los contenedores
 ├── INSTALAR_DOCKER.bat              ← instala Docker Desktop con winget
 ├── PUBLICAR_ITERACION_2/3A/3B/3C/4A.bat ← commit y push de cada iteración (scripts/windows/publicar.ps1)
@@ -176,7 +177,8 @@ TRABAJOFINALRAMOS/
 │   └── postgres/init/               ← crea un rol y un esquema por servicio (solo en el primer arranque del volumen)
 ├── scripts/
 │   ├── generar_llaves_jwt.py        ← crea .env con llaves RS256
-│   ├── qa_iteracion_2.py / 3a / 3b / 3c ← QA de punta a punta (solo librería estándar)
+│   ├── qa_iteracion_2.py / 3a / 3b / 3c / 4a ← QA de punta a punta (solo librería estándar)
+│   ├── prueba_gemini.py             ← prueba real: 1 análisis y 1 plan con la Gemini API
 │   └── windows/ (iniciar.ps1, publicar.ps1, ci.yml)
 ├── docs/
 │   ├── 01_ADR_DECISIONES.md         ← decisiones (ADR-001…)
@@ -189,7 +191,7 @@ TRABAJOFINALRAMOS/
 │   ├── modelo_datos/                ← esquema_v1.sql (SQL de referencia), ER por servicio (.mmd y .png), generar_er.py
 │   ├── arquitectura/                ← diagramas Mermaid y PNG
 │   ├── qa/QA_ITERACION_2/3A/3B/3C/4A.md ← kit de QA, credenciales, checklist y resultado
-│   ├── guias/GCP_VERTEX_AI.md       ← cómo crear el proyecto de GCP (TT-06)
+│   ├── guias/GEMINI_API.md          ← IA real con la Gemini API: key, uso, límites y errores (TT-06)
 │   └── presentacion/                ← material del avance: prompt del PPT, prototipo HTML y capturas
 ├── design/ux-ui-v1, ux-ui-v1.1      ← guía de estilo y prompts de las pantallas
 └── Rumbo_25_pantallas_ChatGPT/      ← 26 pantallas de referencia (01 landing … 26 exportar megaprompt)
@@ -232,7 +234,8 @@ TRABAJOFINALRAMOS/
 ### 6.2 Día a día
 | Acción | Cómo |
 |---|---|
-| Levantar todo y correr los QA | Doble clic en `INICIAR_RUMBO.bat` |
+| Levantar todo y correr los QA | Doble clic en `INICIAR_RUMBO.bat` (IA fake) |
+| Probar con la IA real | Doble clic en `INICIAR_RUMBO_GEMINI.bat`. Log en `logs/iniciar_gemini.log` y `logs/prueba_gemini.log` |
 | Apagar | `DETENER_RUMBO.bat` |
 | Web | http://localhost:3000 |
 | Swagger de cada servicio | http://localhost:8001/docs, :8002/docs, :8003/docs, :8006/docs |
@@ -287,7 +290,7 @@ Para probar sin competidores (HU-009 esc. 2), usa un radio de **0,5 km**.
 - **Base de datos:** PostgreSQL 16, con un **esquema y un rol por servicio**. En la nube será Neon.
 - **Bus de eventos:** Redis Streams (Upstash en la nube).
 - **Web:** Next.js 15.5.29, React 19, Tailwind 3.4. Mapa con Leaflet y OpenStreetMap cargados desde unpkg con SRI. Si no cargan en 8 s, se usa el distrito.
-- **IA:** Vertex AI con Gemini Flash (pendiente TT-06). Hoy usa `FakeAIProvider` y un dataset semilla.
+- **IA:** Gemini API de AI Studio, nivel gratuito (`GeminiProvider`, ADR-013) o `FakeAIProvider` en el QA, según `IA_PROVEEDOR`. El radar usa un dataset semilla (ADR-014). Guía: `docs/guias/GEMINI_API.md`.
 
 ### 7.3 Seguridad implementada
 - **JWT RS256** en la cookie httpOnly `rumbo_session` (24 h). Identidad firma; los demás solo verifican con la llave pública.
@@ -418,14 +421,20 @@ Este es el orden que funcionó en la 3A y la 3B:
 
 ## 10. Pendientes: qué falta y en qué orden
 ### 10.1 Iteración 4A · Megaprompt y ventas: **aprobada** (04/12/2026)
-Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Falta que el PO la publique con `PUBLICAR_ITERACION_4A.bat`.
+Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Publicada en `iteracion-4a` (commit `740e58a`).
 
 ### 10.1.1 Cambio de proveedor de IA (decidido el 04/12/2026)
 - El PO no usará Vertex AI: no tiene créditos educativos, el crédito de US$300 no cubre la API de Gemini en AI Studio y la prueba de Google Cloud pide un prepago de PEN 100 que el PO rechazó.
 - `svc-inteligencia` usará la **API de Gemini (AI Studio, nivel gratuito)**. La key está en la variable de entorno de usuario `GEMINI_API_KEY` de Windows. **Nunca se imprime, se escribe en el repo ni se sube a Git.**
 - El radar sigue con el dataset semilla: el grounding con Google Maps no está en el nivel gratuito.
 - Las pruebas y el QA siguen con `FakeAIProvider`.
-- Ya hay un adaptador `ia_gemini.py` con 10 pruebas en la copia de trabajo de Claude (sin copiar a la PC). Se aplica, junto con ADR-007, ADR-013, ADR-014 y la guía TT-06, después de publicar la 4A.
+- **Aprobado** con el VISTO BUENO del 05/12/2026 (rama `ajuste-gemini`). Prueba real 4/4 y regresión con fake sin cambios:
+  - `ia_gemini.py` (`GeminiProvider`, solo librería estándar) y `core/proveedor_ia.py`, que elige el proveedor según `IA_PROVEEDOR` (`fake` o `gemini`). 14 pruebas nuevas (94 en svc-inteligencia).
+  - La key se lee como `SecretStr`, viaja en la cabecera `x-goog-api-key` y se borra de los errores. El nombre del negocio se reemplaza por «(omitido)» antes de enviar el prompt (RN-06).
+  - Compose: `GEMINI_API_KEY:` sin valor (Docker la toma del entorno del proceso). `INICIAR_RUMBO.bat` la quita del entorno; `INICIAR_RUMBO_GEMINI.bat` la lee de la variable de usuario sin mostrarla.
+  - `publicar.ps1` cancela el commit si encuentra algo con forma de API key de Google.
+  - ADR-007, ADR-013 (D-05) y ADR-014 (D-06) revisadas; guía `docs/guias/GEMINI_API.md`; RNF-09, RNF-20, A-10, costos y arquitectura actualizados.
+- Alternativa para el radar real, después de la 4B: Foursquare Places (US$200 de crédito mensual sin tarjeta). Solo se adopta si devuelve al menos 5 reposterías de Lima Norte con calificación. OpenStreetMap se descartó: no tiene precios ni calificaciones.
 
 ### 10.2 Iteración 4B (21 SP)
 - **HU-020 a 024:** svc-marketplace (puerto libre sugerido: 8004).
@@ -447,7 +456,7 @@ Detalle en `docs/qa/QA_ITERACION_4A.md` y §7.6.1. Falta que el PO la publique c
 - **Contraseñas de BD:** fijar `NEGOCIO_DB_PASSWORD` y `INTELIGENCIA_DB_PASSWORD` antes de producción. Hoy usan los valores por defecto `negocio_app` e `inteligencia_app`, que sirven solo en local.
 
 ### 10.5 Pendientes de proceso
-- [ ] **Pull request de `iteracion-4a` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C y la 4A. Hay que hacerlo antes de la entrega final.
+- [ ] **Pull request de `ajuste-gemini` hacia `develop`.** Incluye la 2, la 3A, la 3B, la 3C, la 4A y el cambio a Gemini. Hay que hacerlo antes de la entrega final.
 - [ ] Revisar en GitHub Actions que el CI pase en las ramas `iteracion-*`; nunca se verificó en GitHub. En la 3C se ignoró B008 en `ci.yml` y se corrigieron los B904 del gateway; identidad y negocio no se pudieron pasar por el lint.
 - [ ] Los logs de QA se ven con caracteres raros en Windows por el `Tee-Object` de PowerShell. Es solo visual; el contenido está bien.
 - [ ] Presentación final (próxima semana): con todo completo, actualizar el prompt de `docs/presentacion/` y el prototipo, o mostrar el sistema real.
@@ -494,7 +503,7 @@ Trabajamos con el protocolo de la sección 3 de esa guía:
 - yo lo ejecuto y te escribo «listo».
 Respeta las reglas de la sección 4 (nada de secretos en git, nada en main, no me pidas contraseñas).
 Responde en español neutro, con frases cortas y datos concretos, y dame una sola recomendación cuando te pida decidir.
-Tarea de hoy: <por ejemplo, «empieza la Iteración 4B» o «prepara el PR de iteracion-4a a develop»>.
+Tarea de hoy: <por ejemplo, «empieza la Iteración 4B» o «prepara el PR de ajuste-gemini a develop»>.
 ```
 
 ---
@@ -504,7 +513,7 @@ Tarea de hoy: <por ejemplo, «empieza la Iteración 4B» o «prepara el PR de it
    ```powershell
    git clone https://github.com/Kygarde/RumboIA.git
    cd RumboIA
-   git checkout iteracion-4a
+   git checkout ajuste-gemini
    ```
 2. **Levantar:** doble clic en `INICIAR_RUMBO.bat`. La primera vez instala Docker con `INSTALAR_DOCKER.bat` y reinicia. Abre http://localhost:3000.
 3. **Leer en este orden:**

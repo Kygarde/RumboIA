@@ -54,4 +54,4 @@ python generar_zips_uxui.py
 ```
 
 ## Nube
-GCP solo para la capa de IA (Vertex AI · Gemini Flash), con la capa gratuita y los créditos de estudiante. Mientras no exista el proyecto, se usan `FakeAIProvider` y un dataset semilla.
+Google solo para la capa de IA: Gemini API de AI Studio en nivel gratuito (ADR-007, ADR-013). La key va en la variable de entorno `GEMINI_API_KEY`, nunca en el repo. `INICIAR_RUMBO.bat` usa `FakeAIProvider` y corre el QA; `INICIAR_RUMBO_GEMINI.bat` usa la IA real (guía en `docs/guias/GEMINI_API.md`). El radar usa un dataset semilla de demostración.

@@ -1,4 +1,4 @@
-"""Prompts que se envían a la IA (Vertex AI · Gemini Flash). FakeAIProvider recibe el mismo contexto estructurado,
+"""Prompts que se envían a la IA (Gemini API · GeminiProvider). FakeAIProvider recibe el mismo contexto estructurado,
 así las pruebas cubren el mismo contrato que producción. Nunca llevan email, teléfono ni nombre de la persona (RNF-09)."""
 from __future__ import annotations
 

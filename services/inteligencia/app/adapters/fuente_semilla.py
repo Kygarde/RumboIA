@@ -1,6 +1,6 @@
 """Dataset semilla de competencia (ADR-014, respaldo del grounding con Google Maps).
 
-Mientras no exista el proyecto de GCP (TT-06), el escaneo usa este dataset: 30 reposterías FICTICIAS
+El escaneo usa este dataset (ADR-014; el grounding con Maps no está en el nivel gratuito): 30 reposterías FICTICIAS
 (los nombres no corresponden a negocios reales) que se ubican de forma determinista alrededor del punto
 del negocio. Misma entrada → mismo resultado, así el QA es reproducible. Densidad: 1.12 negocios por km²,
 calibrada para que un radio de 2 km dé 14 competidores (caso de la HU-010) y uno de 0.5 km dé 0 (HU-009 esc. 2).

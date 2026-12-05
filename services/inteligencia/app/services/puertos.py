@@ -61,7 +61,7 @@ class UnidadTrabajo(Protocol):
 
 
 class FuenteCompetencia(Protocol):
-    """CompetitorSource: Maps grounding (Vertex) o dataset semilla."""
+    """CompetitorSource: dataset semilla (ADR-014). Otra fuente real entraría por aquí."""
     nombre: str      # maps_grounding | dataset_semilla
     modelo: str
 
@@ -70,7 +70,7 @@ class FuenteCompetencia(Protocol):
 
 
 class ProveedorIA(Protocol):
-    """AIProvider: Vertex AI (Gemini Flash) o FakeAIProvider."""
+    """AIProvider: GeminiProvider (Gemini API) o FakeAIProvider (pruebas y QA)."""
     modelo: str
 
     def generar(self, tipo: str, prompt: str, contexto: dict) -> RespuestaIA: ...

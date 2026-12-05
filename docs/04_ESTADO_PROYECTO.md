@@ -4,7 +4,7 @@ Actualizado: 04/12/2026
 
 | Campo | Valor |
 |---|---|
-| Iteración actual | **4A · Megaprompt y ventas** (aprobada; falta publicar la rama `iteracion-4a`). Siguiente: 4B · Marketplace |
+| Iteración actual | **Ajuste de proveedor de IA** (Gemini API, aprobado; falta publicar `ajuste-gemini`). Siguiente: 4B · Marketplace |
 | Último VISTO BUENO | Iteración 4A · Megaprompt y ventas (04/12/2026). Antes: 3C · Plan, 3B · Análisis, 3A · Onboarding y 2 · Base, autenticación y telemetría |
 | Módulos terminados | Diseño, backlog, arquitectura y contratos (0–1B). **Código (Iteración 2):** rumbo_common, api-gateway, svc-identidad, svc-telemetria (API + worker), web (pantallas 01, 02, 03, inicio con estado vacío, panel aliado base y panel admin), docker compose y CI. **Código (Iteración 3A):** svc-negocio (perfil, catálogo, finanzas, zona y cierre del onboarding con eventos), web (pantallas 04 a 07 e inicio con estado del onboarding). **Código (Iteración 3B):** svc-inteligencia (API + worker que consume `OnboardingCompletado`; escaneo con dataset semilla, amenaza, posicionamiento y diagnóstico 4P con `FakeAIProvider`), web (pantallas 08, 10, 11, 12, 25 e inicio con resumen). **Código (Iteración 3C):** svc-inteligencia genera el plan al terminar el análisis (objetivo, 3 estrategias, cronograma de 4 semanas), «¿Te parece este plan?» con aprobar, ajustar y regenerar (RN-04), inversión por reglas (RN-03) y promociones; web (pantallas 13 a 16 e inicio con acciones del plan). **Código (Iteración 4A):** svc-inteligencia arma el megaprompt de 8 secciones con plantilla e historial; svc-negocio suma un worker que consume `PlanAprobado` y el seguimiento de ventas contra la meta; web (pantallas 19 y 26) |
 | Pruebas | Iteración 2: 39 unitarias y QA de punta a punta 15/15 (A-09 = 234 ms, A-11 = 0%). Iteración 3A: 35 unitarias de svc-negocio y pruebas de reglas de la web; QA de punta a punta en la PC del PO: 17/17 casos de la 3A y 15/15 de regresión. Iteración 3B: 27 unitarias de svc-inteligencia y 1 nueva de telemetría (A-10, A-12); QA de punta a punta en la PC del PO: 17/17 de la 3B y regresión 15/15 y 17/17 (A-10 = 1,5 s). Iteración 3C: 38 unitarias nuevas de svc-inteligencia (65 en total), 1 de telemetría (A-04), 5 aserciones nuevas del gateway (POST /planes como ruta de IA) y 7 de la web; migración 0002 probada subir → bajar → subir con el rol del servicio. QA de punta a punta en la PC del PO: 16/16 de la 3C y regresión 15/15, 17/17 y 17/17 (plan listo 10,9 s después del onboarding). Iteración 4A: 15 unitarias nuevas de svc-inteligencia (80 en total), 16 de svc-negocio (51), 1 de telemetría (A-16) y 5 de la web; migración `0002_seguimiento` de negocio probada subir → bajar → subir con su rol. QA de punta a punta en la PC del PO: 16/16 de la 4A y regresión 15/15, 17/17, 17/17 y 16/16 |
@@ -22,7 +22,7 @@ Actualizado: 04/12/2026
 |---|---|
 | HU aprobadas | HU-001, HU-002, HU-003, HU-004, HU-025 (17 SP) |
 | HU pendientes del MVP | 22 (95 SP) |
-| Tareas técnicas | TT-01 a TT-05 y TT-07 hechas. **TT-06:** guía de GCP lista (`docs/guias/GCP_VERTEX_AI.md`); el `FakeAIProvider` pasa a la 3B, cuando exista svc-inteligencia |
+| Tareas técnicas | TT-01 a TT-05 y TT-07 hechas. **TT-06** (revisada el 04/12/2026): IA real con la Gemini API, guía en `docs/guias/GEMINI_API.md`; `FakeAIProvider` sigue en pruebas y QA |
 | Casos parciales | QA-001-1 (el onboarding llega en 3A) y QA-003-2 (IDOR con el primer recurso con dueño, en 3A) |
 | Métricas medibles hoy | A-09, A-11 y embudo «Registro» (A-01 cuando exista el onboarding). A-13: cobertura de 92% a 97% en la lógica. A-14: velocidad de 17 SP |
 
@@ -40,7 +40,7 @@ Actualizado: 04/12/2026
 |---|---|
 | HU aprobadas | HU-009, HU-010, HU-011, HU-012 (23 SP). Acumulado: 13 HU, 53 SP |
 | Servicio nuevo | svc-inteligencia: API (8003) + worker. Consume `OnboardingCompletado`; publica `AnalisisCompletado`, `AnalisisFallido` y `LlamadaIARealizada` |
-| IA | `FakeAIProvider` y dataset semilla (30 reposterías ficticias, deterministas). Vertex AI + grounding con Maps se conecta cuando exista el proyecto de GCP (TT-06) sin cambiar la capa de servicios |
+| IA | `FakeAIProvider` (QA) o `GeminiProvider` (Gemini API, nivel gratuito) según `IA_PROVEEDOR`. El radar usa el dataset semilla (30 reposterías ficticias, «Datos de demostración»). Cambiar de proveedor no toca la capa de servicios |
 | Métricas nuevas | A-10 (latencia p95 de la IA) y A-12 (tasa de fallo de la IA) en el panel admin; embudo «Análisis completado» |
 | Cambios al modelo de datos | `analisis`: `usuario_id` (anti-IDOR), `etapa` e `intentos`. `posicionamientos`: `puntos` (jsonb). Contrato: `POST /analisis/{id}/ampliar` y campos `radio_km`, `fuente`, `centro_lat`, `centro_lng` |
 
@@ -65,7 +65,18 @@ Actualizado: 04/12/2026
 | Cambios al modelo de datos | Negocio: migración `0002_seguimiento` (`metas_plan.estrategia_principal`, `aprobado_at`, tabla `metas_semana`, índice de ventas por plan). Contrato: `?vista_previa=true`, `Seguimiento` y `Megaprompt` ampliados, `PlanAprobado` con 2 campos opcionales |
 | Decisiones | ADR-022 (aprobada con el VISTO BUENO del 04/12/2026) |
 
+## Ajuste · Proveedor de IA (aprobado el 05/12/2026)
+| Indicador | Valor |
+|---|---|
+| Cambio | `svc-inteligencia` usa la Gemini API de AI Studio en nivel gratuito (`GeminiProvider`) en lugar de Vertex AI. `IA_PROVEEDOR` elige `fake` (QA) o `gemini` |
+| Motivo | El PO no tiene créditos educativos; el crédito de US$300 no cubre la Gemini API de AI Studio y la prueba de Google Cloud pide un prepago de PEN 100 |
+| Seguridad | La key vive en la variable de entorno de usuario `GEMINI_API_KEY`: nunca en el repo, en `.env` ni en el compose. `publicar.ps1` bloquea commits con una API key de Google |
+| Privacidad | El nombre del negocio no viaja a la IA (RN-06); el piloto SUS usa negocios de demostración |
+| Radar | Sigue con el dataset semilla (ADR-014). Foursquare Places queda como alternativa después de la 4B |
+| Pruebas | 14 unitarias nuevas de svc-inteligencia (94 en total). Regresión con fake sin cambios. Prueba real 4/4: análisis en 12 s, plan en 6.7 s y llamadas de 2.4 a 4.9 s (A-10) |
+| Decisiones | ADR-007, ADR-013 y ADR-014 revisadas (aprobadas con el VISTO BUENO del 05/12/2026) |
+
 ## Próximo paso exacto
-1. El PO publica con `PUBLICAR_ITERACION_4A.bat` (rama `iteracion-4a`) y escribe «listo». Se revisa `logs/publicar.log`.
-2. Cambio de proveedor de IA: `svc-inteligencia` pasa de Vertex AI a la API de Gemini (AI Studio, nivel gratuito). El radar sigue con el dataset semilla. Se propone antes de aplicar.
+1. Iteración 4A publicada en `iteracion-4a` (commit `740e58a`).
+2. Cambio de proveedor de IA aprobado (05/12/2026): el PO publica con `PUBLICAR_AJUSTE_GEMINI.bat` (rama `ajuste-gemini`) y escribe «listo».
 3. **Iteración 4B:** svc-marketplace (aliados, cotizaciones, comisión, anuncios y moderación; pantallas 17, 18, 20, 21 y 22).

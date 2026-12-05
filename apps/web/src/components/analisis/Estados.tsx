@@ -105,7 +105,7 @@ export function Demo({ a }: { a: EstadoAnalisis }) {
   if (a.fuente !== "dataset_semilla") return null;
   return (
     <span className="inline-flex rounded-full bg-indigo-suave px-3 py-1 text-[13px] text-indigo"
-      title="Competidores ficticios generados por el dataset semilla mientras se conecta Gemini con Google Maps (TT-06)">
+      title="Competidores ficticios generados por el dataset semilla (el grounding con Google Maps no está en el nivel gratuito de la Gemini API)">
       Datos de demostración
     </span>
   );

@@ -8,9 +8,8 @@ from fastapi import Depends
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.adapters.fuente_semilla import DatasetSemilla
-from app.adapters.ia_fake import FakeAIProvider
 from app.core.config import config
+from app.core.proveedor_ia import crear_adaptadores
 from app.repositories.sql import AnalisisSQL, PlanSQL, UoWSQL
 from app.services.analisis_service import AnalisisService
 from app.services.megaprompt_service import MegapromptService
@@ -36,10 +35,9 @@ def _publicador() -> PublicadorRedis:
 @lru_cache
 def _adaptadores():
     cfg = config()
-    if cfg.ia_proveedor != "fake":
-        # Vertex AI (Gemini Flash + grounding con Maps) se conecta cuando el PO cree el proyecto de GCP (TT-06)
-        raise RuntimeError(f"IA_PROVEEDOR={cfg.ia_proveedor} aún no está disponible: usa 'fake'")
-    return DatasetSemilla(cfg.ia_demora_etapa_s), FakeAIProvider(cfg.ia_demora_etapa_s)
+    adaptadores = crear_adaptadores(cfg)
+    log.info("ia_proveedor", extra={"proveedor": cfg.ia_proveedor, "modelo": adaptadores[1].modelo})
+    return adaptadores
 
 
 def servicio(s: Session) -> AnalisisService:

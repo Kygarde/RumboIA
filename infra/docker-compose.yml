@@ -1,4 +1,4 @@
-# Rumbo · entorno local y de demo (Iteración 4A)
+# Rumbo · entorno local y de demo (Iteración 4A + Gemini API)
 # Uso (desde la raíz del repo):  docker compose -f infra/docker-compose.yml --env-file .env up --build
 name: rumbo
 
@@ -70,7 +70,11 @@ services:
     environment: &inteligencia-env
       <<: *svc-env
       DATABASE_URL: postgresql+psycopg://inteligencia_app:${INTELIGENCIA_DB_PASSWORD:-inteligencia_app}@postgres:5432/rumbo
-      IA_PROVEEDOR: fake            # vertex cuando exista el proyecto de GCP (TT-06)
+      # fake (por defecto, QA) o gemini (INICIAR_RUMBO_GEMINI.bat). ADR-013
+      IA_PROVEEDOR: ${IA_PROVEEDOR:-fake}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-3.5-flash-lite}
+      # Sin valor a propósito: Docker la toma del entorno del proceso que lanza compose. Nunca se escribe aquí.
+      GEMINI_API_KEY:
       IA_DEMORA_ETAPA_S: "1.5"
     depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy } }
     ports: ["8003:8003"]

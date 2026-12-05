@@ -19,6 +19,12 @@ git add -A
 # Seguridad: nunca subir secretos
 $prohibidos = git diff --cached --name-only | Select-String -Pattern '(^|/)\.env$|\.pem$|-gcp\.json$|(^|/)logs/'
 if ($prohibidos) { git reset -q; Write-Host "Se detectaron archivos sensibles en el commit: $prohibidos. Cancelado." -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1 }
+# Seguridad: ninguna API key de Google en el contenido (patrón AIza...). Solo se informa el archivo, nunca la línea.
+$conKey = git diff --cached -U0 | Select-String -Pattern 'AIza[0-9A-Za-z_\-]{35}' -List
+if ($conKey) {
+    $archivos = git grep --cached -l -E 'AIza[0-9A-Za-z_-]{35}'
+    git reset -q; Write-Host "Se detectó una API key de Google en: $archivos. Bórrala del archivo. Cancelado." -ForegroundColor Red; Stop-Transcript | Out-Null; exit 1
+}
 git status --short
 git commit -m $Mensaje -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -m "Claude-Session: https://claude.ai/code/session_01MfwsovTj4mWFabBhQkwzc8"
 git push -u origin $Rama
