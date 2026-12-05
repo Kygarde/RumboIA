@@ -1,11 +1,10 @@
 """Worker de svc-inteligencia: consume OnboardingCompletado, corre el análisis y genera el plan inicial (python -m app.consumidor).
 Escucha svc-negocio y, desde la Iteración 5, UsuarioEliminado de svc-identidad (HU-027). Idempotente por event_id (tabla inteligencia.eventos_procesados)."""
-import redis
 
 from app.core.config import config
 from app.core.dependencias import _fabrica, analizar_y_planificar, servicio
 from rumbo_common import logs
-from rumbo_common.bus import Consumidor
+from rumbo_common.bus import Consumidor, redis_consumidor
 from rumbo_common.eventos import STREAMS, Evento
 
 
@@ -32,7 +31,7 @@ def manejar(ev: Evento) -> None:
 def crear() -> Consumidor:
     """Lo usa el worker (`python -m app.consumidor`) y el hilo dentro de la API en la nube (ADR-025)."""
     cfg = config()
-    return Consumidor(redis.Redis.from_url(cfg.redis_url), grupo="inteligencia", nombre=cfg.consumidor_nombre,
+    return Consumidor(redis_consumidor(cfg.redis_url), grupo="inteligencia", nombre=cfg.consumidor_nombre,
                       streams=[STREAMS["negocio"], STREAMS["identidad"]], manejador=manejar)
 
 

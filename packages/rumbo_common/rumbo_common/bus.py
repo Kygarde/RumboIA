@@ -116,6 +116,15 @@ class Consumidor:
                 time.sleep(5)
 
 
+def redis_consumidor(url: str):
+    """Conexión para XREADGROUP con BLOCK: el tiempo de lectura del socket debe superar al BLOCK, si no redis-py
+    corta cada espera con TimeoutError (visto en Upstash, Iteración 6). Keepalive y health check reviven
+    la conexión si el proveedor la cierra por inactividad."""
+    import redis
+    return redis.Redis.from_url(url, socket_timeout=BLOCK_MS / 1000 + 15, socket_connect_timeout=10,
+                                socket_keepalive=True, health_check_interval=25)
+
+
 def iniciar_en_hilo(crear: Callable[[], Consumidor], nombre: str) -> threading.Thread:
     """ADR-025: en Render Free no hay background workers gratis. El consumidor corre en un hilo daemon del
     mismo proceso web. Si Render duerme el servicio, el grupo de Redis guarda la posición y al despertar se

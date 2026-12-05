@@ -6,6 +6,7 @@ Uso (lo llaman los .bat de la raíz; solo librería estándar + Docker):
   python scripts/nube.py estado      último despliegue de cada servicio
   python scripts/nube.py despertar   despierta los 6 servicios (Render Free duerme tras 15 min) antes de la demo
   python scripts/nube.py qa          QA de humo contra la nube (iteraciones 2 y 5) a través de Vercel
+  python scripts/nube.py diagnostico repite llamadas por Vercel y directo al gateway, y lee errores de Render
 
 Reglas de seguridad (GUIA_CONTINUIDAD):
 - Los secretos se leen y se guardan SOLO en variables de entorno de usuario de Windows (HKCU\\Environment).
@@ -306,7 +307,61 @@ def qa() -> None:
         raise Falta(f"{fallas} script(s) de QA con fallas en la nube.")
 
 
-ACCIONES = {"preparar": preparar, "render": render, "estado": estado, "despertar": despertar, "qa": qa}
+def _pedir(base: str, metodo: str, ruta: str, cuerpo: dict | None, jar) -> tuple[int, str, str]:
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    req = urllib.request.Request(base.rstrip("/") + "/api/v1" + ruta, method=metodo,
+                                 data=json.dumps(cuerpo).encode() if cuerpo is not None else None)
+    req.add_header("X-Requested-With", "rumbo-web")
+    if cuerpo is not None:
+        req.add_header("Content-Type", "application/json")
+    try:
+        with op.open(req, timeout=60) as r:
+            return r.status, r.headers.get("Content-Type", ""), r.read(300).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Content-Type", ""), e.read(300).decode("utf-8", "replace")
+    except OSError as e:
+        return 0, "", f"sin respuesta: {type(e).__name__}"
+
+
+def diagnostico() -> None:
+    """Repite por Vercel y directo al gateway las llamadas que fallaron en QA_NUBE y muestra Render logs de error."""
+    import http.cookiejar
+    v = requerir("RUMBO_WEB_URL", "RENDER_API_KEY")
+    svcs = servicios_render()
+    despertar()
+    for nombre, base in [("Vercel", v["RUMBO_WEB_URL"]), ("gateway directo", svcs["gateway"]["url"])]:
+        print(f"\n=== {nombre}")
+        jar = http.cookiejar.CookieJar()
+        email = f"diag-{secrets.token_hex(4)}@rumbo.pe"
+        pasos = [("POST", "/auth/registro", {"nombre": "Diag QA", "email": email, "password": "clave1234",
+                                            "rol": "emprendedor", "acepta_terminos": True}),
+                 ("POST", "/auth/login", {"email": email, "password": "clave1234"}),
+                 ("GET", "/negocio", None),
+                 ("PUT", "/negocio", {"nombre": "Diag", "distrito": "Comas", "antiguedad": "menos_1_anio", "canales": ["instagram"]}),
+                 ("GET", "/auth/me", None)]
+        for metodo, ruta, cuerpo in pasos:
+            st, tipo, texto = _pedir(base, metodo, ruta, cuerpo, jar)
+            texto = texto.replace(email, "<correo>").replace("\n", " ")
+            print(f"  {metodo:4s} {ruta:18s} {st:3d} {tipo[:28]:28s} {texto[:160]}")
+    print("\n=== Últimos errores en Render (gateway, identidad, negocio)")
+    for svc in ("gateway", "identidad", "negocio"):
+        info = _render("GET", f"/services/{svcs[svc]['id']}")
+        q = urllib.parse.urlencode({"ownerId": info["ownerId"], "resource": svcs[svc]["id"], "limit": 100,  # type: ignore[index]
+                                    "direction": "backward"})
+        try:
+            datos = _render("GET", f"/logs?{q}") or {}
+        except Falta as e:
+            print(f"  rumbo-{svc}: no se pudieron leer los logs ({e})")
+            continue
+        lineas = [str(x.get("message", "")) for x in datos.get("logs", [])]  # type: ignore[union-attr]
+        malas = [ln for ln in lineas if any(k in ln for k in ("ERROR", "Traceback", "Error", " 500 ", " 502 ", " 504 "))]
+        print(f"  rumbo-{svc}: {len(malas)} líneas con error de las últimas {len(lineas)}")
+        for ln in malas[:8]:
+            print("    " + _sin_secretos(ln, [leer("UPSTASH_REDIS_URL") or "", leer("NEON_DATABASE_URL") or ""])[:300])
+
+
+ACCIONES = {"preparar": preparar, "render": render, "estado": estado, "despertar": despertar, "qa": qa,
+            "diagnostico": diagnostico}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in ACCIONES:

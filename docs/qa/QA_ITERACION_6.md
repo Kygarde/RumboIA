@@ -18,4 +18,9 @@ Rama: `iteracion-6` (sale de `develop`). Tarea técnica, sin HU nuevas. Guía: `
 - [ ] Confirmar que `Rumbo2026!` **no** entra en la nube.
 
 ## Resultado
-Pendiente de la puesta en la nube por el PO.
+- Neon y Upstash listos (`PREPARAR_NUBE`): 5 roles entran a su esquema; Upstash responde `PONG`.
+- Render: los 6 servicios en `live`. Vercel: `https://rumbo-ia-seven.vercel.app`.
+- Primer `QA_NUBE`: fallas en las escrituras. `DIAGNOSTICO_NUBE` mostró dos defectos que solo aparecen en Render:
+  - **BUG-006:** el borde de Render pedía al servicio la respuesta comprimida (br/zstd) con el `Accept-Encoding` que reenviaba el gateway; httpx no la descomprimía y el gateway entregaba bytes comprimidos marcados como JSON. Corrección: el gateway ya no reenvía `Accept-Encoding` y httpx se instala con `brotli` y `zstd`.
+  - **BUG-007:** el hilo consumidor cortaba cada espera de `XREADGROUP` (30 s) con `TimeoutError` de redis-py. Corrección: conexión propia del consumidor con tiempo de lectura mayor que el BLOCK, keepalive y health check (`redis_consumidor`).
+- Pendiente: publicar las correcciones, volver a desplegar y repetir `QA_NUBE`.

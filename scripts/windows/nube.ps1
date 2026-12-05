@@ -1,7 +1,7 @@
 ﻿# Rumbo · Despliegue en la nube (Iteración 6). Lo lanzan PREPARAR_NUBE.bat, CONFIGURAR_RENDER.bat,
 # ESTADO_NUBE.bat, DESPERTAR_NUBE.bat y QA_NUBE.bat. El trabajo lo hace scripts\nube.py.
 # Los secretos solo se leen de variables de entorno de usuario: nunca se imprimen ni se escriben en archivos.
-param([Parameter(Mandatory = $true)][ValidateSet("preparar", "render", "estado", "despertar", "qa")][string]$Accion)
+param([Parameter(Mandatory = $true)][ValidateSet("preparar", "render", "estado", "despertar", "qa", "diagnostico")][string]$Accion)
 $ErrorActionPreference = "Continue"
 $Raiz = (Resolve-Path "$PSScriptRoot\..\..").Path
 Set-Location $Raiz
