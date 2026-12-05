@@ -135,6 +135,9 @@ services:
       INTELIGENCIA_URL: http://inteligencia:8003
       MARKETPLACE_URL: http://marketplace:8004
       CORS_ORIGENES: http://localhost:3000
+      # El QA local crea muchas cuentas y análisis desde la misma IP; en la nube rigen 10 por hora y 3 por día
+      LIMITE_REGISTROS_POR_HORA: "1000"
+      LIMITE_ANALISIS_POR_DIA: "1000"
     depends_on: [identidad, negocio, inteligencia, marketplace, telemetria]
     ports: ["8000:8000"]
 

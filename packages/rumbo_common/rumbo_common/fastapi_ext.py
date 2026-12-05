@@ -3,6 +3,7 @@ Requiere el extra `rumbo-common[fastapi]`."""
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 
 from fastapi import Depends, FastAPI, Request
@@ -11,15 +12,20 @@ from fastapi.responses import JSONResponse
 
 from .errores import ErrorDominio, problema, validacion
 from .logs import correlation_id_ctx
-from .seguridad import COOKIE, Identidad, exigir_rol, verificar
+from .seguridad import COOKIE, Identidad, borde_permitido, exigir_rol, verificar
 
 log = logging.getLogger("rumbo.api")
 CABECERA_CORRELACION = "X-Correlation-Id"
 
 
 def instalar(app: FastAPI) -> None:
+    secreto = os.environ.get("RUMBO_SECRETO_BORDE", "")
+
     @app.middleware("http")
     async def correlacion(request: Request, call_next):
+        if not borde_permitido(request.url.path, request.headers.get("x-rumbo-borde"), secreto):
+            return JSONResponse(problema(ErrorDominio(403, "SRV-BORDE", "Acceso no permitido", "Usa Rumbo desde su página web."), None),
+                                status_code=403, media_type="application/problem+json")
         cid = request.headers.get(CABECERA_CORRELACION) or str(uuid.uuid4())
         correlation_id_ctx.set(cid)
         request.state.correlation_id = cid

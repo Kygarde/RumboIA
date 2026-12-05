@@ -18,6 +18,8 @@ export function codigoError(e: ErrorApi | string | null | undefined): string {
 export function mensajeError(e: ErrorApi | string | null | undefined): string {
   if (!e) return POR_ESTADO[500];
   if (typeof e === "string") return e;
+  // Límites con mensaje propio (Iteración 6): se muestra el detalle, que dice cuánto esperar
+  if (e.status === 429 && ["GW-REGISTROS", "GW-ANALISIS", "PLN-LIMITE"].includes(e.problema?.codigo ?? "")) return e.message;
   if (e.status >= 500 || e.status === 0 || e.status === 429) return POR_ESTADO[e.status] ?? POR_ESTADO[500];
   return e.problema?.detail ?? e.message ?? POR_ESTADO[500];   // 4xx: el servicio ya manda un texto pensado para la persona
 }

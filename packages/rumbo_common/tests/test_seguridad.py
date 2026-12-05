@@ -58,3 +58,14 @@ def test_cargar_pem_acepta_base64(llaves):
     pub = llaves[1]
     assert cargar_pem(base64.b64encode(pub.encode()).decode()) == pub
     assert cargar_pem(pub.replace("\n", "\\n")) == pub
+
+
+def test_borde_solo_se_exige_con_secreto_y_nunca_en_health():
+    from rumbo_common.seguridad import borde_permitido
+
+    assert borde_permitido("/negocio", None, "")                  # local y CI: sin secreto
+    assert borde_permitido("/health", None, "s3creto")            # Render y el despertar
+    assert borde_permitido("/api/v1/health", None, "s3creto")     # con root_path
+    assert not borde_permitido("/negocio", None, "s3creto")
+    assert not borde_permitido("/negocio", "otro", "s3creto")
+    assert borde_permitido("/negocio", "s3creto", "s3creto")

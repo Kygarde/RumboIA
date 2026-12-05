@@ -7,6 +7,7 @@ Uso (lo llaman los .bat de la raíz; solo librería estándar + Docker):
   python scripts/nube.py despertar   despierta los 6 servicios (Render Free duerme tras 15 min) antes de la demo
   python scripts/nube.py qa          QA de humo contra la nube (iteraciones 2 y 5) a través de Vercel
   python scripts/nube.py diagnostico repite llamadas por Vercel y directo al gateway, y lee errores de Render
+  python scripts/nube.py copiar_secreto copia el secreto del borde para pegarlo en Vercel (no lo muestra)
 
 Reglas de seguridad (GUIA_CONTINUIDAD):
 - Los secretos se leen y se guardan SOLO en variables de entorno de usuario de Windows (HKCU\\Environment).
@@ -91,6 +92,9 @@ def secretos_nube() -> dict[str, str]:
         guardar("RUMBO_NUBE_JWT_PRIVATE_KEY", base64.b64encode(priv).decode())
         guardar("RUMBO_NUBE_JWT_PUBLIC_KEY", base64.b64encode(pub).decode())
         nuevos += 2
+    if not leer("RUMBO_NUBE_SECRETO_BORDE"):   # Vercel -> gateway -> servicios (ajuste de seguridad)
+        guardar("RUMBO_NUBE_SECRETO_BORDE", secrets.token_urlsafe(32))
+        nuevos += 1
     if not leer("RUMBO_NUBE_SEED_PASSWORD"):
         guardar("RUMBO_NUBE_SEED_PASSWORD", "Rumbo-" + secrets.token_urlsafe(12))
         nuevos += 1
@@ -101,7 +105,7 @@ def secretos_nube() -> dict[str, str]:
             nuevos += 1
     print(f"Secretos de la nube: {nuevos} nuevos, el resto ya existía (guardados en variables de usuario RUMBO_NUBE_*).")
     return {n: leer(n) for n in [
-        "RUMBO_NUBE_JWT_PRIVATE_KEY", "RUMBO_NUBE_JWT_PUBLIC_KEY", "RUMBO_NUBE_SEED_PASSWORD",
+        "RUMBO_NUBE_JWT_PRIVATE_KEY", "RUMBO_NUBE_JWT_PUBLIC_KEY", "RUMBO_NUBE_SEED_PASSWORD", "RUMBO_NUBE_SECRETO_BORDE",
         *[f"RUMBO_NUBE_{s.upper()}_DB_PASSWORD" for s in SERVICIOS_BD]]}  # type: ignore[misc]
 
 
@@ -229,7 +233,8 @@ def servicios_render() -> dict[str, dict]:
 
 
 def variables_por_servicio(svcs: dict[str, dict], v: dict[str, str], s: dict[str, str]) -> dict[str, dict[str, str]]:
-    comun = {"REDIS_URL": v["UPSTASH_REDIS_URL"], "JWT_PUBLIC_KEY": s["RUMBO_NUBE_JWT_PUBLIC_KEY"]}
+    comun = {"REDIS_URL": v["UPSTASH_REDIS_URL"], "JWT_PUBLIC_KEY": s["RUMBO_NUBE_JWT_PUBLIC_KEY"],
+             "RUMBO_SECRETO_BORDE": s["RUMBO_NUBE_SECRETO_BORDE"]}
     bd = {svc: {"DATABASE_URL": url_servicio(v["NEON_DATABASE_URL"], svc, s[f"RUMBO_NUBE_{svc.upper()}_DB_PASSWORD"])}
           for svc in SERVICIOS_BD}
     web = leer("RUMBO_WEB_URL") or ""
@@ -303,8 +308,40 @@ def qa() -> None:
         print(f"\n=== {script} contra {web}")
         r = subprocess.run([sys.executable, os.path.join(RAIZ, "scripts", script), "--gateway", web, *extra], env=env)
         fallas += r.returncode != 0
+    fallas += qa_borde(web)
     if fallas:
-        raise Falta(f"{fallas} script(s) de QA con fallas en la nube.")
+        raise Falta(f"{fallas} script(s) o casos de QA con fallas en la nube.")
+
+
+def _json(texto: str) -> dict:
+    try:
+        return json.loads(texto)
+    except ValueError:
+        return {}
+
+
+def qa_borde(web: str) -> int:
+    """Ajuste de seguridad: el borde cierra las URLs públicas de Render y el login despierta los servicios."""
+    import http.cookiejar
+    print(f"\n=== Borde y despertar contra {web}")
+    svcs = servicios_render()
+    jar = http.cookiejar.CookieJar()
+    casos = []
+    st, _, txt = _pedir(web, "GET", "/sistema/despertar", None, jar)
+    casos.append(("QA-SEG-1", st == 200 and _json(txt).get("listo") is True, f"despertar desde la web = {st} {txt[:80]}"))
+    st, _, txt = _pedir(svcs["gateway"]["url"], "GET", "/auth/me", None, jar)
+    casos.append(("QA-SEG-2", st == 403 and _json(txt).get("codigo") == "GW-BORDE", f"gateway directo sin secreto = {st}"))
+    try:
+        with urllib.request.urlopen(svcs["identidad"]["url"].rstrip("/") + "/auth/me", timeout=90) as r:
+            st, txt = r.status, r.read(300).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        st, txt = e.code, e.read(300).decode("utf-8", "replace")
+    casos.append(("QA-SEG-3", st == 403 and _json(txt).get("codigo") == "SRV-BORDE", f"servicio identidad directo = {st}"))
+    for cid, ok, detalle in casos:
+        print(f"{'PASA ' if ok else 'FALLA'}  {cid:10s} {detalle}")
+    malos = sum(not ok for _, ok, _ in casos)
+    print(f"\n{len(casos) - malos}/{len(casos)} casos pasan")
+    return malos
 
 
 def _pedir(base: str, metodo: str, ruta: str, cuerpo: dict | None, jar) -> tuple[int, str, str]:
@@ -323,13 +360,25 @@ def _pedir(base: str, metodo: str, ruta: str, cuerpo: dict | None, jar) -> tuple
         return 0, "", f"sin respuesta: {type(e).__name__}"
 
 
+def copiar_secreto() -> None:
+    """Copia al portapapeles el secreto del borde para pegarlo en Vercel (RUMBO_SECRETO_BORDE). No lo imprime."""
+    s = secretos_nube()
+    try:
+        subprocess.run(["clip"], input=s["RUMBO_NUBE_SECRETO_BORDE"], text=True, check=True)
+    except (FileNotFoundError, subprocess.CalledProcessError) as e:
+        raise Falta("No pude usar el portapapeles de Windows (clip).") from e
+    print("Secreto copiado al portapapeles. En Vercel: Settings > Environment Variables > Add:")
+    print("  Key: RUMBO_SECRETO_BORDE   Value: Ctrl+V   Environments: Production, Preview y Development")
+    print("Luego Deployments > los tres puntos del último > Redeploy.")
+
+
 def diagnostico() -> None:
     """Repite por Vercel y directo al gateway las llamadas que fallaron en QA_NUBE y muestra Render logs de error."""
     import http.cookiejar
     v = requerir("RUMBO_WEB_URL", "RENDER_API_KEY")
     svcs = servicios_render()
     despertar()
-    for nombre, base in [("Vercel", v["RUMBO_WEB_URL"]), ("gateway directo", svcs["gateway"]["url"])]:
+    for nombre, base in [("Vercel", v["RUMBO_WEB_URL"]), ("gateway directo (con el borde activo debe dar 403)", svcs["gateway"]["url"])]:
         print(f"\n=== {nombre}")
         jar = http.cookiejar.CookieJar()
         email = f"diag-{secrets.token_hex(4)}@rumbo.pe"
@@ -361,7 +410,7 @@ def diagnostico() -> None:
 
 
 ACCIONES = {"preparar": preparar, "render": render, "estado": estado, "despertar": despertar, "qa": qa,
-            "diagnostico": diagnostico}
+            "diagnostico": diagnostico, "copiar_secreto": copiar_secreto}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in ACCIONES:

@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { api, ErrorApi } from "@/lib/api";
 import { reglasPassword } from "@/lib/reglas";
 import { Aviso, Boton, Campo } from "@/components/ui/Controles";
+import { Despertando } from "@/components/ui/Despertando";
 import { Icono, Logo } from "@/components/ui/Icono";
 
 type Rol = "emprendedor" | "aliado";
@@ -45,6 +46,7 @@ export default function Registro() {
       <main className="flex items-center justify-center bg-white p-6">
         <form onSubmit={enviar} className="w-full max-w-md space-y-5" noValidate>
           <h1 className="text-3xl font-bold">Crea tu cuenta</h1>
+          <Despertando />
           <fieldset className="grid grid-cols-2 gap-3">
             <legend className="sr-only">Tipo de cuenta</legend>
             {(["emprendedor", "aliado"] as Rol[]).map((r) => (

@@ -7,6 +7,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import { api, ErrorApi, type Usuario } from "@/lib/api";
 import { rutaInicio } from "@/lib/reglas";
 import { Aviso, Boton, Campo } from "@/components/ui/Controles";
+import { Despertando } from "@/components/ui/Despertando";
 import { Logo } from "@/components/ui/Icono";
 
 const MOTIVOS: Record<string, string> = {
@@ -41,6 +42,7 @@ function FormLogin() {
     <form onSubmit={enviar} className="w-full max-w-[440px] space-y-5 rounded-tarjeta border border-arena bg-white p-8 shadow-tarjeta">
       <div className="flex justify-center"><Logo /></div>
       <h1 className="text-center text-2xl font-bold">Bienvenido de vuelta</h1>
+      <Despertando />
       {MOTIVOS[motivo] && !err && <Aviso tipo={motivo === "salida" || motivo === "eliminada" ? "exito" : "info"}>{MOTIVOS[motivo]}</Aviso>}
       <Campo id="email" type="email" etiqueta="Correo" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
       <Campo id="password" type="password" etiqueta="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)}

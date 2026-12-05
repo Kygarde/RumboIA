@@ -21,3 +21,19 @@ class LimitadorVentana:
             return False, max(1, int(self.ventana - (ahora - q[0])))
         q.append(ahora)
         return True, 0
+
+    def _limpiar(self, clave: str) -> deque:
+        ahora, q = self.reloj(), self._hits[clave]
+        while q and ahora - q[0] >= self.ventana:
+            q.popleft()
+        return q
+
+    def lleno(self, clave: str) -> tuple[bool, int]:
+        """Consulta sin contar: para límites que solo cuentan lo que salió bien (cuentas creadas, análisis iniciados)."""
+        q = self._limpiar(clave)
+        if len(q) >= self.maximo:
+            return True, max(1, int(self.ventana - (self.reloj() - q[0])))
+        return False, 0
+
+    def anotar(self, clave: str) -> None:
+        self._limpiar(clave).append(self.reloj())

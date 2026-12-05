@@ -112,6 +112,15 @@ Actualizado: 05/12/2026
 | Resultado en la nube | QA a través de Vercel con Gemini real: 15/15 (Iteración 2) y 10/10 (Iteración 5). Regenerar análisis: 10,3 s. Eliminación de cuenta propagada en 8,1 s. Arranque en frío: hasta ~1 min por servicio; con `DESPERTAR_NUBE.bat` los 6 despiertan a la vez en menos de 40 s |
 
 ## Próximo paso exacto
-1. El PO publica el cierre con `PUBLICAR_CIERRE_6.bat` y se mezcla el PR a `develop`.
-2. Presentación final: `DESPERTAR_NUBE.bat` 2 minutos antes de la demo; las cuentas de demo usan la contraseña de `RUMBO_NUBE_SEED_PASSWORD`.
-3. Opcional: PR de `develop` a `main` para la entrega, solo si el PO lo pide.
+## Ajuste de seguridad · antes de compartir el link (ADR-026, en QA)
+| Indicador | Valor |
+|---|---|
+| Borde | `RUMBO_SECRETO_BORDE` en Vercel y en los 6 servicios de Render. Sin él: 403 `GW-BORDE` en el gateway y `SRV-BORDE` en los servicios |
+| Límites | 10 cuentas por IP por hora (`GW-REGISTROS`), 3 análisis con IA por usuario por día (`GW-ANALISIS`), 60 solicitudes por minuto (`GW-429`). Solo cuentan lo que se creó. En local los dos primeros se suben a 1000 para el QA |
+| Arranque en frío | El login y el registro llaman a `/sistema/despertar` y muestran «Preparando Rumbo…» si tarda |
+| Herramientas | `COPIAR_SECRETO_VERCEL.bat`; `QA_NUBE.bat` agrega QA-SEG-1 a QA-SEG-3 |
+
+## Próximo paso exacto
+1. Regresión local, publicación del ajuste y PR a `develop`.
+2. `COPIAR_SECRETO_VERCEL.bat` → variable en Vercel y Redeploy; luego `CONFIGURAR_RENDER.bat`; luego `QA_NUBE.bat`.
+3. VISTO BUENO del ajuste y compartir `https://rumbo-ia-seven.vercel.app` con el profesor.
