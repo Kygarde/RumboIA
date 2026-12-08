@@ -121,14 +121,15 @@ Actualizado: 05/12/2026
 | Resultado en la nube | QA a través de Vercel: 15/15 (Iteración 2), 10/10 (Iteración 5) y 3/3 (QA-SEG). Gateway y servicios directos: 403 |
 | Etiquetas | «Datos de demostración» solo en el Radar, la única pantalla que muestra competidores con nombre. Posicionamiento, 4P, Promociones y Plan muestran «Generado con IA» (Gemini en la nube) |
 
-## Radar con Google Maps (ADR-027, en QA)
+## Radar con Google Maps (ADR-027, aprobado el 08/12/2026)
 | Indicador | Valor |
 |---|---|
 | Código | `fuente_maps.py` (Vertex REST + token de cuenta de servicio con PyJWT, sin dependencias nuevas), `FuenteConRespaldo`, `RADAR_FUENTE`, `fuente_url` en el contrato de competidores, atribución en el Radar |
 | Herramientas | `GUARDAR_LLAVE_GCP.bat`, `PROBAR_RADAR.bat`; `CONFIGURAR_RENDER.bat` carga la llave en `rumbo-inteligencia`. Guía: `docs/guias/GCP_VERTEX_AI.md` |
-| Pruebas | 6 unitarias nuevas sin red (token, cuerpo con `googleMaps` y `latLng`, validación, atribución, respaldo) |
+| Pruebas | 7 unitarias nuevas sin red (token, cuerpo con `googleMaps` y `latLng`, validación, atribución, respaldo) |
+| Resultado | `PROBAR_RADAR`: modelo `gemini-3.8-flash` (`gemini-2.5-flash` da 404), 10 pastelerías reales en 1,5 km. `QA_NUBE`: 15/15, 10/10 y 3/3; regenerar análisis con Maps en 22,9 s. El PO comprobó en la web lugares reales, «Fuente: Google Maps» en todos y sin «Datos de demostración» |
 
 ## Próximo paso exacto
-1. Cuenta de servicio en Cloud Shell, `GUARDAR_LLAVE_GCP.bat` y `PROBAR_RADAR.bat` (guía `docs/guias/GCP_VERTEX_AI.md`).
-2. Mezclar el PR del radar; `CONFIGURAR_RENDER.bat` y `QA_NUBE.bat`.
-3. VISTO BUENO del radar con datos reales (ADR-027). Antes de la presentación, abrir el login 1 o 2 minutos antes.
+1. Presentación final: abrir el login 1 o 2 minutos antes para despertar los servicios.
+2. Vigilar el crédito de GCP del proyecto `rumbo-radar` (dura 90 días o US$ 300); al terminarse, el radar vuelve solo a datos de demostración.
+3. Pendiente técnico conocido: guardar solo `placeId` de Google Maps (términos de Grounding with Google Maps).
