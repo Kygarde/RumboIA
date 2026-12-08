@@ -21,11 +21,11 @@ if ($Accion -eq "preparar") {
             for ($i = 0; $i -lt 36; $i++) { Start-Sleep 5; docker info *> $null; if ($LASTEXITCODE -eq 0) { break } }
         }
     }
-    python -c "import cryptography" 2>$null
+    cmd /c "python -c ""import cryptography"" >nul 2>&1"
     if ($LASTEXITCODE -ne 0) { python -m pip install --quiet cryptography }
 }
 if ($Accion -eq "probar_radar") {
-    python -c "import jwt, pydantic, cryptography" 2>$null
+    cmd /c "python -c ""import jwt, pydantic, cryptography"" >nul 2>&1"
     if ($LASTEXITCODE -ne 0) { python -m pip install --quiet "pyjwt[crypto]" pydantic }
 }
 python "$Raiz\scripts\nube.py" $Accion
