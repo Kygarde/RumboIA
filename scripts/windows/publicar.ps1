@@ -22,7 +22,7 @@ if ($prohibidos) { git reset -q; Write-Host "Se detectaron archivos sensibles en
 # Seguridad: ningún secreto en el contenido. Solo se informa el archivo, nunca la línea.
 # AIza... (Google), rnd_... (Render), rediss://usuario:clave@ (Upstash), postgresql://rol:clave@...neon.tech (Neon),
 # y una llave privada PEM en base64 ("-----BEGIN PRIVATE" codificado).
-$patron = 'AIza[0-9A-Za-z_-]{35}|rnd_[A-Za-z0-9]{20,}|rediss://[^:/ ]*:[^@ ]{8,}@|postgres(ql)?(\+psycopg)?://[^:/ ]+:[^@ ]{8,}@[^ ]*neon\.tech|' + 'LS0tLS1CRUdJTi' + 'BQUklWQVRF'
+$patron = 'AIza[0-9A-Za-z_-]{35}|rnd_[A-Za-z0-9]{20,}|rediss://[^:/ ]*:[^@ ]{8,}@|postgres(ql)?(\+psycopg)?://[^:/ ]+:[^@ ]{8,}@[^ ]*neon\.tech|' + 'LS0tLS1CRUdJTi' + 'BQUklWQVRF' + '|-----BEGIN (RSA )?' + 'PRIVATE KEY'
 $conKey = git diff --cached -U0 | Select-String -Pattern $patron -List
 if ($conKey) {
     $archivos = git grep --cached -l -E $patron

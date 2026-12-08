@@ -2451,6 +2451,11 @@ components:
           - alta
           - media
           - baja
+        fuente_url:
+          type: string
+          format: uri
+          nullable: true
+          description: 'ADR-027: enlace de Google Maps para la atribución; null con el dataset semilla'
       additionalProperties: false
       required:
       - id

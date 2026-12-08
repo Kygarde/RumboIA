@@ -36,6 +36,7 @@ class CompetidorOut(BaseModel):
     calificacion: float | None
     num_resenas: int | None
     amenaza: Literal["alta", "media", "baja"]
+    fuente_url: str | None = None   # ADR-027: enlace de Google Maps (atribución obligatoria); None en el dataset semilla
 
 
 class PuntoOut(BaseModel):

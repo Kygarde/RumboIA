@@ -16,12 +16,18 @@ class Config(BaseSettings):
     consumidor_nombre: str = "inteligencia-worker-1"
     consumidor_en_proceso: bool = False   # ADR-025: True en Render (sin workers gratis)
     # fake: FakeAIProvider (pruebas y QA, sin costo). gemini: API de Gemini en AI Studio, nivel gratuito (ADR-013).
-    # El radar usa siempre el dataset semilla (ADR-014): el grounding con Maps no está en el nivel gratuito.
+    # Radar (ADR-027): semilla = dataset de demostración (ADR-014). maps = Gemini en Vertex AI con Grounding with
+    # Google Maps, pagado con el crédito de GCP del equipo; si falla, vuelve solo al dataset semilla.
     ia_proveedor: str = "fake"
     # Llega por la variable de entorno GEMINI_API_KEY. SecretStr evita que aparezca en logs, repr o errores.
     gemini_api_key: SecretStr | None = None
     gemini_modelo: str = "gemini-3.5-flash-lite"
     ia_demora_etapa_s: float = 1.5      # solo el proveedor fake: hace visible el avance por etapas en la pantalla 08
+    radar_fuente: str = "semilla"
+    gcp_proyecto: str = ""
+    gcp_ubicacion: str = "global"
+    radar_modelo: str = "gemini-2.5-flash"
+    gcp_sa_json: SecretStr | None = None   # llave de la cuenta de servicio (JSON o base64). Nunca en el repo.
 
     @property
     def clave_publica(self) -> str:
