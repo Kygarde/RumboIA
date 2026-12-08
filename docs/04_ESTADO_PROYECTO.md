@@ -111,7 +111,6 @@ Actualizado: 05/12/2026
 | Decisiones | ADR-025 (aprobada con el VISTO BUENO del 05/12/2026) |
 | Resultado en la nube | QA a través de Vercel con Gemini real: 15/15 (Iteración 2) y 10/10 (Iteración 5). Regenerar análisis: 10,3 s. Eliminación de cuenta propagada en 8,1 s. Arranque en frío: hasta ~1 min por servicio; con `DESPERTAR_NUBE.bat` los 6 despiertan a la vez en menos de 40 s |
 
-## Próximo paso exacto
 ## Ajuste de seguridad · antes de compartir el link (ADR-026, aprobado el 05/12/2026)
 | Indicador | Valor |
 |---|---|
@@ -122,7 +121,14 @@ Actualizado: 05/12/2026
 | Resultado en la nube | QA a través de Vercel: 15/15 (Iteración 2), 10/10 (Iteración 5) y 3/3 (QA-SEG). Gateway y servicios directos: 403 |
 | Etiquetas | «Datos de demostración» solo en el Radar, la única pantalla que muestra competidores con nombre. Posicionamiento, 4P, Promociones y Plan muestran «Generado con IA» (Gemini en la nube) |
 
+## Radar con Google Maps (ADR-027, en QA)
+| Indicador | Valor |
+|---|---|
+| Código | `fuente_maps.py` (Vertex REST + token de cuenta de servicio con PyJWT, sin dependencias nuevas), `FuenteConRespaldo`, `RADAR_FUENTE`, `fuente_url` en el contrato de competidores, atribución en el Radar |
+| Herramientas | `GUARDAR_LLAVE_GCP.bat`, `PROBAR_RADAR.bat`; `CONFIGURAR_RENDER.bat` carga la llave en `rumbo-inteligencia`. Guía: `docs/guias/GCP_VERTEX_AI.md` |
+| Pruebas | 6 unitarias nuevas sin red (token, cuerpo con `googleMaps` y `latLng`, validación, atribución, respaldo) |
+
 ## Próximo paso exacto
-1. Publicar el cierre del ajuste (etiquetas y documentos) con `PUBLICAR_CIERRE_AJUSTE.bat` y mezclar el PR.
-2. Compartir `https://rumbo-ia-seven.vercel.app` con el profesor: registro propio como emprendedor, negocio de postres.
-3. Presentación final: abrir el login 1 o 2 minutos antes para despertar los servicios.
+1. Cuenta de servicio en Cloud Shell, `GUARDAR_LLAVE_GCP.bat` y `PROBAR_RADAR.bat` (guía `docs/guias/GCP_VERTEX_AI.md`).
+2. Mezclar el PR del radar; `CONFIGURAR_RENDER.bat` y `QA_NUBE.bat`.
+3. VISTO BUENO del radar con datos reales (ADR-027). Antes de la presentación, abrir el login 1 o 2 minutos antes.

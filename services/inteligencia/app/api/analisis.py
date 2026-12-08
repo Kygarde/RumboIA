@@ -58,7 +58,8 @@ def competidores(analisis_id: uuid.UUID, amenaza: str | None = None, ident: Iden
                  svc: AnalisisService = Depends(analisis_service)):
     return [CompetidorOut(id=c.id, nombre=c.nombre, lat=c.lat, lng=c.lng, distancia_km=c.distancia_km,
                           precio_promedio=None if c.precio_promedio is None else float(c.precio_promedio),
-                          calificacion=c.calificacion, num_resenas=c.num_resenas, amenaza=c.amenaza)
+                          calificacion=c.calificacion, num_resenas=c.num_resenas, amenaza=c.amenaza,
+                          fuente_url=c.fuente_ref if (c.fuente_ref or "").startswith("https://") else None)
             for c in svc.competidores(ident, analisis_id, amenaza)]
 
 

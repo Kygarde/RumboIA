@@ -99,6 +99,16 @@ function Radar({ a }: { a: EstadoAnalisis }) {
                 <span>{c.precio_promedio != null ? `${soles(c.precio_promedio)} prom.` : "Sin precio publicado"}</span>
                 {c.calificacion != null && <span>{c.calificacion.toFixed(1)} ★{c.num_resenas ? ` (${c.num_resenas})` : ""}</span>}
               </p>
+              {c.fuente_url && (
+                // Atribución que exige Google para datos de Grounding with Google Maps: el texto «Google Maps» no se cambia
+                <a href={c.fuente_url} target="_blank" rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-[13px] text-[#5E5E5E] underline-offset-2 hover:underline">
+                  Fuente: <span translate="no">Google Maps</span> ↗
+                </a>
+              )}
+              {c.precio_promedio != null && c.fuente_url && (
+                <p className="mt-1 text-[12px] text-tinta-suave">Precio estimado según el nivel de precios de Google Maps.</p>
+              )}
             </article>
           ))}
         </section>

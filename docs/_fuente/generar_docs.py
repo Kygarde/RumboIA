@@ -298,6 +298,7 @@ Proyecto **Rumbo** · Actualizado: {FECHA}
 | ADR-024 | 05/12/2026 | Eliminación de cuenta (HU-027, Ley N.° 29733) | identidad hace borrado lógico del usuario (`estado = eliminado`, `deleted_at`), revoca sus sesiones y publica `UsuarioEliminado` (solo el `usuario_id`). negocio da de baja lógica al negocio, productos y ventas; inteligencia borra físicamente sus análisis, planes y megaprompts; marketplace oculta al aliado y borra la copia del cliente | Ningún servicio lee la BD de otro; los textos generados por la IA no se necesitan para auditoría y son los datos más sensibles del negocio | Hasta que vence, un token copiado sigue firmado: los servicios responden 404 y negocio no vuelve a crear el negocio (lápida). El correo queda reservado. Aprobada con el VISTO BUENO de la 5 (05/12/2026) |
 | ADR-025 | 05/12/2026 | Despliegue gratuito (Iteración 6) | Render Free para los 6 servicios (región Virginia, rama `develop`, `render.yaml`), Neon Free (un proyecto, un rol y un esquema por servicio), Upstash Free (Redis Streams) y Vercel Hobby para la web. Los consumidores de eventos corren en un hilo dentro de cada API (`CONSUMIDOR_EN_PROCESO`). El gateway llama a las URLs públicas `*.onrender.com`. Los secretos los carga `CONFIGURAR_RENDER.bat` por la API de Render desde variables de usuario de Windows | Render ya no da background workers gratis y sus servicios gratis no reciben tráfico por la red privada. Costo S/ 0 | Un evento se procesa cuando su servicio despierta (hasta ~1 min). Las APIs internas quedan públicas pero exigen el JWT. Hay que despertar los servicios antes de la demo (`DESPERTAR_NUBE.bat`). Aprobada con el VISTO BUENO de la 6 (05/12/2026) |
 | ADR-026 | 05/12/2026 | Borde y límites de uso en la nube | Un secreto compartido (`RUMBO_SECRETO_BORDE`) viaja de Vercel al gateway y del gateway a los servicios: sin él responden 403 (salvo `/health`). La IP del cliente la pone el middleware de Vercel. Límites: 10 cuentas creadas por IP por hora y 3 análisis con IA por usuario por día, además de los 60 por minuto. El login y el registro despiertan los 5 servicios a la vez (`/sistema/despertar`) | Las URLs de Render son públicas y permitían saltarse los límites inventando `X-Forwarded-For`. Proteger la cuota gratuita de Gemini, Neon, Upstash y Render antes de compartir el link | Los límites viven en memoria del gateway: se reinician si Render lo duerme. No hay tope global de Gemini; al agotarse la cuota gratuita, Gemini rechaza y la pantalla muestra el error. Aprobada con el VISTO BUENO del ajuste (05/12/2026) |
+| ADR-027 | 08/12/2026 | Radar con datos reales de Google Maps | `RADAR_FUENTE=maps`: Gemini en Vertex AI con Grounding with Google Maps en el proyecto `rumbo-radar` (crédito de prueba de GCP de un compañero), con una cuenta de servicio de rol Vertex AI User. Si falla, respaldo automático en el dataset semilla (ADR-014). El resto de la IA sigue en AI Studio gratis | El crédito de US$ 300 no paga AI Studio pero sí Vertex. Un escaneo cuesta unos US$ 0,025. El dataset semilla se queda como respaldo y para el QA | Atribución «Fuente: Google Maps» por competidor. Precio estimado desde el nivel $–$$$$. Pendiente: guardar solo `placeId` (términos de Google). Si se acaba el crédito, el radar vuelve solo a datos de demostración. Pendiente de VISTO BUENO |
 | ADR-021 | 04/12/2026 | Conteo de RN-04 | 5 cambios (ajustes + regeneraciones) por plan y por día calendario de Lima; la primera versión y los intentos fallidos no cuentan | Coincide con el texto «límite diario de regeneraciones» y no castiga fallas de la IA | Un usuario puede crear otro plan ampliando el radio (nuevo análisis). Aprobada con el VISTO BUENO de la 3C |
 
 """ + "\n" + decisiones.md() + "\nTodas las decisiones de la Iteración 1A están aprobadas.\n"
@@ -421,7 +422,6 @@ Actualizado: {FECHA}
 | Decisiones | ADR-025 (aprobada con el VISTO BUENO del 05/12/2026) |
 | Resultado en la nube | QA a través de Vercel con Gemini real: 15/15 (Iteración 2) y 10/10 (Iteración 5). Regenerar análisis: 10,3 s. Eliminación de cuenta propagada en 8,1 s. Arranque en frío: hasta ~1 min por servicio; con `DESPERTAR_NUBE.bat` los 6 despiertan a la vez en menos de 40 s |
 
-## Próximo paso exacto
 ## Ajuste de seguridad · antes de compartir el link (ADR-026, aprobado el 05/12/2026)
 | Indicador | Valor |
 |---|---|
@@ -432,10 +432,17 @@ Actualizado: {FECHA}
 | Resultado en la nube | QA a través de Vercel: 15/15 (Iteración 2), 10/10 (Iteración 5) y 3/3 (QA-SEG). Gateway y servicios directos: 403 |
 | Etiquetas | «Datos de demostración» solo en el Radar, la única pantalla que muestra competidores con nombre. Posicionamiento, 4P, Promociones y Plan muestran «Generado con IA» (Gemini en la nube) |
 
+## Radar con Google Maps (ADR-027, en QA)
+| Indicador | Valor |
+|---|---|
+| Código | `fuente_maps.py` (Vertex REST + token de cuenta de servicio con PyJWT, sin dependencias nuevas), `FuenteConRespaldo`, `RADAR_FUENTE`, `fuente_url` en el contrato de competidores, atribución en el Radar |
+| Herramientas | `GUARDAR_LLAVE_GCP.bat`, `PROBAR_RADAR.bat`; `CONFIGURAR_RENDER.bat` carga la llave en `rumbo-inteligencia`. Guía: `docs/guias/GCP_VERTEX_AI.md` |
+| Pruebas | 6 unitarias nuevas sin red (token, cuerpo con `googleMaps` y `latLng`, validación, atribución, respaldo) |
+
 ## Próximo paso exacto
-1. Publicar el cierre del ajuste (etiquetas y documentos) con `PUBLICAR_CIERRE_AJUSTE.bat` y mezclar el PR.
-2. Compartir `https://rumbo-ia-seven.vercel.app` con el profesor: registro propio como emprendedor, negocio de postres.
-3. Presentación final: abrir el login 1 o 2 minutos antes para despertar los servicios.
+1. Cuenta de servicio en Cloud Shell, `GUARDAR_LLAVE_GCP.bat` y `PROBAR_RADAR.bat` (guía `docs/guias/GCP_VERTEX_AI.md`).
+2. Mezclar el PR del radar; `CONFIGURAR_RENDER.bat` y `QA_NUBE.bat`.
+3. VISTO BUENO del radar con datos reales (ADR-027). Antes de la presentación, abrir el login 1 o 2 minutos antes.
 """
 
 if __name__ == "__main__":

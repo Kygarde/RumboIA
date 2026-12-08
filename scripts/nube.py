@@ -8,6 +8,8 @@ Uso (lo llaman los .bat de la raíz; solo librería estándar + Docker):
   python scripts/nube.py qa          QA de humo contra la nube (iteraciones 2 y 5) a través de Vercel
   python scripts/nube.py diagnostico repite llamadas por Vercel y directo al gateway, y lee errores de Render
   python scripts/nube.py copiar_secreto copia el secreto del borde para pegarlo en Vercel (no lo muestra)
+  python scripts/nube.py llave_gcp   guarda la llave de la cuenta de servicio de GCP (radar con Google Maps)
+  python scripts/nube.py probar_radar 1 búsqueda real con Google Maps vía Vertex para comprobar la llave
 
 Reglas de seguridad (GUIA_CONTINUIDAD):
 - Los secretos se leen y se guardan SOLO en variables de entorno de usuario de Windows (HKCU\\Environment).
@@ -241,6 +243,9 @@ def variables_por_servicio(svcs: dict[str, dict], v: dict[str, str], s: dict[str
     salida = {svc: {**comun, **bd[svc]} for svc in SERVICIOS_BD}
     salida["identidad"].update({"JWT_PRIVATE_KEY": s["RUMBO_NUBE_JWT_PRIVATE_KEY"], "SEED_PASSWORD": s["RUMBO_NUBE_SEED_PASSWORD"]})
     salida["inteligencia"]["GEMINI_API_KEY"] = v["GEMINI_API_KEY"]
+    llave_gcp, proyecto_gcp = leer("RUMBO_GCP_SA_JSON"), leer("RUMBO_GCP_PROYECTO")
+    if llave_gcp and proyecto_gcp:   # ADR-027: radar con Google Maps vía Vertex (crédito de GCP del equipo)
+        salida["inteligencia"].update({"RADAR_FUENTE": "maps", "GCP_PROYECTO": proyecto_gcp, "GCP_SA_JSON": llave_gcp})
     salida["gateway"] = {**comun, **{f"{svc.upper()}_URL": svcs[svc]["url"] for svc in SERVICIOS_BD}}
     if web:
         salida["gateway"]["CORS_ORIGENES"] = web.rstrip("/")
@@ -360,6 +365,48 @@ def _pedir(base: str, metodo: str, ruta: str, cuerpo: dict | None, jar) -> tuple
         return 0, "", f"sin respuesta: {type(e).__name__}"
 
 
+def llave_gcp() -> None:
+    """ADR-027: guarda la llave de la cuenta de servicio de GCP (rumbo-radar) como variable de usuario, en base64.
+    Pide la ruta del archivo .json descargado; no muestra su contenido. Después hay que borrar el archivo."""
+    ruta = input("Arrastra aquí el archivo .json de la llave y pulsa Enter: ").strip().strip('"')
+    if not os.path.isfile(ruta):
+        raise Falta("No encuentro ese archivo.")
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            llave = json.load(f)
+    except (OSError, ValueError) as e:
+        raise Falta("El archivo no es un JSON válido.") from e
+    if llave.get("type") != "service_account" or not {"client_email", "private_key", "project_id"} <= set(llave):
+        raise Falta("Ese archivo no es una llave de cuenta de servicio de Google Cloud.")
+    guardar("RUMBO_GCP_SA_JSON", base64.b64encode(json.dumps(llave).encode()).decode())
+    guardar("RUMBO_GCP_PROYECTO", llave["project_id"])
+    print(f"Llave guardada (cuenta {llave['client_email']}, proyecto {llave['project_id']}).")
+    print("BORRA AHORA el archivo .json (y vacía la papelera): la llave ya está en tu variable RUMBO_GCP_SA_JSON.")
+    print("Siguiente paso: PROBAR_RADAR.bat")
+
+
+def probar_radar() -> None:
+    """Hace 1 búsqueda real con Google Maps (≈ US$ 0,025 del crédito) cerca de Plaza San Martín, Lima, y muestra
+    cuántos lugares encontró. Usa el mismo adaptador que el servicio de inteligencia."""
+    v = requerir("RUMBO_GCP_SA_JSON", "RUMBO_GCP_PROYECTO")
+    sys.path.insert(0, os.path.join(RAIZ, "services", "inteligencia"))
+    from app.adapters.fuente_maps import FuenteMapsGrounding  # noqa: E402 - solo para esta prueba
+    from app.services.puertos import FuenteNoDisponible  # noqa: E402
+    f = FuenteMapsGrounding(v["RUMBO_GCP_SA_JSON"], v["RUMBO_GCP_PROYECTO"])
+    t0 = time.time()
+    try:
+        cs = f.buscar(-12.0517, -77.0347, 1.5, "reposteria", 40.0, {})
+    except FuenteNoDisponible as e:
+        raise Falta(f"Vertex no respondió bien: {e}") from e
+    print(f"Google Maps respondió en {time.time() - t0:.1f} s con {len(cs)} pastelerías a menos de 1,5 km.")
+    con_enlace = sum(1 for c in cs if c.fuente_ref and c.fuente_ref.startswith("https://"))
+    for c in cs[:5]:
+        print(f"  - {c.nombre} · {c.distancia_km} km · {c.calificacion or '-'} ★")
+    print(f"{con_enlace} de {len(cs)} traen enlace de Google Maps (para la atribución).")
+    if not cs:
+        raise Falta("La búsqueda no devolvió lugares válidos.")
+
+
 def copiar_secreto() -> None:
     """Copia al portapapeles el secreto del borde para pegarlo en Vercel (RUMBO_SECRETO_BORDE). No lo imprime."""
     s = secretos_nube()
@@ -410,7 +457,8 @@ def diagnostico() -> None:
 
 
 ACCIONES = {"preparar": preparar, "render": render, "estado": estado, "despertar": despertar, "qa": qa,
-            "diagnostico": diagnostico, "copiar_secreto": copiar_secreto}
+            "diagnostico": diagnostico, "copiar_secreto": copiar_secreto, "llave_gcp": llave_gcp,
+            "probar_radar": probar_radar}
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in ACCIONES:

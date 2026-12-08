@@ -63,6 +63,9 @@ Hazlo en este orden para no cortar la web:
 
 Desde aquí, solo la web de Vercel puede usar Rumbo. Límites: 10 cuentas nuevas por IP por hora, 3 análisis con IA por usuario por día y 60 solicitudes por minuto.
 
+## 8. Radar con Google Maps (opcional, ADR-027)
+Sigue `docs/guias/GCP_VERTEX_AI.md`: cuenta de servicio en Cloud Shell, `GUARDAR_LLAVE_GCP.bat`, `PROBAR_RADAR.bat` y `CONFIGURAR_RENDER.bat`.
+
 ## Antes de cada demo
 1. Abre la página de inicio de sesión 1 o 2 minutos antes: despierta los servicios sola y avisa con «Preparando Rumbo…». `DESPERTAR_NUBE.bat` sigue sirviendo. Render Free duerme cada servicio tras 15 minutos sin tráfico y tarda hasta 1 minuto en despertarlo.
 2. Entra con `emprendedor@rumbo.pe`, `aliado@rumbo.pe` o `admin@rumbo.pe` y la contraseña de `RUMBO_NUBE_SEED_PASSWORD`.

@@ -22,6 +22,7 @@ export type Competidor = {
   calificacion: number | null;
   num_resenas: number | null;
   amenaza: Amenaza;
+  fuente_url?: string | null; // ADR-027: enlace de Google Maps (atribución obligatoria de Google)
 };
 export type Cuadrante = "premium" | "valor" | "economico" | "riesgo";
 export type Posicionamiento = {

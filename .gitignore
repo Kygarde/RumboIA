@@ -37,3 +37,7 @@ logs/
 
 # Carpeta de salidas de la app de Claude (no es parte del proyecto)
 Claude outputs/
+# Llaves de cuentas de servicio de Google Cloud (ADR-027): nunca al repo
+*-sa.json
+*llave*.json
+rumbo-radar-*.json
