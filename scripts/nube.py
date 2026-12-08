@@ -246,6 +246,8 @@ def variables_por_servicio(svcs: dict[str, dict], v: dict[str, str], s: dict[str
     llave_gcp, proyecto_gcp = leer("RUMBO_GCP_SA_JSON"), leer("RUMBO_GCP_PROYECTO")
     if llave_gcp and proyecto_gcp:   # ADR-027: radar con Google Maps vía Vertex (crédito de GCP del equipo)
         salida["inteligencia"].update({"RADAR_FUENTE": "maps", "GCP_PROYECTO": proyecto_gcp, "GCP_SA_JSON": llave_gcp})
+        if leer("RUMBO_RADAR_MODELO"):   # el que eligió PROBAR_RADAR.bat
+            salida["inteligencia"]["RADAR_MODELO"] = leer("RUMBO_RADAR_MODELO")
     salida["gateway"] = {**comun, **{f"{svc.upper()}_URL": svcs[svc]["url"] for svc in SERVICIOS_BD}}
     if web:
         salida["gateway"]["CORS_ORIGENES"] = web.rstrip("/")
@@ -385,19 +387,38 @@ def llave_gcp() -> None:
     print("Siguiente paso: PROBAR_RADAR.bat")
 
 
+# Modelos de Vertex a probar, del más nuevo al más antiguo. Un 404 (no existe o retirado) o un 400 (no admite la
+# herramienta de Google Maps) no cuesta nada: se pasa al siguiente. Se queda el primero que responde.
+MODELOS_RADAR = ("gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite",
+                 "gemini-3-flash", "gemini-3-flash-preview", "gemini-2.5-flash")
+
+
 def probar_radar() -> None:
-    """Hace 1 búsqueda real con Google Maps (≈ US$ 0,025 del crédito) cerca de Plaza San Martín, Lima, y muestra
-    cuántos lugares encontró. Usa el mismo adaptador que el servicio de inteligencia."""
+    """Hace 1 búsqueda real con Google Maps (≈ US$ 0,025 del crédito) cerca de Plaza San Martín, Lima. Prueba los
+    modelos de MODELOS_RADAR hasta encontrar uno disponible y lo guarda en RUMBO_RADAR_MODELO para Render."""
     v = requerir("RUMBO_GCP_SA_JSON", "RUMBO_GCP_PROYECTO")
     sys.path.insert(0, os.path.join(RAIZ, "services", "inteligencia"))
     from app.adapters.fuente_maps import FuenteMapsGrounding  # noqa: E402 - solo para esta prueba
     from app.services.puertos import FuenteNoDisponible  # noqa: E402
-    f = FuenteMapsGrounding(v["RUMBO_GCP_SA_JSON"], v["RUMBO_GCP_PROYECTO"])
-    t0 = time.time()
-    try:
-        cs = f.buscar(-12.0517, -77.0347, 1.5, "reposteria", 40.0, {})
-    except FuenteNoDisponible as e:
-        raise Falta(f"Vertex no respondió bien: {e}") from e
+    elegido = leer("RUMBO_RADAR_MODELO")
+    candidatos = ([elegido] if elegido else []) + [m for m in MODELOS_RADAR if m != elegido]
+    cs, modelo, t0 = None, "", time.time()
+    for modelo in candidatos:
+        f = FuenteMapsGrounding(v["RUMBO_GCP_SA_JSON"], v["RUMBO_GCP_PROYECTO"], modelo=modelo)
+        t0 = time.time()
+        try:
+            cs = f.buscar(-12.0517, -77.0347, 1.5, "reposteria", 40.0, {})
+            break
+        except FuenteNoDisponible as e:
+            texto = str(e)
+            if "HTTP 404" in texto or "HTTP 400" in texto:
+                print(f"  {modelo}: no disponible para Google Maps en Vertex ({texto.split('{')[0].strip()})")
+                continue
+            raise Falta(f"Vertex no respondió bien con {modelo}: {texto}") from e
+    if cs is None:
+        raise Falta("Ningún modelo de la lista está disponible en Vertex con Google Maps. Avísale a Claude.")
+    guardar("RUMBO_RADAR_MODELO", modelo)
+    print(f"Modelo elegido: {modelo} (guardado en RUMBO_RADAR_MODELO).")
     print(f"Google Maps respondió en {time.time() - t0:.1f} s con {len(cs)} pastelerías a menos de 1,5 km.")
     con_enlace = sum(1 for c in cs if c.fuente_ref and c.fuente_ref.startswith("https://"))
     for c in cs[:5]:

@@ -17,6 +17,11 @@ gcloud iam service-accounts create rumbo-radar-sa --display-name="Rumbo radar"
 gcloud projects add-iam-policy-binding rumbo-radar --member="serviceAccount:rumbo-radar-sa@rumbo-radar.iam.gserviceaccount.com" --role="roles/aiplatform.user" --condition=None
 gcloud iam service-accounts keys create rumbo-radar-llave.json --iam-account=rumbo-radar-sa@rumbo-radar.iam.gserviceaccount.com
 cloudshell download rumbo-radar-llave.json
+```
+
+**Espera** a que el navegador termine de descargar el archivo («Se transfirió 1 elemento») y recién entonces bórralo de Cloud Shell. Si pegas todo junto, el `rm` lo borra antes de la descarga (pasó el 08/12/2026):
+
+```
 rm rumbo-radar-llave.json
 ```
 
@@ -25,7 +30,7 @@ La cuenta de servicio solo tiene el rol **Vertex AI User**: no puede tocar factu
 ## 2. Guardar la llave en tu PC
 1. `GUARDAR_LLAVE_GCP.bat`: arrastra el archivo descargado a la ventana y pulsa Enter. Queda en tus variables de usuario `RUMBO_GCP_SA_JSON` (base64) y `RUMBO_GCP_PROYECTO`.
 2. **Borra el archivo `.json`** y vacía la papelera. Nunca lo subas al repo ni lo mandes por chat (`.gitignore` y `PUBLICAR_*.bat` lo bloquean).
-3. `PROBAR_RADAR.bat`: hace 1 búsqueda real cerca de la Plaza San Martín y muestra cuántas pastelerías encontró.
+3. `PROBAR_RADAR.bat`: prueba los modelos de Vertex del más nuevo al más antiguo (los 404 no cuestan), hace 1 búsqueda real cerca de la Plaza San Martín y guarda el modelo que funcionó en `RUMBO_RADAR_MODELO`. `gemini-2.5-flash` ya no está disponible en Vertex (404 el 08/12/2026).
 
 ## 3. Llevarlo a la nube
 `CONFIGURAR_RENDER.bat` carga en `rumbo-inteligencia` las variables `RADAR_FUENTE=maps`, `GCP_PROYECTO` y `GCP_SA_JSON`, y vuelve a desplegar. Luego `QA_NUBE.bat`.
