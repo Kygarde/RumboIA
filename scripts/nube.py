@@ -420,10 +420,12 @@ def probar_radar() -> None:
     guardar("RUMBO_RADAR_MODELO", modelo)
     print(f"Modelo elegido: {modelo} (guardado en RUMBO_RADAR_MODELO).")
     print(f"Google Maps respondió en {time.time() - t0:.1f} s con {len(cs)} pastelerías a menos de 1,5 km.")
-    con_enlace = sum(1 for c in cs if c.fuente_ref and c.fuente_ref.startswith("https://"))
+    directos = sum(1 for c in cs if c.fuente_ref and "/maps/search/" not in c.fuente_ref)
     for c in cs[:5]:
         print(f"  - {c.nombre} · {c.distancia_km} km · {c.calificacion or '-'} ★")
-    print(f"{con_enlace} de {len(cs)} traen enlace de Google Maps (para la atribución).")
+    print(f"Atribución: {directos} de {len(cs)} con el enlace exacto de Google Maps; el resto con una búsqueda en Google Maps.")
+    print(f"Fuentes que devolvió Google ({len(f.ultimas_fuentes)}): "
+          + ", ".join((x.get("title") or "?")[:40] for x in f.ultimas_fuentes[:8]))
     if not cs:
         raise Falta("La búsqueda no devolvió lugares válidos.")
 
