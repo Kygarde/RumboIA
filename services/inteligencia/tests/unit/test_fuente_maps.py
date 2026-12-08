@@ -8,8 +8,8 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from app.adapters.fuente_maps import (FuenteConRespaldo, FuenteMapsGrounding, a_competidores, extraer_json, leer_llave,
-                                      prompt_radar)
+from app.adapters.fuente_maps import (FuenteConRespaldo, FuenteMapsGrounding, a_competidores, enlace_de, extraer_json,
+                                      leer_llave, prompt_radar)
 from app.adapters.fuente_semilla import DatasetSemilla
 from app.core.config import Config
 from app.core.proveedor_ia import crear_fuente
@@ -70,6 +70,13 @@ def test_valida_radio_coordenadas_duplicados_y_atribucion():
     c = cs[0]
     assert c.fuente_ref == "https://maps.google.com/?cid=1" and c.distancia_km == pytest.approx(0.33, abs=0.01)
     assert c.precio_promedio == 40 and c.calificacion == 4.6 and c.num_resenas == 210
+
+
+def test_enlace_por_titulo_parecido_o_busqueda_de_maps():
+    fuentes = [{"title": "Dulce Alpaca - Pastelería", "uri": "https://maps.google.com/?cid=9"}]
+    assert enlace_de("Dulce Alpaca", fuentes, LAT, LNG) == "https://maps.google.com/?cid=9"
+    otro = enlace_de("Café Libertador", fuentes, LAT, LNG)
+    assert otro.startswith("https://www.google.com/maps/search/?api=1&query=") and "Libertador" in otro
 
 
 def test_extraer_json_tolera_texto_alrededor_y_falla_claro():
